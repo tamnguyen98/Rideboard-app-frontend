@@ -1,0 +1,70 @@
+{
+    "common": {
+        "appName": "RideBoard",
+        "loading": "Đang tải...",
+        "error": "Đã xảy ra lỗi",
+        "retry": "Thử lại",
+        "cancel": "Hủy",
+        "confirm": "Xác nhận",
+        "save": "Lưu",
+        "delete": "Xóa",
+        "edit": "Chỉnh sửa",
+        "close": "Đóng"
+    },
+    "auth": {
+        "login": "Đăng nhập",
+        "logout": "Đăng xuất",
+        "signUp": "Đăng ký",
+        "email": "Email",
+        "password": "Mật khẩu",
+        "forgotPassword": "Quên mật khẩu?",
+        "loginError": "Đăng nhập thất bại. Vui lòng thử lại."
+    },
+    "navigation": {
+        "feed": "Bảng tin",
+        "createRide": "Tạo chuyến đi",
+        "notifications": "Thông báo",
+        "profile": "Hồ sơ"
+    },
+    "ride": {
+        "time": {
+            "meetupLabel": "Thời gian gặp mặt",
+            "kickoffLabel": "Thời gian khởi hành (KSU)",
+            "endLabel": "Thời gian kết thúc"
+        },
+        "checkin": {
+            "promptTitle": "Đăng ký tham gia chuyến đi này",
+            "button": "Đăng ký",
+            "confirmed": "Đã đăng ký"
+        },
+        "rsvp": {
+            "interested": "Quan tâm",
+            "going": "Tôi sẽ tham gia"
+        },
+        "detail": {
+            "hostedBy": "Tổ chức bởi",
+            "location": "Vị trí",
+            "rules": "Quy tắc",
+            "discussion": "Thảo luận"
+        },
+        "create": {
+            "title": "Tạo sự kiện chuyến đi",
+            "editTitle": "Chỉnh sửa sự kiện chuyến đi",
+            "rideName": "Tên chuyến đi",
+            "description": "Mô tả",
+            "submit": "Tạo chuyến đi",
+            "submitEdit": "Cập nhật chuyến đi"
+        }
+    },
+    "profile": {
+        "hostedRides": "Chuyến đi đã tổ chức",
+        "attendedRides": "Chuyến đi đã tham gia",
+        "rating": "Đánh giá"
+    },
+    "report": {
+        "title": "Báo cáo",
+        "description": "Mô tả (tùy chọn)",
+        "submit": "Gửi báo cáo",
+        "success": "Báo cáo đã được gửi thành công"
+    }
+}

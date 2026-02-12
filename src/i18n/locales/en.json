@@ -1,0 +1,70 @@
+{
+    "common": {
+        "appName": "RideBoard",
+        "loading": "Loading...",
+        "error": "An error occurred",
+        "retry": "Retry",
+        "cancel": "Cancel",
+        "confirm": "Confirm",
+        "save": "Save",
+        "delete": "Delete",
+        "edit": "Edit",
+        "close": "Close"
+    },
+    "auth": {
+        "login": "Log In",
+        "logout": "Log Out",
+        "signUp": "Sign Up",
+        "email": "Email",
+        "password": "Password",
+        "forgotPassword": "Forgot Password?",
+        "loginError": "Failed to log in. Please try again."
+    },
+    "navigation": {
+        "feed": "Feed",
+        "createRide": "Create Ride",
+        "notifications": "Notifications",
+        "profile": "Profile"
+    },
+    "ride": {
+        "time": {
+            "meetupLabel": "Meetup Time",
+            "kickoffLabel": "Kickstand Up (KSU)",
+            "endLabel": "End Time"
+        },
+        "checkin": {
+            "promptTitle": "Check In to This Ride",
+            "button": "Check In",
+            "confirmed": "Checked In"
+        },
+        "rsvp": {
+            "interested": "Interested",
+            "going": "I'm In"
+        },
+        "detail": {
+            "hostedBy": "Hosted by",
+            "location": "Location",
+            "rules": "Rules",
+            "discussion": "Discussion"
+        },
+        "create": {
+            "title": "Create Ride Event",
+            "editTitle": "Edit Ride Event",
+            "rideName": "Ride Name",
+            "description": "Description",
+            "submit": "Create Ride",
+            "submitEdit": "Update Ride"
+        }
+    },
+    "profile": {
+        "hostedRides": "Hosted Rides",
+        "attendedRides": "Attended Rides",
+        "rating": "Rating"
+    },
+    "report": {
+        "title": "Report",
+        "description": "Description (optional)",
+        "submit": "Submit Report",
+        "success": "Report submitted successfully"
+    }
+}

@@ -129,4 +129,23 @@ Whenever frontend behavior changes:
 - Update rideboard-frontend.md
 - If DTOs changed, coordinate with backend and update `C:\Projects\rideboard\projectspec-backend.md`
 
+### Pre-Task Orientation
+
+Before starting any features or implementations, refer to `agent-timeline-tasks.md` to understand the current state of the project, the intended direction, and exactly where the last agent left off. If the file does not exist, create it and initialize it with the current date, time, and the primary objective.
+
+### Log Maintenance (Strict Schema)
+
+Every completed implementation or sub-task must be documented in `agent-timeline-tasks.md`. To maintain context window efficiency, use the following structure:
+
+#### Entry Format:
+
+```markdown
+## [YYYY-MM-DD HH:MM] - [Feature/Task Name]
+- **Status**: [COMPLETED | IN PROGRESS | BLOCKED]
+- **Summary**: (1-2 sentences) Technical overview of what was implemented.
+- **Issues/Blockers**: List any bugs encountered or external dependencies.
+- **Next Steps (Context for Next Agent)**: Explicitly state what remains to be done and which file/function to touch next to continue progress.
+
+```
+
 Agents and developers must treat documentation as a first-class deliverable.

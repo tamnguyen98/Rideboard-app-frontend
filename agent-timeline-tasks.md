@@ -1,0 +1,77 @@
+# Agent Timeline & Task Log
+
+> **Note to Agents:** Refer to this file before starting any work to understand the current project state. Every task completion requires a new entry following the strict schema below to maintain context efficiency.
+
+---
+
+## [YYYY-MM-DD HH:MM] - [Feature/Task Name]
+- **Status**: [COMPLETED | IN PROGRESS | BLOCKED]
+- **Summary**: (1-2 sentences) Technical overview of what was implemented.
+- **Issues/Blockers**: List any bugs encountered or external dependencies.
+- **Next Steps (Context for Next Agent)**: Explicitly state what remains to be done and which file/function to touch next to continue progress.
+
+---
+
+## [2026-02-11 14:15] - Project Foundation & Core Infrastructure
+- **Status**: COMPLETED
+- **Summary**: Initialized Expo project with TypeScript, React Navigation (bottom tabs), Firebase auth, TanStack Query, and i18next (en/es/vi). Implemented complete theme system with Performance Dark/Classic Warm tokens, PrimaryButton (glow-enabled), SecondaryButton (flat), and LoginScreen with full authentication flow.
+- **Issues/Blockers**: None. All dependencies installed successfully.
+- **Next Steps (Context for Next Agent)**: Complete remaining core components (Avatar, Badge, RatingStars, ReportModal) then implement Feed screen with location services and RideEventCard component. Firebase config in `src/config/index.ts` needs actual credentials before testing.
+
+---
+
+## [2026-02-11 14:25] - Core UI Components
+- **Status**: COMPLETED
+- **Summary**: Implemented Avatar (initials fallback), Badge (variants), RatingStars (interactive/read-only), and ReportModal. Enforced strict design rules: no glow on these components, correct spacing/radius tokens.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement API service layer (`api.ts`, `rideEventService`, etc.) to prepare for data integration in screens.
+
+---
+
+## [2026-02-11 14:35] - API Services Layer
+- **Status**: COMPLETED
+- **Summary**: Implemented full API service layer with Axios and TypeScript DTOs. Includes `rideEventService`, `profileService`, `rsvpService`, `ratingService`, and `reportService`. Configured Firebase Auth token interception.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement `FeedScreen` with location permissions (expo-location), reverse geocoding, and `RideEventCard` component.
+
+---
+
+## [2026-02-11 14:45] - Feed Screen & Location Services
+- **Status**: COMPLETED
+- **Summary**: Implemented `FeedScreen` with `useLocation` hook for foreground permissions and reverse geocoding. Feed displays rides fetching from `rideEventService` using TanStack Query with Pull-to-Refresh support. Created `RideEventCard` with `date-fns` formatting.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement `RideEventDetailScreen` and its sub-components (`RsvpButtonGroup`, `CheckInButton`, `DiscussionEntryItem`).
+
+---
+
+## [2026-02-11 14:55] - RideEvent Detail Screen
+- **Status**: COMPLETED
+- **Summary**: Implemented `RideEventDetailScreen` showcasing full ride info, host profile, RSVP status management, check-in, and discussions. integrated `AppNavigator` with a Stack Navigator for the Feed tab to support navigation to details.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement Phase 9: `Create/Edit RideEvent Screen` with form validation and shared creation/editing logic.
+
+---
+
+## [2026-02-11 15:05] - Create/Edit RideEvent Screen
+- **Status**: COMPLETED
+- **Summary**: Implemented `CreateRideScreen` and `RideEventForm` handling both creation and editing of ride events. Added `EditRide` route to `FeedStack` for easy access from details. Uses `date-fns` and `@react-native-community/datetimepicker`.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement Phase 10: `ProfileScreen` with user stats, hosted rides, and ride history.
+
+---
+
+## [2026-02-11 15:15] - Profile Screen
+- **Status**: COMPLETED
+- **Summary**: Implemented `ProfileScreen` featuring user avatar, reputation score, and a tabbed view for "Hosted Rides" and "Ride History". each tab fetches data via `profileService`. Added Logout functionality.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement Phase 11: `NotificationsScreen` with a mocked notification list.
+
+---
+
+## [2026-02-11 15:25] - Notifications Screen & Final Polish
+- **Status**: COMPLETED
+- **Summary**: Implemented `NotificationsScreen` with mock data and read state. Validated full navigation flow. All planned screens (Login, Feed, Detail, Create, Profile, Notifications) are now implemented.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: comprehensive verification and refinement.
+
+---

@@ -1,0 +1,70 @@
+{
+    "common": {
+        "appName": "RideBoard",
+        "loading": "Cargando...",
+        "error": "Ocurrió un error",
+        "retry": "Reintentar",
+        "cancel": "Cancelar",
+        "confirm": "Confirmar",
+        "save": "Guardar",
+        "delete": "Eliminar",
+        "edit": "Editar",
+        "close": "Cerrar"
+    },
+    "auth": {
+        "login": "Iniciar sesión",
+        "logout": "Cerrar sesión",
+        "signUp": "Registrarse",
+        "email": "Correo electrónico",
+        "password": "Contraseña",
+        "forgotPassword": "¿Olvidaste tu contraseña?",
+        "loginError": "No se pudo iniciar sesión. Inténtalo de nuevo."
+    },
+    "navigation": {
+        "feed": "Feed",
+        "createRide": "Crear Ruta",
+        "notifications": "Notificaciones",
+        "profile": "Perfil"
+    },
+    "ride": {
+        "time": {
+            "meetupLabel": "Hora de encuentro",
+            "kickoffLabel": "Hora de salida (KSU)",
+            "endLabel": "Hora de finalización"
+        },
+        "checkin": {
+            "promptTitle": "Registrarse en esta ruta",
+            "button": "Registrarse",
+            "confirmed": "Registrado"
+        },
+        "rsvp": {
+            "interested": "Interesado",
+            "going": "Voy"
+        },
+        "detail": {
+            "hostedBy": "Organizado por",
+            "location": "Ubicación",
+            "rules": "Reglas",
+            "discussion": "Discusión"
+        },
+        "create": {
+            "title": "Crear evento de ruta",
+            "editTitle": "Editar evento de ruta",
+            "rideName": "Nombre de la ruta",
+            "description": "Descripción",
+            "submit": "Crear ruta",
+            "submitEdit": "Actualizar ruta"
+        }
+    },
+    "profile": {
+        "hostedRides": "Rutas organizadas",
+        "attendedRides": "Rutas asistidas",
+        "rating": "Calificación"
+    },
+    "report": {
+        "title": "Reportar",
+        "description": "Descripción (opcional)",
+        "submit": "Enviar reporte",
+        "success": "Reporte enviado exitosamente"
+    }
+}
