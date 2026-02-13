@@ -10,4 +10,4 @@ export const firebaseConfig = {
 };
 
 // API Configuration
-export const API_BASE_URL = process.env.API_BASE_URL || 'http://192.168.2.249:5081';
+export const API_BASE_URL = process.env.API_BASE_URL || 'http://192.168.2.249:5001';
