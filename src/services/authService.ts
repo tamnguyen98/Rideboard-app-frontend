@@ -1,0 +1,13 @@
+import api from './api';
+
+export const authService = {
+    /**
+     * Synchronizes the user session with the backend after a successful login.
+     * This ensures the backend has the latest user info and session state.
+     */
+    syncSession: async (): Promise<void> => {
+        // Interceptor in api.ts will handle adding the Bearer token automatically
+        // as long as auth.currentUser exists.
+        await api.post('/api/auth/session', {});
+    }
+};

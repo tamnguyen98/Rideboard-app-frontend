@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Alert, Platform, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
-import { format } from 'date-fns';
+import { format, addMinutes, addHours, set } from 'date-fns';
 
 interface RideEventFormProps {
     initialData?: RideEventDto;
@@ -25,52 +25,95 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
 
     const [title, setTitle] = useState(initialData?.title || '');
     const [description, setDescription] = useState(initialData?.description || '');
-    const [locationName, setLocationName] = useState(initialData?.meetupLocation?.address || ''); // Simplified for MVP
-    const [city, setCity] = useState(initialData?.meetupLocation?.city || '');
-    const [state, setState] = useState(initialData?.meetupLocation?.state || '');
+    const [locationName, setLocationName] = useState(initialData?.meetupLocationName || '');
+    const [city, setCity] = useState(initialData?.meetupCity || '');
+    const [state, setState] = useState(initialData?.meetupState || '');
+    const [postalCode, setPostalCode] = useState(''); // New fields per spec update
+    const [country, setCountry] = useState('USA');
 
     const [meetupTime, setMeetupTime] = useState(initialData ? new Date(initialData.meetupTimeUtc) : new Date());
-    const [kickoffTime, setKickoffTime] = useState(initialData ? new Date(initialData.kickoffTimeUtc) : new Date(Date.now() + 3600000)); // +1 hour
-    const [endTime, setEndTime] = useState(initialData ? new Date(initialData.endTimeUtc) : new Date(Date.now() + 10800000)); // +3 hours
+    const [kickoffTime, setKickoffTime] = useState(initialData ? new Date(initialData.kickoffTimeUtc) : addMinutes(new Date(), 30));
+    const [endTime, setEndTime] = useState(initialData ? new Date(initialData.endTimeUtc) : addHours(new Date(), 4));
 
-    const [rules, setRules] = useState(''); // initialData might not have rules prop in DTO currently, but can add
+    const [rules, setRules] = useState('');
 
-    // Date picker state
-    const [showDatePicker, setShowDatePicker] = useState(false);
-    const [currentDateField, setCurrentDateField] = useState<'meetup' | 'kickoff' | 'end' | null>(null);
+    // Picker state
+    const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
+    const [showPicker, setShowPicker] = useState(false);
+    const [activeField, setActiveField] = useState<'meetup' | 'kickoff' | 'end' | null>(null);
 
-    const handleDateChange = (event: any, selectedDate?: Date) => {
-        // 1. Check if the user dismissed it first
+    const handleDateChange = (event: any, selectedValue?: Date) => {
         if (event.type === 'dismissed') {
-            setShowDatePicker(false);
-            setCurrentDateField(null);
+            setShowPicker(false);
+            setActiveField(null);
             return;
         }
 
-        // 2. If it's a valid change, hide the picker THEN update the time
-        // This order is critical on Android to avoid the "dismiss" crash
-        setShowDatePicker(false);
+        if (selectedValue && activeField) {
+            if (pickerMode === 'date') {
+                // Keep the current time but update the date
+                const currentVal = activeField === 'meetup' ? meetupTime :
+                    activeField === 'kickoff' ? kickoffTime : endTime;
 
-        if (selectedDate && currentDateField) {
-            if (currentDateField === 'meetup') setMeetupTime(selectedDate);
-            if (currentDateField === 'kickoff') setKickoffTime(selectedDate);
-            if (currentDateField === 'end') setEndTime(selectedDate);
+                const updatedDate = set(currentVal, {
+                    year: selectedValue.getFullYear(),
+                    month: selectedValue.getMonth(),
+                    date: selectedValue.getDate(),
+                });
+
+                if (activeField === 'meetup') setMeetupTime(updatedDate);
+                else if (activeField === 'kickoff') setKickoffTime(updatedDate);
+                else setEndTime(updatedDate);
+
+                // Now transition to time picker
+                setPickerMode('time');
+                if (Platform.OS === 'android') {
+                    // Android needs a small delay or it won't show the second picker sometimes
+                    setTimeout(() => setShowPicker(true), 100);
+                }
+            } else {
+                // Handle time pick
+                const currentVal = activeField === 'meetup' ? meetupTime :
+                    activeField === 'kickoff' ? kickoffTime : endTime;
+
+                const updatedTime = set(currentVal, {
+                    hours: selectedValue.getHours(),
+                    minutes: selectedValue.getMinutes(),
+                });
+
+                if (activeField === 'meetup') {
+                    setMeetupTime(updatedTime);
+                    // AUTO-CALCULATION logic:
+                    // KSU: same date, meetupTime + 30 mins
+                    // End: same date, meetupTime + 4 hours
+                    setKickoffTime(addMinutes(updatedTime, 30));
+                    setEndTime(addHours(updatedTime, 4));
+                } else if (activeField === 'kickoff') {
+                    setKickoffTime(updatedTime);
+                } else {
+                    setEndTime(updatedTime);
+                }
+
+                setShowPicker(false);
+                setActiveField(null);
+            }
+        } else {
+            setShowPicker(false);
+            setActiveField(null);
         }
-
-        setCurrentDateField(null);
     };
 
-    const openDatePicker = (field: 'meetup' | 'kickoff' | 'end') => {
-        setCurrentDateField(field);
-        setShowDatePicker(true);
+    const openPicker = (field: 'meetup' | 'kickoff' | 'end') => {
+        setActiveField(field);
+        setPickerMode('date');
+        setShowPicker(true);
     };
 
     const validate = () => {
         if (!title.trim()) return t('ride.create.rideName') + ' is required';
         if (!description.trim()) return t('ride.create.description') + ' is required';
-        if (!locationName.trim() || !city.trim() || !state.trim()) return 'Location fields are required'; // Simplified
+        if (!locationName.trim() || !city.trim() || !state.trim()) return 'Location fields are required';
 
-        // Time validation
         if (meetupTime >= kickoffTime) return 'Meetup time must be before Kickstands Up';
         if (kickoffTime >= endTime) return 'Kickstands Up must be before End Time';
 
@@ -84,19 +127,20 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
             return;
         }
 
+        // Match the NEW flattened structure requested
         const formData: CreateRideEventDto = {
             title,
             description,
-            meetupLocation: {
-                address: locationName,
-                city,
-                state,
-                latitude: 0, // Mock for MVP, normally from map picker
-                longitude: 0,
-            },
             meetupTimeUtc: meetupTime.toISOString(),
             kickoffTimeUtc: kickoffTime.toISOString(),
             endTimeUtc: endTime.toISOString(),
+            meetupLat: 0,
+            meetupLng: 0,
+            meetupLocationName: locationName,
+            meetupCity: city,
+            meetupState: state,
+            meetupPostalCode: postalCode,
+            meetupCountry: country,
             rules: rules || undefined,
         };
 
@@ -140,7 +184,6 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 placeholderTextColor={theme.colors.text.muted}
             />
 
-            {/* Simplified Location Inputs */}
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Location</Text>
             <TextInput
                 style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
@@ -165,8 +208,24 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                     placeholderTextColor={theme.colors.text.muted}
                 />
             </View>
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+                <TextInput
+                    style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                    value={postalCode}
+                    onChangeText={setPostalCode}
+                    placeholder="Postal Code"
+                    placeholderTextColor={theme.colors.text.muted}
+                    keyboardType="numeric"
+                />
+                <TextInput
+                    style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                    value={country}
+                    onChangeText={setCountry}
+                    placeholder="Country"
+                    placeholderTextColor={theme.colors.text.muted}
+                />
+            </View>
 
-            {/* Time Pickers */}
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Timings</Text>
 
             {['meetup', 'kickoff', 'end'].map((type) => {
@@ -181,32 +240,30 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                     <TouchableOpacity
                         key={type}
                         style={[styles.timePicker, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, borderRadius: theme.radius.small }]}
-                        onPress={() => openDatePicker(type as any)}
+                        onPress={() => openPicker(type as any)}
                     >
                         <Text style={{ color: theme.colors.text.secondary }}>{label}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                             <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold', marginRight: 8 }}>
                                 {format(dateVal, 'MMM d, h:mm a')}
                             </Text>
-                            <Ionicons name="calendar" size={20} color={theme.colors.primary.base} />
+                            <Ionicons name="time" size={20} color={theme.colors.primary.base} />
                         </View>
                     </TouchableOpacity>
                 );
             })}
 
-            {showDatePicker && (
-                <View>
-                    <DateTimePicker
-                        value={
-                            currentDateField === 'meetup' ? meetupTime :
-                                currentDateField === 'kickoff' ? kickoffTime :
-                                    endTime
-                        }
-                        mode="date" // Test with "date" only first to see if the crash stops
-                        display="default"
-                        onChange={handleDateChange}
-                    />
-                </View>
+            {showPicker && (
+                <DateTimePicker
+                    value={
+                        activeField === 'meetup' ? meetupTime :
+                            activeField === 'kickoff' ? kickoffTime : endTime
+                    }
+                    mode={pickerMode}
+                    is24Hour={false}
+                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                    onChange={handleDateChange}
+                />
             )}
 
             <PrimaryButton

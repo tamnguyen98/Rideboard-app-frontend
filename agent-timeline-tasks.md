@@ -75,3 +75,20 @@
 - **Next Steps (Context for Next Agent)**: comprehensive verification and refinement.
 
 ---
+
+## [2026-02-12 22:15] - Social Login & Session Synchronization
+- **Status**: COMPLETED
+- **Summary**: Updated `LoginScreen.tsx` with Google, Facebook, and Apple login options. Created `authService.syncSession` to call `POST api/auth/session` after successful login/signup, ensuring bearer token synchronization with the backend via existing interceptors.
+- **Issues/Blockers**: Native social login SDKs (like `expo-auth-session`) are not yet installed/configured as they require platform-specific app IDs. Placeholder logic is provided.
+- **Next Steps (Context for Next Agent)**: Implement native social auth SDKs if the feature needs to be fully functional on native devices. Verify backend `api/auth/session` endpoint availability.
+
+---
+
+## [2026-02-12 22:45] - RideEventForm Timing Logic & DTO Flattening
+- **Status**: COMPLETED
+- **Summary**: Updated `RideEventForm.tsx` to handle sequential date/time picking. Implemented auto-calculation: setting Meetup Time now automatically updates KSU (+30m) and End Time (+4h). Flattened `CreateRideEventDto` and updated form submission to match the required backend schema including new location fields (`postalCode`, `country`).
+- **Issues/Blockers**: Fixed a minor lint error (duplicate styles) during implementation.
+- **Next Steps (Context for Next Agent)**: Verify the full creation/editing flow with the new flattened structure against a live backend.
+
+
+---

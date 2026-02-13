@@ -78,8 +78,8 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                 {/* Host Info */}
                 <View style={styles.hostRow}>
                     <Avatar
-                        imageUrl={ride.host.avatarUrl}
-                        displayName={ride.host.displayName}
+                        imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
+                        displayName={ride.hostDisplayName}
                         size="sm"
                     />
                     <Text style={{
@@ -87,7 +87,7 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                         fontSize: theme.typography.small.size,
                         marginLeft: theme.spacing.sm
                     }}>
-                        Hosted by {ride.host.displayName}
+                        Hosted by {ride.hostDisplayName}
                     </Text>
                 </View>
 
@@ -114,7 +114,7 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                             marginLeft: theme.spacing.xs,
                             flex: 1
                         }} numberOfLines={1}>
-                            {ride.meetupLocation.city}, {ride.meetupLocation.state}
+                            {ride.meetupCity}, {ride.meetupState}
                         </Text>
                     </View>
                 </View>

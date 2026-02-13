@@ -10,21 +10,23 @@ export interface UserProfileDto {
 
 export interface RideEventDto {
     id: string;
-    hostId: string;
+    hostUserId: string; // TODO: Remove later
+    hostDisplayName: string; // TODO: Remove later
     host: UserProfileDto;
     title: string;
     description: string;
-    meetupLocation: {
-        latitude: number;
-        longitude: number;
-        address: string;
-        city: string;
-        state: string;
-    };
+    meetupLat: number;
+    meetupLng: number;
+    meetupLocationName: string;
+    meetupCity: string;
+    meetupState: string;
+    meetupPostalCode: string | null;
+    meetupCountry: string;
+    status: string;
+    createdAtUtc: string;
     meetupTimeUtc: string; // ISO 8601
     kickoffTimeUtc: string; // ISO 8601
     endTimeUtc: string; // ISO 8601
-    status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
     attendeeCount: number;
     isRsvpInterested?: boolean;
     isRsvpGoing?: boolean;
@@ -35,16 +37,16 @@ export interface RideEventDto {
 export interface CreateRideEventDto {
     title: string;
     description: string;
-    meetupLocation: {
-        latitude: number;
-        longitude: number;
-        address: string;
-        city: string;
-        state: string;
-    };
     meetupTimeUtc: string;
     kickoffTimeUtc: string;
     endTimeUtc: string;
+    meetupLat: number;
+    meetupLng: number;
+    meetupLocationName: string;
+    meetupCity: string;
+    meetupState: string;
+    meetupPostalCode: string;
+    meetupCountry: string;
     rules?: string;
 }
 

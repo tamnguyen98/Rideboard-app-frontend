@@ -70,7 +70,7 @@ export const RideEventDetailScreen: React.FC = () => {
 
     const handleOpenMap = () => {
         const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
-        const latLng = `${ride.meetupLocation.latitude},${ride.meetupLocation.longitude}`;
+        const latLng = `${ride.meetupLat},${ride.meetupLng}`;
         const label = ride.title;
         const url = Platform.select({
             ios: `${scheme}${label}@${latLng}`,
@@ -105,8 +105,8 @@ export const RideEventDetailScreen: React.FC = () => {
                     {/* Host Info */}
                     <View style={styles.hostRow}>
                         <Avatar
-                            imageUrl={ride.host.avatarUrl}
-                            displayName={ride.host.displayName}
+                            imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
+                            displayName={ride.hostDisplayName}
                             size="md"
                         />
                         <View style={{ marginLeft: theme.spacing.md, flex: 1 }}>
@@ -114,10 +114,12 @@ export const RideEventDetailScreen: React.FC = () => {
                                 {t('ride.detail.hostedBy')}
                             </Text>
                             <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold' }}>
-                                {ride.host.displayName}
+                                {ride.hostDisplayName}
                             </Text>
                         </View>
-                        <RatingStars rating={ride.host.averageRating || 0} />
+                        {ride.host?.averageRating != null && (
+                            <RatingStars rating={ride.host.averageRating} />
+                        )}
                     </View>
 
                     {/* Time & Location */}
@@ -150,10 +152,10 @@ export const RideEventDetailScreen: React.FC = () => {
                             <View style={{ marginLeft: theme.spacing.md, flex: 1 }}>
                                 <Text style={{ color: theme.colors.text.muted, fontSize: 12 }}>{t('ride.detail.location')}</Text>
                                 <Text style={{ color: theme.colors.text.primary, fontWeight: '600' }}>
-                                    {ride.meetupLocation.address}
+                                    {ride.meetupLocationName}
                                 </Text>
                                 <Text style={{ color: theme.colors.text.secondary, fontSize: 12 }}>
-                                    {ride.meetupLocation.city}, {ride.meetupLocation.state}
+                                    {ride.meetupCity}, {ride.meetupState}
                                 </Text>
                             </View>
                             <Ionicons name="chevron-forward" size={16} color={theme.colors.text.muted} />

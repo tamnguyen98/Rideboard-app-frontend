@@ -18,7 +18,10 @@
         "email": "Email",
         "password": "Password",
         "forgotPassword": "Forgot Password?",
-        "loginError": "Failed to log in. Please try again."
+        "loginError": "Failed to log in. Please try again.",
+        "continueWithGoogle": "Continue with Google",
+        "continueWithFacebook": "Continue with Facebook",
+        "continueWithApple": "Continue with Apple"
     },
     "navigation": {
         "feed": "Feed",

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform } from 'react-native';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform, TouchableOpacity, ScrollView } from 'react-native';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, signInWithCredential } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
-import { auth } from '@/services/firebase';
+import { auth, authService } from '@/services';
 import { useTheme } from '@/theme';
 import { PrimaryButton, SecondaryButton } from '@/components';
+import { Ionicons } from '@expo/vector-icons';
 
 export const LoginScreen: React.FC = () => {
     const { t } = useTranslation();
@@ -12,6 +13,17 @@ export const LoginScreen: React.FC = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const handleSuccessLogin = async () => {
+        try {
+            // After successful firebase login, sync session with backend
+            await authService.syncSession();
+        } catch (error) {
+            console.error('Session sync failed:', error);
+            // We don't necessarily block the user if sync fails, 
+            // but we should log it.
+        }
+    };
 
     const handleLogin = async () => {
         if (!email || !password) {
@@ -22,7 +34,7 @@ export const LoginScreen: React.FC = () => {
         setLoading(true);
         try {
             await signInWithEmailAndPassword(auth, email, password);
-            // Navigation will be handled by auth state listener
+            await handleSuccessLogin();
         } catch (error: any) {
             Alert.alert(t('common.error'), error.message || t('auth.loginError'));
         } finally {
@@ -39,6 +51,27 @@ export const LoginScreen: React.FC = () => {
         setLoading(true);
         try {
             await createUserWithEmailAndPassword(auth, email, password);
+            await handleSuccessLogin();
+        } catch (error: any) {
+            Alert.alert(t('common.error'), error.message);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSocialLogin = async (provider: 'google' | 'facebook' | 'apple') => {
+        setLoading(true);
+        try {
+            // NOTE: In a real React Native app, you would use 
+            // expo-auth-session or native SDKs to get the credential first.
+            // This implementation assumes the environment is configured to handle
+            // the credentials or provides a placeholder for the logic.
+            Alert.alert('Info', `${provider} login triggered. (Specific native implementation required per platform)`);
+
+            // Example of what would follow after getting the credential:
+            // const credential = ...
+            // await signInWithCredential(auth, credential);
+            // await handleSuccessLogin();
         } catch (error: any) {
             Alert.alert(t('common.error'), error.message);
         } finally {
@@ -51,69 +84,110 @@ export const LoginScreen: React.FC = () => {
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={[styles.container, { backgroundColor: theme.colors.background.base }]}
         >
-            <View style={styles.content}>
-                {/* App Title */}
-                <Text style={[styles.title, { color: theme.colors.text.primary, fontSize: theme.typography.display.size }]}>
-                    {t('common.appName')}
-                </Text>
-                <View style={[styles.accentLine, { backgroundColor: theme.colors.primary.base }]} />
+            <ScrollView contentContainerStyle={styles.scrollContent}>
+                <View style={styles.content}>
+                    {/* App Title */}
+                    <Text style={[styles.title, { color: theme.colors.text.primary, fontSize: theme.typography.display.size }]}>
+                        {t('common.appName')}
+                    </Text>
+                    <View style={[styles.accentLine, { backgroundColor: theme.colors.primary.base }]} />
 
-                {/* Email Input */}
-                <TextInput
-                    style={[
-                        styles.input,
-                        {
-                            backgroundColor: theme.colors.background.card,
-                            borderColor: theme.colors.border.subtle,
-                            color: theme.colors.text.primary,
-                            borderRadius: theme.radius.button,
-                            paddingHorizontal: theme.spacing.md,
-                            marginBottom: theme.spacing.md,
-                        },
-                    ]}
-                    placeholder={t('auth.email')}
-                    placeholderTextColor={theme.colors.text.muted}
-                    value={email}
-                    onChangeText={setEmail}
-                    autoCapitalize="none"
-                    keyboardType="email-address"
-                />
+                    {/* Email Input */}
+                    <TextInput
+                        style={[
+                            styles.input,
+                            {
+                                backgroundColor: theme.colors.background.card,
+                                borderColor: theme.colors.border.subtle,
+                                color: theme.colors.text.primary,
+                                borderRadius: theme.radius.button,
+                                paddingHorizontal: theme.spacing.md,
+                                marginBottom: theme.spacing.md,
+                            },
+                        ]}
+                        placeholder={t('auth.email')}
+                        placeholderTextColor={theme.colors.text.muted}
+                        value={email}
+                        onChangeText={setEmail}
+                        autoCapitalize="none"
+                        keyboardType="email-address"
+                    />
 
-                {/* Password Input */}
-                <TextInput
-                    style={[
-                        styles.input,
-                        {
-                            backgroundColor: theme.colors.background.card,
-                            borderColor: theme.colors.border.subtle,
-                            color: theme.colors.text.primary,
-                            borderRadius: theme.radius.button,
-                            paddingHorizontal: theme.spacing.md,
-                            marginBottom: theme.spacing.xl,
-                        },
-                    ]}
-                    placeholder={t('auth.password')}
-                    placeholderTextColor={theme.colors.text.muted}
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                />
+                    {/* Password Input */}
+                    <TextInput
+                        style={[
+                            styles.input,
+                            {
+                                backgroundColor: theme.colors.background.card,
+                                borderColor: theme.colors.border.subtle,
+                                color: theme.colors.text.primary,
+                                borderRadius: theme.radius.button,
+                                paddingHorizontal: theme.spacing.md,
+                                marginBottom: theme.spacing.xl,
+                            },
+                        ]}
+                        placeholder={t('auth.password')}
+                        placeholderTextColor={theme.colors.text.muted}
+                        value={password}
+                        onChangeText={setPassword}
+                        secureTextEntry
+                    />
 
-                {/* Login Button (Primary with glow) */}
-                <PrimaryButton
-                    title={t('auth.login')}
-                    onPress={handleLogin}
-                    loading={loading}
-                    style={{ marginBottom: theme.spacing.md }}
-                />
+                    {/* Login Button (Primary with glow) */}
+                    <PrimaryButton
+                        title={t('auth.login')}
+                        onPress={handleLogin}
+                        loading={loading}
+                        style={{ marginBottom: theme.spacing.md }}
+                    />
 
-                {/* Sign Up Button (Secondary, no glow) */}
-                <SecondaryButton
-                    title={t('auth.signUp')}
-                    onPress={handleSignUp}
-                    disabled={loading}
-                />
-            </View>
+                    {/* Sign Up Button (Secondary, no glow) */}
+                    <SecondaryButton
+                        title={t('auth.signUp')}
+                        onPress={handleSignUp}
+                        disabled={loading}
+                    />
+
+                    {/* Divider */}
+                    <View style={styles.dividerContainer}>
+                        <View style={[styles.dividerLine, { backgroundColor: theme.colors.border.subtle }]} />
+                        <Text style={[styles.dividerText, { color: theme.colors.text.muted }]}>OR</Text>
+                        <View style={[styles.dividerLine, { backgroundColor: theme.colors.border.subtle }]} />
+                    </View>
+
+                    {/* Social Logins */}
+                    <View style={styles.socialContainer}>
+                        <TouchableOpacity
+                            style={[styles.socialButton, { backgroundColor: '#FFFFFF' }]}
+                            onPress={() => handleSocialLogin('google')}
+                            disabled={loading}
+                        >
+                            <Ionicons name="logo-google" size={24} color="#000000" />
+                            <Text style={styles.socialButtonTextBlack}>{t('auth.continueWithGoogle')}</Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                            style={[styles.socialButton, { backgroundColor: '#1877F2' }]}
+                            onPress={() => handleSocialLogin('facebook')}
+                            disabled={loading}
+                        >
+                            <Ionicons name="logo-facebook" size={24} color="#FFFFFF" />
+                            <Text style={styles.socialButtonTextWhite}>{t('auth.continueWithFacebook')}</Text>
+                        </TouchableOpacity>
+
+                        {Platform.OS === 'ios' && (
+                            <TouchableOpacity
+                                style={[styles.socialButton, { backgroundColor: '#000000' }]}
+                                onPress={() => handleSocialLogin('apple')}
+                                disabled={loading}
+                            >
+                                <Ionicons name="logo-apple" size={24} color="#FFFFFF" />
+                                <Text style={styles.socialButtonTextWhite}>{t('auth.continueWithApple')}</Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                </View>
+            </ScrollView>
         </KeyboardAvoidingView>
     );
 };
@@ -122,10 +196,13 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
     },
-    content: {
-        flex: 1,
+    scrollContent: {
+        flexGrow: 1,
         justifyContent: 'center',
+    },
+    content: {
         paddingHorizontal: 20,
+        paddingVertical: 40,
     },
     title: {
         fontWeight: '700',
@@ -142,5 +219,41 @@ const styles = StyleSheet.create({
         height: 52,
         borderWidth: 1,
         fontSize: 15,
+    },
+    dividerContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginVertical: 30,
+    },
+    dividerLine: {
+        flex: 1,
+        height: 1,
+    },
+    dividerText: {
+        marginHorizontal: 16,
+        fontSize: 12,
+        fontWeight: '600',
+    },
+    socialContainer: {
+        gap: 12,
+    },
+    socialButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: 52,
+        borderRadius: 12,
+        gap: 12,
+        // No glow for secondary/social actions (rule)
+    },
+    socialButtonTextWhite: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    socialButtonTextBlack: {
+        color: '#000000',
+        fontSize: 16,
+        fontWeight: '600',
     },
 });

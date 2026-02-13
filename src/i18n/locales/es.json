@@ -18,7 +18,10 @@
         "email": "Correo electrónico",
         "password": "Contraseña",
         "forgotPassword": "¿Olvidaste tu contraseña?",
-        "loginError": "No se pudo iniciar sesión. Inténtalo de nuevo."
+        "loginError": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+        "continueWithGoogle": "Continuar con Google",
+        "continueWithFacebook": "Continuar con Facebook",
+        "continueWithApple": "Continuar con Apple"
     },
     "navigation": {
         "feed": "Feed",

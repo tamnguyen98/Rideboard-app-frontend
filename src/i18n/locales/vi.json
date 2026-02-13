@@ -18,7 +18,10 @@
         "email": "Email",
         "password": "Mật khẩu",
         "forgotPassword": "Quên mật khẩu?",
-        "loginError": "Đăng nhập thất bại. Vui lòng thử lại."
+        "loginError": "Đăng nhập thất bại. Vui lòng thử lại.",
+        "continueWithGoogle": "Tiếp tục với Google",
+        "continueWithFacebook": "Tiếp tục với Facebook",
+        "continueWithApple": "Tiếp tục với Apple"
     },
     "navigation": {
         "feed": "Bảng tin",

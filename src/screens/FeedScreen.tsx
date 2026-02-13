@@ -7,8 +7,8 @@ import { RideEventCard } from '@/components/RideEventCard';
 import { rideEventService } from '@/services';
 import { useQuery } from '@tanstack/react-query';
 import { RideEventDto } from '@/types/dtos';
-import { useNavigation } from '@react-navigation/native';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { useNavigation } from '@react-navigation/native';
 
 export const FeedScreen: React.FC = () => {
     const { theme } = useTheme();
@@ -90,7 +90,7 @@ export const FeedScreen: React.FC = () => {
                         ride={item}
                         onPress={() => {
                             // Navigate to detail
-                            // navigation.navigate('RideDetail', { rideId: item.id });
+                            navigation.navigate('RideDetail', { rideId: item.id });
                             console.log('Navigate to ride', item.id);
                         }}
                     />
