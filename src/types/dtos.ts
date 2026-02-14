@@ -1,9 +1,11 @@
 // Data Transfer Objects (DTOs)
 
 export interface UserProfileDto {
-    id: string;
+    userId: string;
     displayName: string;
+    bio: string;
     avatarUrl?: string | null;
+    isNewUser: boolean;
     reputationScore?: number;
     averageRating?: number; // 0-5
 }
