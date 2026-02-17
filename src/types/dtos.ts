@@ -61,6 +61,19 @@ export interface RideRsvpDto {
     timestamp: string;
 }
 
+export interface ParticipantDto {
+    profileId: string;      // Guid → string
+    username: string;
+    avatarUrl?: string | null;
+}
+
+export interface RideParticipantsDto {
+    going: ParticipantDto[];
+    interested: ParticipantDto[];
+    // attended?: ParticipantDto[]; // Uncomment when backend enables it
+}
+
+
 export interface RideCheckInDto {
     rideId: string;
     userId: string;
