@@ -1,22 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform, Dimensions, ActivityIndicator } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { rideEventService, rsvpService, reportService } from '@/services';
-import { Avatar } from '@/components/Avatar';
-import { Badge } from '@/components/Badge';
-import { PrimaryButton } from '@/components/PrimaryButton';
-import { RsvpButtonGroup } from '@/components/RsvpButtonGroup';
-import { CheckInButton } from '@/components/CheckInButton';
-import { DiscussionEntryItem } from '@/components/DiscussionEntryItem';
-import { ReportModal } from '@/components/ReportModal';
-import { RatingStars } from '@/components/RatingStars';
+import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
+
+const { width } = Dimensions.get('window');
 
 export const RideEventDetailScreen: React.FC = () => {
     const { theme } = useTheme();
@@ -26,6 +22,7 @@ export const RideEventDetailScreen: React.FC = () => {
     const queryClient = useQueryClient();
     const { rideId } = route.params;
 
+    const [activeTab, setActiveTab] = useState<'details' | 'chat' | 'media'>('details');
     const [reportModalVisible, setReportModalVisible] = useState(false);
 
     // Queries
@@ -63,7 +60,7 @@ export const RideEventDetailScreen: React.FC = () => {
     if (isLoading || !ride) {
         return (
             <View style={[styles.loadingContainer, { backgroundColor: theme.colors.background.base }]}>
-                <Text style={{ color: theme.colors.text.muted }}>{t('common.loading')}</Text>
+                <ActivityIndicator color={theme.colors.primary.base} />
             </View>
         );
     }
@@ -76,139 +73,201 @@ export const RideEventDetailScreen: React.FC = () => {
             ios: `${scheme}${label}@${latLng}`,
             android: `${scheme}${latLng}(${label})`
         });
-        // Linking.openURL(url!); // Removed Linking import in v1, should add it if needed
+        // Linking.openURL(url!);
     };
+
+    const renderDetailsTab = () => (
+        <View style={styles.tabContent}>
+            {/* Description Island */}
+            <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>About this Ride</Text>
+                <Text style={{ color: theme.colors.text.secondary, lineHeight: 22, fontSize: 15 }}>
+                    {ride.description}
+                </Text>
+            </View>
+
+            {/* Rules Island */}
+            <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>Rules & Gear</Text>
+                <View style={styles.ruleItem}>
+                    <Ionicons name="checkmark-circle" size={18} color={theme.colors.primary.base} />
+                    <Text style={[styles.ruleText, { color: theme.colors.text.secondary }]}>Protective gear mandatory</Text>
+                </View>
+                <View style={styles.ruleItem}>
+                    <Ionicons name="checkmark-circle" size={18} color={theme.colors.primary.base} />
+                    <Text style={[styles.ruleText, { color: theme.colors.text.secondary }]}>Full tank of gas required</Text>
+                </View>
+                <View style={styles.ruleItem}>
+                    <Ionicons name="checkmark-circle" size={18} color={theme.colors.primary.base} />
+                    <Text style={[styles.ruleText, { color: theme.colors.text.secondary }]}>Respect local traffic laws</Text>
+                </View>
+            </View>
+
+            {/* Map Preview Island */}
+            <TouchableOpacity
+                activeOpacity={0.9}
+                onPress={handleOpenMap}
+                style={[styles.island, styles.mapIsland, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}
+            >
+                <View style={[styles.mapPlaceholder, { backgroundColor: theme.colors.background.card }]}>
+                    <Ionicons name="map" size={40} color={theme.colors.text.muted} />
+                    <Text style={{ color: theme.colors.text.muted, marginTop: 8 }}>Map Preview Unavailable</Text>
+                </View>
+                <View style={styles.mapInfo}>
+                    <Text style={{ color: theme.colors.text.primary, fontWeight: '700', fontSize: 16 }}>{ride.meetupLocationName}</Text>
+                    <Text style={{ color: theme.colors.text.secondary, fontSize: 14 }}>{ride.meetupCity}, {ride.meetupState}</Text>
+                    <View style={styles.mapAction}>
+                        <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>Get Directions</Text>
+                        <Ionicons name="arrow-forward" size={16} color={theme.colors.primary.base} />
+                    </View>
+                </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+                style={{ alignSelf: 'center', paddingVertical: 24 }}
+                onPress={() => setReportModalVisible(true)}
+            >
+                <Text style={{ color: theme.colors.text.muted, textDecorationLine: 'underline' }}>
+                    {t('report.title')}
+                </Text>
+            </TouchableOpacity>
+        </View>
+    );
+
+    const renderChatTab = () => (
+        <View style={styles.tabContent}>
+            <Text style={{ color: theme.colors.text.muted, textAlign: 'center', marginTop: 40 }}>
+                Discussion board coming soon.
+            </Text>
+        </View>
+    );
+
+    const renderMediaTab = () => (
+        <View style={styles.tabContent}>
+            <Text style={{ color: theme.colors.text.muted, textAlign: 'center', marginTop: 40 }}>
+                Ride media and photos will appear here.
+            </Text>
+        </View>
+    );
 
     return (
         <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
-            <ScrollView contentContainerStyle={{ paddingBottom: 100 }}>
+            <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
                 {/* Hero Section */}
                 <View style={styles.heroContainer}>
-                    {ride.coverImageUrl ? (
-                        <Image source={{ uri: ride.coverImageUrl }} style={styles.heroImage} />
-                    ) : (
-                        <View style={[styles.placeholderHero, { backgroundColor: theme.colors.background.elevated }]}>
-                            <Ionicons name="bicycle" size={64} color={theme.colors.text.muted} />
-                        </View>
-                    )}
-                    <View style={styles.heroOverlay}>
+                    <View style={[styles.heroImageWrapper, { borderRadius: theme.radius.hero }]}>
+                        {ride.coverImageUrl ? (
+                            <Image source={{ uri: ride.coverImageUrl }} style={styles.heroImage} />
+                        ) : (
+                            <View style={[styles.placeholderHero, { backgroundColor: theme.colors.background.elevated }]}>
+                                <Ionicons name="bicycle" size={64} color={theme.colors.text.muted} />
+                            </View>
+                        )}
+                        <LinearGradient
+                            colors={['transparent', 'rgba(14, 14, 17, 0.95)']}
+                            style={styles.heroGradient}
+                        />
+                    </View>
+                    <View style={styles.heroContent}>
                         <Badge
                             label={ride.status}
                             variant={ride.status === 'IN_PROGRESS' ? 'accent' : 'default'}
-                            style={{ marginBottom: 8 }}
+                            style={{ alignSelf: 'flex-start', marginBottom: 12 }}
                         />
                         <Text style={[styles.title, { color: theme.colors.text.primary }]}>{ride.title}</Text>
                     </View>
                 </View>
 
-                <View style={{ padding: theme.spacing.lg }}>
-                    {/* Host Info */}
-                    <View style={styles.hostRow}>
+                {/* Information Islands (Horizontal Scroll or Fixed?) - Specification says and depicts islands */}
+                <View style={styles.islandsRow}>
+                    <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                        <Ionicons name="time" size={24} color={theme.colors.primary.base} />
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
+                            {format(new Date(ride.meetupTimeUtc), 'h:mm a')}
+                        </Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Meetup</Text>
+                    </View>
+
+                    <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                        <Ionicons name="people" size={24} color={theme.colors.secondary.base} />
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{ride.attendeeCount}</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Riders</Text>
+                    </View>
+
+                    <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                        <Ionicons name="speedometer" size={24} color={theme.colors.gold.base} />
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>Relaxed</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Pace</Text>
+                    </View>
+                </View>
+
+                {/* Host Card Refinement */}
+                <View style={styles.contentPadding}>
+                    <View style={[styles.hostCard, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, padding: 16 }]}>
                         <Avatar
                             imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
                             displayName={ride.hostDisplayName}
                             size="md"
                         />
-                        <View style={{ marginLeft: theme.spacing.md, flex: 1 }}>
-                            <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.small.size }}>
-                                {t('ride.detail.hostedBy')}
+                        <View style={{ marginLeft: 16, flex: 1 }}>
+                            <Text style={{ color: theme.colors.text.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>
+                                Organizer
                             </Text>
-                            <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold' }}>
+                            <Text style={{ color: theme.colors.text.primary, fontSize: 18, fontWeight: '700' }}>
                                 {ride.hostDisplayName}
                             </Text>
+                            {ride.host?.averageRating != null && (
+                                <RatingStars rating={ride.host.averageRating} size={14} style={{ marginTop: 4 }} />
+                            )}
                         </View>
-                        {ride.host?.averageRating != null && (
-                            <RatingStars rating={ride.host.averageRating} />
-                        )}
-                    </View>
-
-                    {/* Time & Location */}
-                    <View style={[styles.section, { borderColor: theme.colors.border.subtle }]}>
-                        <View style={styles.infoRow}>
-                            <Ionicons name="time" size={20} color={theme.colors.primary.base} />
-                            <View style={{ marginLeft: theme.spacing.md }}>
-                                <Text style={{ color: theme.colors.text.muted, fontSize: 12 }}>{t('ride.time.meetupLabel')}</Text>
-                                <Text style={{ color: theme.colors.text.primary, fontWeight: '600' }}>
-                                    {format(new Date(ride.meetupTimeUtc), 'MMM d, h:mm a')}
-                                </Text>
-                            </View>
-                        </View>
-
-                        <View style={[styles.infoRow, { marginTop: theme.spacing.md }]}>
-                            <Ionicons name="flag" size={20} color={theme.colors.secondary.base} />
-                            <View style={{ marginLeft: theme.spacing.md }}>
-                                <Text style={{ color: theme.colors.text.muted, fontSize: 12 }}>{t('ride.time.kickoffLabel')}</Text>
-                                <Text style={{ color: theme.colors.text.primary, fontWeight: '600' }}>
-                                    {format(new Date(ride.kickoffTimeUtc), 'h:mm a')}
-                                </Text>
-                            </View>
-                        </View>
-
-                        <TouchableOpacity
-                            style={[styles.infoRow, { marginTop: theme.spacing.md }]}
-                            onPress={handleOpenMap}
-                        >
-                            <Ionicons name="location" size={20} color={theme.colors.text.secondary} />
-                            <View style={{ marginLeft: theme.spacing.md, flex: 1 }}>
-                                <Text style={{ color: theme.colors.text.muted, fontSize: 12 }}>{t('ride.detail.location')}</Text>
-                                <Text style={{ color: theme.colors.text.primary, fontWeight: '600' }}>
-                                    {ride.meetupLocationName}
-                                </Text>
-                                <Text style={{ color: theme.colors.text.secondary, fontSize: 12 }}>
-                                    {ride.meetupCity}, {ride.meetupState}
-                                </Text>
-                            </View>
-                            <Ionicons name="chevron-forward" size={16} color={theme.colors.text.muted} />
+                        <TouchableOpacity style={[styles.messageIcon, { backgroundColor: theme.colors.background.card }]}>
+                            <Ionicons name="chatbubble-ellipses" size={20} color={theme.colors.primary.base} />
                         </TouchableOpacity>
                     </View>
-
-                    {/* Description & Rules */}
-                    <View style={[styles.section, { borderColor: theme.colors.border.subtle }]}>
-                        <Text style={{ color: theme.colors.text.secondary, lineHeight: 22 }}>
-                            {ride.description}
-                        </Text>
-
-                        {/* Rules Section (if any) */}
-                        <View style={{ marginTop: theme.spacing.lg }}>
-                            <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold', marginBottom: 8 }}>
-                                {t('ride.detail.rules')}
-                            </Text>
-                            <Text style={{ color: theme.colors.text.muted, lineHeight: 20 }}>
-                                • Full tank of gas required{'\n'}
-                                • Protective gear mandatory{'\n'}
-                                • Respect local traffic laws
-                            </Text>
-                        </View>
-                    </View>
-
-                    {/* Report Button */}
-                    <TouchableOpacity
-                        style={{ alignSelf: 'center', padding: theme.spacing.md }}
-                        onPress={() => setReportModalVisible(true)}
-                    >
-                        <Text style={{ color: theme.colors.text.muted, textDecorationLine: 'underline' }}>
-                            {t('report.title')}
-                        </Text>
-                    </TouchableOpacity>
-
                 </View>
+
+                {/* Tabs Navigation */}
+                <View style={styles.tabsContainer}>
+                    <TouchableOpacity
+                        onPress={() => setActiveTab('details')}
+                        style={[styles.tabItem, activeTab === 'details' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
+                    >
+                        <Text style={[styles.tabText, { color: activeTab === 'details' ? theme.colors.text.primary : theme.colors.text.muted }]}>Details</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={() => setActiveTab('chat')}
+                        style={[styles.tabItem, activeTab === 'chat' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
+                    >
+                        <Text style={[styles.tabText, { color: activeTab === 'chat' ? theme.colors.text.primary : theme.colors.text.muted }]}>Chat</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                        onPress={() => setActiveTab('media')}
+                        style={[styles.tabItem, activeTab === 'media' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
+                    >
+                        <Text style={[styles.tabText, { color: activeTab === 'media' ? theme.colors.text.primary : theme.colors.text.muted }]}>Media</Text>
+                    </TouchableOpacity>
+                </View>
+
+                {/* Active Tab Content */}
+                <View style={styles.contentPadding}>
+                    {activeTab === 'details' && renderDetailsTab()}
+                    {activeTab === 'chat' && renderChatTab()}
+                    {activeTab === 'media' && renderMediaTab()}
+                </View>
+
             </ScrollView>
 
-            {/* Sticky Footer */}
+            {/* Sticky Footer with Neon Glow */}
             <View style={[
                 styles.footer,
                 {
                     backgroundColor: theme.colors.background.elevated,
                     borderTopColor: theme.colors.border.subtle,
-                    ...theme.elevation.card
                 }
             ]}>
                 {ride.isCheckedIn ? (
-                    <View style={{ flex: 1, alignItems: 'center' }}>
-                        <CheckInButton checkedIn={true} onCheckIn={() => { }} style={{ width: '100%' }} />
-                    </View>
+                    <CheckInButton checkedIn={true} onCheckIn={() => { }} style={{ width: '100%' }} />
                 ) : (
-                    // Check In available if RSVP Going + (Location check logic would be here)
                     ride.isRsvpGoing ? (
                         <CheckInButton
                             checkedIn={false}
@@ -244,8 +303,13 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     heroContainer: {
-        height: 250,
+        height: 380,
         width: '100%',
+        padding: 16,
+    },
+    heroImageWrapper: {
+        flex: 1,
+        overflow: 'hidden',
         position: 'relative',
     },
     heroImage: {
@@ -253,44 +317,135 @@ const styles = StyleSheet.create({
         height: '100%',
         resizeMode: 'cover',
     },
+    heroGradient: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: '60%',
+    },
+    heroContent: {
+        position: 'absolute',
+        bottom: 40,
+        left: 32,
+        right: 32,
+    },
     placeholderHero: {
         width: '100%',
         height: '100%',
         alignItems: 'center',
         justifyContent: 'center',
     },
-    heroOverlay: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        padding: 20,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-    },
     title: {
-        fontSize: 24,
-        fontWeight: 'bold',
+        fontSize: 32,
+        fontWeight: '800',
+        textShadowColor: 'rgba(0, 0, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
-    hostRow: {
+    islandsRow: {
+        flexDirection: 'row',
+        paddingHorizontal: 16,
+        justifyContent: 'space-between',
+        marginTop: -30, // Hover over hero partially
+    },
+    infoIslandSmall: {
+        width: (width - 64) / 3,
+        padding: 16,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.05)',
+    },
+    islandValue: {
+        fontSize: 16,
+        fontWeight: '800',
+        marginTop: 8,
+    },
+    islandLabel: {
+        fontSize: 11,
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+        marginTop: 2,
+    },
+    contentPadding: {
+        paddingHorizontal: 16,
+    },
+    hostCard: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 24,
+        marginTop: 24,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.05)',
     },
-    section: {
-        paddingVertical: 24,
-        borderTopWidth: 1,
+    messageIcon: {
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
-    infoRow: {
+    tabsContainer: {
+        flexDirection: 'row',
+        marginTop: 32,
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(255, 255, 255, 0.05)',
+        paddingHorizontal: 16,
+    },
+    tabItem: {
+        paddingVertical: 12,
+        marginRight: 24,
+    },
+    tabText: {
+        fontSize: 16,
+        fontWeight: '700',
+    },
+    tabContent: {
+        paddingVertical: 20,
+    },
+    island: {
+        padding: 20,
+        marginBottom: 16,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.05)',
+    },
+    islandTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        marginBottom: 12,
+    },
+    ruleItem: {
         flexDirection: 'row',
         alignItems: 'center',
+        marginBottom: 8,
+    },
+    ruleText: {
+        marginLeft: 10,
+        fontSize: 14,
+    },
+    mapIsland: {
+        padding: 0,
+        overflow: 'hidden',
+    },
+    mapPlaceholder: {
+        height: 150,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    mapInfo: {
+        padding: 16,
+    },
+    mapAction: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 8,
     },
     footer: {
         position: 'absolute',
         bottom: 0,
         left: 0,
         right: 0,
-        padding: 16,
+        padding: 20,
+        paddingBottom: Platform.OS === 'ios' ? 40 : 20,
         borderTopWidth: 1,
-        flexDirection: 'row',
     }
 });

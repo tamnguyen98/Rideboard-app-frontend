@@ -92,3 +92,17 @@
 
 
 ---
+
+## [2026-02-17 16:15] - UI Refinement: Performance Dark Polish
+- **Status**: COMPLETED
+- **Summary**: Refined `FeedScreen` and `RideEventDetailScreen` to match the **Performance Dark** design system. Implemented horizontal "Happening Now" carousel, "Information Islands" with 20px radius, title gradients on cards, and a sticky tabbed navigation in the detail screen.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Monitor list performance with the new sectioned hierarchy on lower-end devices.
+
+---
+
+## [2026-02-17 16:30] - Login Skip & Intelligent Address Parsing
+- **Status**: COMPLETED
+- **Summary**: Added a "Skip for now" option to `LoginScreen` allowing guest access to the feed. Implemented silent address parsing in `RideEventForm` to automatically extract City, State, and Zip from full address strings, simplifying the event creation flow.
+- **Issues/Blockers**: External SDKs for social login still pending native configuration.
+- **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users when they try to perform protected actions like RSVPing.

@@ -1,20 +1,22 @@
-import React, { useCallback } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator, AppState, AppStateStatus } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from '@/hooks/useLocation';
-import { RideEventCard } from '@/components/RideEventCard';
+import { RideEventCard, SectionHeader } from '@/components';
 import { rideEventService } from '@/services';
 import { useQuery } from '@tanstack/react-query';
 import { RideEventDto } from '@/types/dtos';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useNavigation } from '@react-navigation/native';
+import { isAfter, isBefore, addMinutes, subMinutes, startOfTomorrow, parseISO } from 'date-fns';
 
 export const FeedScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const { location, loading: locationLoading, error: locationError, refreshLocation } = useLocation();
     const navigation = useNavigation();
+    const appState = useRef(AppState.currentState);
 
     // Fetch rides based on location
     const {
@@ -30,6 +32,48 @@ export const FeedScreen: React.FC = () => {
         },
         enabled: !!location,
     });
+
+    // AppState listener for auto-refresh
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
+            if (
+                appState.current.match(/inactive|background/) &&
+                nextAppState === 'active'
+            ) {
+                console.log('App has come to the foreground, refreshing feed...');
+                refetch();
+            }
+            appState.current = nextAppState;
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, [refetch]);
+
+    const { happeningNow, upcoming } = useMemo(() => {
+        if (!rides) return { happeningNow: [], upcoming: [] };
+
+        const now = new Date();
+        const winStart = subMinutes(now, 10);
+        const winEnd = addMinutes(now, 30);
+        const tomorrowStart = startOfTomorrow();
+
+        const happening: RideEventDto[] = [];
+        const future: RideEventDto[] = [];
+
+        rides.forEach(ride => {
+            const rideDate = parseISO(ride.meetupTimeUtc);
+
+            if (isAfter(rideDate, winStart) && isBefore(rideDate, winEnd)) {
+                happening.push(ride);
+            } else if (isAfter(rideDate, tomorrowStart)) {
+                future.push(ride);
+            }
+        });
+
+        return { happeningNow: happening, upcoming: future };
+    }, [rides]);
 
     const onRefresh = useCallback(() => {
         refreshLocation();
@@ -48,11 +92,35 @@ export const FeedScreen: React.FC = () => {
                     ? `${location.city}, ${location.region}`
                     : locationLoading ? 'Locating...' : 'Unknown Location'}
             </Text>
+
+            {happeningNow.length > 0 && (
+                <View style={styles.carouselSection}>
+                    <SectionHeader title="Happening Now" />
+                    <FlatList
+                        horizontal
+                        data={happeningNow}
+                        keyExtractor={(item) => `happening-${item.id}`}
+                        renderItem={({ item }) => (
+                            <RideEventCard
+                                ride={item}
+                                style={styles.carouselCard}
+                                onPress={() => navigation.navigate('RideDetail', { rideId: item.id })}
+                            />
+                        )}
+                        showsHorizontalScrollIndicator={false}
+                        snapToAlignment="start"
+                        decelerationRate="fast"
+                        snapToInterval={320} // Card width + margin
+                    />
+                </View>
+            )}
+
+            {upcoming.length > 0 && <SectionHeader title="Upcoming Rides" />}
         </View>
     );
 
     const renderEmpty = () => {
-        if (isLoading) return null; // Handled by main loader
+        if (isLoading) return null;
         if (locationError) {
             return (
                 <View style={styles.centerContainer}>
@@ -63,13 +131,16 @@ export const FeedScreen: React.FC = () => {
                 </View>
             );
         }
-        return (
-            <View style={styles.centerContainer}>
-                <Text style={{ color: theme.colors.text.muted, textAlign: 'center' }}>
-                    No rides found nearby. Be the first to create one!
-                </Text>
-            </View>
-        );
+        if (happeningNow.length === 0 && upcoming.length === 0) {
+            return (
+                <View style={styles.centerContainer}>
+                    <Text style={{ color: theme.colors.text.muted, textAlign: 'center' }}>
+                        No rides found nearby. Be the first to create one!
+                    </Text>
+                </View>
+            );
+        }
+        return null;
     };
 
     if (isLoading && !rides) {
@@ -83,16 +154,12 @@ export const FeedScreen: React.FC = () => {
     return (
         <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
             <FlatList
-                data={rides}
+                data={upcoming}
                 keyExtractor={(item) => item.id}
                 renderItem={({ item }) => (
                     <RideEventCard
                         ride={item}
-                        onPress={() => {
-                            // Navigate to detail
-                            navigation.navigate('RideDetail', { rideId: item.id });
-                            console.log('Navigate to ride', item.id);
-                        }}
+                        onPress={() => navigation.navigate('RideDetail', { rideId: item.id })}
                     />
                 )}
                 ListHeaderComponent={renderHeader}
@@ -120,11 +187,11 @@ const styles = StyleSheet.create({
     },
     listContent: {
         padding: 16,
-        paddingBottom: 100, // Space for bottom tab bar if needed
+        paddingBottom: 100,
     },
     header: {
-        marginBottom: 24,
-        marginTop: 40, // Safe area top
+        marginBottom: 8,
+        marginTop: 40,
     },
     headerTitle: {
         fontSize: 14,
@@ -136,6 +203,15 @@ const styles = StyleSheet.create({
         fontSize: 28,
         fontWeight: '800',
         marginTop: 4,
+        marginBottom: 16,
+    },
+    carouselSection: {
+        marginHorizontal: -16, // Bleed to edges
+        marginBottom: 24,
+    },
+    carouselCard: {
+        width: 300,
+        marginHorizontal: 16,
     },
     centerContainer: {
         flex: 1,

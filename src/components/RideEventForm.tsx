@@ -188,7 +188,17 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
             <TextInput
                 style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
                 value={locationName}
-                onChangeText={setLocationName}
+                onChangeText={(text) => {
+                    setLocationName(text);
+                    // Silently try to parse address: Street, City, ST ZIP (USA?)
+                    const match = text.match(/^(.+?),\s*(.+?),\s*([A-Z]{2})(?:,?\s+|\s*)(\d{5}(?:-\d{4})?)?(?:,?\s*USA)?$/i);
+                    if (match) {
+                        const [full, street, cityPart, statePart, zipPart] = match;
+                        if (cityPart) setCity(cityPart.trim());
+                        if (statePart) setState(statePart.trim().toUpperCase());
+                        if (zipPart) setPostalCode(zipPart.trim());
+                    }
+                }}
                 placeholder="Address / Spot Name"
                 placeholderTextColor={theme.colors.text.muted}
             />

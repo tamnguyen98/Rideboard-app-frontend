@@ -118,14 +118,29 @@ Glow token example:
 
 - primary.glow: rgba(57,255,20,0.25)
 
-Rules:
-- No glow on cards
-- No glow on text
-- No glow on icons
-- No glow on badges
-- No glow on secondary buttons
+### Glow Intensity
+- Blur Radius: 12px
+- Spread: 0px (Static shadow)
+- Opacity: 100% of the token alpha (0.25)
+- Context: Exclusively for `Performance Dark` + `PrimaryButton`.
 
-Pressed state:
+---
+
+# Layout Components
+
+### Gradient Definitions
+- **Title Overlays**: `['transparent', 'rgba(14, 14, 17, 0.9)']` at 50% height.
+- **Hero Overlays**: `['transparent', 'rgba(14, 14, 17, 0.95)']` at 60% height.
+- Purpose: Ensures text legibility over diverse user-provided images.
+
+### Information "Islands"
+- **Radius**: 20px (matches `radius.hero`)
+- **Background**: `background.elevated` (#16161C)
+- **Spacing**: 16px default `gap` or `margin` between islands.
+- **Border**: 1px `border.subtle` (optional for extra definition).
+
+Rules:
+- Pressed state:
 - Slight background darken
 - Glow intensity reduced slightly
 

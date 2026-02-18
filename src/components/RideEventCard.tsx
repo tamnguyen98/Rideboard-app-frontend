@@ -3,9 +3,11 @@ import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle } from 'reac
 import { useTheme } from '@/theme';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
+import { RatingStars } from './RatingStars';
 import { Ionicons } from '@expo/vector-icons';
 import { RideEventDto } from '@/types/dtos';
 import { format } from 'date-fns';
+import { LinearGradient } from 'expo-linear-gradient';
 
 interface RideEventCardProps {
     ride: RideEventDto;
@@ -50,6 +52,19 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                     </View>
                 )}
 
+                {/* Title Gradient Overlay */}
+                <LinearGradient
+                    colors={['transparent', 'rgba(14, 14, 17, 0.9)']}
+                    style={styles.gradient}
+                >
+                    <Text
+                        style={[styles.title, { color: theme.colors.text.primary, fontSize: theme.typography.title.size }]}
+                        numberOfLines={1}
+                    >
+                        {ride.title}
+                    </Text>
+                </LinearGradient>
+
                 {/* Status Badge */}
                 <View style={styles.badgeContainer}>
                     {ride.status === 'IN_PROGRESS' && (
@@ -62,19 +77,6 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
             </View>
 
             <View style={[styles.content, { padding: theme.spacing.md }]}>
-                {/* Title */}
-                <Text
-                    style={{
-                        color: theme.colors.text.primary,
-                        fontSize: theme.typography.sectionHeader.size,
-                        fontWeight: 'bold',
-                        marginBottom: theme.spacing.xs
-                    }}
-                    numberOfLines={1}
-                >
-                    {ride.title}
-                </Text>
-
                 {/* Host Info */}
                 <View style={styles.hostRow}>
                     <Avatar
@@ -82,35 +84,38 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                         displayName={ride.hostDisplayName}
                         size="sm"
                     />
-                    <Text style={{
-                        color: theme.colors.text.secondary,
-                        fontSize: theme.typography.small.size,
-                        marginLeft: theme.spacing.sm
-                    }}>
-                        Hosted by {ride.hostDisplayName}
-                    </Text>
+                    <View style={{ marginLeft: theme.spacing.sm, flex: 1 }}>
+                        <Text style={{
+                            color: theme.colors.text.secondary,
+                            fontSize: theme.typography.small.size,
+                            fontWeight: '600'
+                        }}>
+                            {ride.hostDisplayName}
+                        </Text>
+                        {ride.host?.averageRating != null && (
+                            <RatingStars rating={ride.host.averageRating} size={10} style={{ marginTop: 2 }} />
+                        )}
+                    </View>
                 </View>
 
-                {/* Details */}
-                <View style={styles.detailsRow}>
+                {/* Details Pillar */}
+                <View style={[styles.infoPillar, { backgroundColor: theme.colors.background.elevated, padding: theme.spacing.sm, borderRadius: theme.radius.small }]}>
                     <View style={styles.detailItem}>
                         <Ionicons name="time-outline" size={16} color={theme.colors.primary.base} />
                         <Text style={{
-                            color: theme.colors.text.secondary,
+                            color: theme.colors.text.primary,
                             fontSize: theme.typography.body.size,
-                            marginLeft: theme.spacing.xs
+                            marginLeft: theme.spacing.xs,
+                            fontWeight: '600'
                         }}>
                             {formatDate(ride.meetupTimeUtc)}
                         </Text>
                     </View>
-                </View>
-
-                <View style={[styles.detailsRow, { marginTop: theme.spacing.sm }]}>
-                    <View style={styles.detailItem}>
+                    <View style={[styles.detailItem, { marginTop: theme.spacing.xs }]}>
                         <Ionicons name="location-outline" size={16} color={theme.colors.secondary.base} />
                         <Text style={{
                             color: theme.colors.text.secondary,
-                            fontSize: theme.typography.body.size,
+                            fontSize: theme.typography.small.size,
                             marginLeft: theme.spacing.xs,
                             flex: 1
                         }} numberOfLines={1}>
@@ -119,16 +124,18 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                     </View>
                 </View>
 
-                {/* Attendee Count */}
-                <View style={[styles.footer, { borderTopColor: theme.colors.border.subtle, marginTop: theme.spacing.md, paddingTop: theme.spacing.sm }]}>
-                    <Text style={{ color: theme.colors.text.muted, fontSize: theme.typography.small.size }}>
-                        {ride.attendeeCount} riders going
-                    </Text>
+                {/* Footer / RSVP Info Pillar */}
+                <View style={[styles.footer, { marginTop: theme.spacing.md }]}>
+                    <View style={[styles.infoPill, { backgroundColor: theme.colors.background.elevated }]}>
+                        <Ionicons name="people-outline" size={14} color={theme.colors.text.muted} />
+                        <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.small.size, marginLeft: 4 }}>
+                            {ride.attendeeCount} riders
+                        </Text>
+                    </View>
                     {ride.isRsvpGoing && (
-                        <Badge label="I'm Going" variant="accent" />
+                        <Badge label="I'm In" variant="accent" />
                     )}
                 </View>
-
             </View>
         </TouchableOpacity>
     );
@@ -136,11 +143,11 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
 
 const styles = StyleSheet.create({
     card: {
-        marginVertical: 8,
+        marginVertical: 12, // Increased margin for visual separation
         overflow: 'hidden',
     },
     coverContainer: {
-        height: 140,
+        height: 180, // Increased height for better visual impact
         width: '100%',
         position: 'relative',
     },
@@ -155,6 +162,21 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    gradient: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: '50%',
+        justifyContent: 'flex-end',
+        padding: 16,
+    },
+    title: {
+        fontWeight: '800',
+        textShadowColor: 'rgba(0, 0, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
+    },
     badgeContainer: {
         position: 'absolute',
         top: 12,
@@ -166,21 +188,26 @@ const styles = StyleSheet.create({
     hostRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 12,
+        marginBottom: 16,
     },
-    detailsRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
+    infoPillar: {
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.03)',
     },
     detailItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        flex: 1,
     },
     footer: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        borderTopWidth: 1,
     },
+    infoPill: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        borderRadius: 20,
+    }
 });

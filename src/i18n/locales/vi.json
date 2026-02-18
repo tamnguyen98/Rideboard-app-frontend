@@ -21,7 +21,8 @@
         "loginError": "Đăng nhập thất bại. Vui lòng thử lại.",
         "continueWithGoogle": "Tiếp tục với Google",
         "continueWithFacebook": "Tiếp tục với Facebook",
-        "continueWithApple": "Tiếp tục với Apple"
+        "continueWithApple": "Tiếp tục với Apple",
+        "skipForNow": "Bỏ qua lúc này"
     },
     "navigation": {
         "feed": "Bảng tin",

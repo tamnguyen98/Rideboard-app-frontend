@@ -22,7 +22,8 @@
         "loginError": "Failed to log in. Please try again.",
         "continueWithGoogle": "Continue with Google",
         "continueWithFacebook": "Continue with Facebook",
-        "continueWithApple": "Continue with Apple"
+        "continueWithApple": "Continue with Apple",
+        "skipForNow": "Skip for now"
     },
     "navigation": {
         "feed": "Feed",

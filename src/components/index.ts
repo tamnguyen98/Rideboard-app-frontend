@@ -9,3 +9,4 @@ export { RideEventCard } from './RideEventCard';
 export { RsvpButtonGroup } from './RsvpButtonGroup';
 export { CheckInButton } from './CheckInButton';
 export { DiscussionEntryItem } from './DiscussionEntryItem';
+export { SectionHeader } from './SectionHeader';

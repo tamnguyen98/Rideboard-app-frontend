@@ -53,11 +53,15 @@ export const AppNavigator: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const [user, setUser] = useState<User | null>(null);
+    const [isSkipped, setIsSkipped] = useState(false);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
+            if (currentUser) {
+                setIsSkipped(false); // Reset skip if user logs in
+            }
             setLoading(false);
         });
 
@@ -68,8 +72,8 @@ export const AppNavigator: React.FC = () => {
         return null;
     }
 
-    if (!user) {
-        return <LoginScreen />;
+    if (!user && !isSkipped) {
+        return <LoginScreen onSkip={() => setIsSkipped(true)} />;
     }
 
     return (

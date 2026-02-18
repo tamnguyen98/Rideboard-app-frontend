@@ -21,7 +21,8 @@
         "loginError": "No se pudo iniciar sesión. Inténtalo de nuevo.",
         "continueWithGoogle": "Continuar con Google",
         "continueWithFacebook": "Continuar con Facebook",
-        "continueWithApple": "Continuar con Apple"
+        "continueWithApple": "Continuar con Apple",
+        "skipForNow": "Saltar por ahora"
     },
     "navigation": {
         "feed": "Feed",

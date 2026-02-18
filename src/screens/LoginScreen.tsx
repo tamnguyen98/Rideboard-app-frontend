@@ -7,7 +7,11 @@ import { useTheme } from '@/theme';
 import { PrimaryButton, SecondaryButton } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
 
-export const LoginScreen: React.FC = () => {
+interface LoginScreenProps {
+    onSkip?: () => void;
+}
+
+export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
     const { t } = useTranslation();
     const { theme } = useTheme();
     const [email, setEmail] = useState('');
@@ -186,6 +190,20 @@ export const LoginScreen: React.FC = () => {
                             </TouchableOpacity>
                         )}
                     </View>
+
+                    {/* Skip Login Button */}
+                    {onSkip && (
+                        <TouchableOpacity
+                            style={styles.skipButton}
+                            onPress={onSkip}
+                            disabled={loading}
+                        >
+                            <Text style={[styles.skipButtonText, { color: theme.colors.text.muted }]}>
+                                {t('auth.skipForNow') || 'Skip for now'}
+                            </Text>
+                            <Ionicons name="arrow-forward" size={16} color={theme.colors.text.muted} />
+                        </TouchableOpacity>
+                    )}
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>
@@ -254,6 +272,18 @@ const styles = StyleSheet.create({
     socialButtonTextBlack: {
         color: '#000000',
         fontSize: 16,
+        fontWeight: '600',
+    },
+    skipButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 30,
+        gap: 8,
+        paddingBottom: 20,
+    },
+    skipButtonText: {
+        fontSize: 14,
         fontWeight: '600',
     },
 });
