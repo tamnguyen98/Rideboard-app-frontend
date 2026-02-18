@@ -30,6 +30,15 @@
         "notifications": "Thông báo",
         "profile": "Hồ sơ"
     },
+    "feed": {
+        "locationPretext": "Chuyến đi gần",
+        "happeningNow": "Đang diễn ra",
+        "upcoming": "Chuyến đi sắp tới",
+        "statusLocating": "Đang xác định vị trí...",
+        "statusUnknown": "Không rõ vị trí",
+        "retryLocation": "Thử lại vị trí",
+        "noRidesFound": "Không tìm thấy chuyến đi nào gần đây. Hãy là người đầu tiên tạo một chuyến đi!"
+    },
     "ride": {
         "time": {
             "meetupLabel": "Thời gian gặp mặt",
@@ -49,7 +58,8 @@
             "hostedBy": "Tổ chức bởi",
             "location": "Vị trí",
             "rules": "Quy tắc",
-            "discussion": "Thảo luận"
+            "discussion": "Thảo luận",
+            "riders": "người tham gia"
         },
         "create": {
             "title": "Tạo sự kiện chuyến đi",

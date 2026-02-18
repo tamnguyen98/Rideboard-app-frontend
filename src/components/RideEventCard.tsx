@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle } from 'react-native';
 import { useTheme } from '@/theme';
+import { useTranslation } from 'react-i18next';
 import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { RatingStars } from './RatingStars';
@@ -13,10 +14,12 @@ interface RideEventCardProps {
     ride: RideEventDto;
     onPress: () => void;
     style?: ViewStyle;
+    hideDetails?: boolean;
 }
 
-export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, style }) => {
+export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, style, hideDetails }) => {
     const { theme } = useTheme();
+    const { t } = useTranslation();
 
     // Helper to format date
     const formatDate = (dateString: string) => {
@@ -78,58 +81,62 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
 
             <View style={[styles.content, { padding: theme.spacing.md }]}>
                 {/* Host Info */}
-                <View style={styles.hostRow}>
-                    <Avatar
-                        imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
-                        displayName={ride.hostDisplayName}
-                        size="sm"
-                    />
-                    <View style={{ marginLeft: theme.spacing.sm, flex: 1 }}>
-                        <Text style={{
-                            color: theme.colors.text.secondary,
-                            fontSize: theme.typography.small.size,
-                            fontWeight: '600'
-                        }}>
-                            {ride.hostDisplayName}
-                        </Text>
-                        {ride.host?.averageRating != null && (
-                            <RatingStars rating={ride.host.averageRating} size={10} style={{ marginTop: 2 }} />
-                        )}
+                {!hideDetails && (
+                    <View style={styles.hostRow}>
+                        <Avatar
+                            imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
+                            displayName={ride.hostDisplayName}
+                            size="sm"
+                        />
+                        <View style={{ marginLeft: theme.spacing.sm, flex: 1 }}>
+                            <Text style={{
+                                color: theme.colors.text.secondary,
+                                fontSize: theme.typography.small.size,
+                                fontWeight: '600'
+                            }}>
+                                {ride.hostDisplayName}
+                            </Text>
+                            {ride.host?.averageRating != null && (
+                                <RatingStars rating={ride.host.averageRating} size={10} style={{ marginTop: 2 }} />
+                            )}
+                        </View>
                     </View>
-                </View>
+                )}
 
                 {/* Details Pillar */}
-                <View style={[styles.infoPillar, { backgroundColor: theme.colors.background.elevated, padding: theme.spacing.sm, borderRadius: theme.radius.small }]}>
-                    <View style={styles.detailItem}>
-                        <Ionicons name="time-outline" size={16} color={theme.colors.primary.base} />
-                        <Text style={{
-                            color: theme.colors.text.primary,
-                            fontSize: theme.typography.body.size,
-                            marginLeft: theme.spacing.xs,
-                            fontWeight: '600'
-                        }}>
-                            {formatDate(ride.meetupTimeUtc)}
-                        </Text>
+                {!hideDetails && (
+                    <View style={[styles.infoPillar, { backgroundColor: theme.colors.background.elevated, padding: theme.spacing.sm, borderRadius: theme.radius.small }]}>
+                        <View style={styles.detailItem}>
+                            <Ionicons name="time-outline" size={16} color={theme.colors.primary.base} />
+                            <Text style={{
+                                color: theme.colors.text.primary,
+                                fontSize: theme.typography.body.size,
+                                marginLeft: theme.spacing.xs,
+                                fontWeight: '600'
+                            }}>
+                                {formatDate(ride.meetupTimeUtc)}
+                            </Text>
+                        </View>
+                        <View style={[styles.detailItem, { marginTop: theme.spacing.xs }]}>
+                            <Ionicons name="location-outline" size={16} color={theme.colors.secondary.base} />
+                            <Text style={{
+                                color: theme.colors.text.secondary,
+                                fontSize: theme.typography.small.size,
+                                marginLeft: theme.spacing.xs,
+                                flex: 1
+                            }} numberOfLines={1}>
+                                {ride.meetupCity}, {ride.meetupState}
+                            </Text>
+                        </View>
                     </View>
-                    <View style={[styles.detailItem, { marginTop: theme.spacing.xs }]}>
-                        <Ionicons name="location-outline" size={16} color={theme.colors.secondary.base} />
-                        <Text style={{
-                            color: theme.colors.text.secondary,
-                            fontSize: theme.typography.small.size,
-                            marginLeft: theme.spacing.xs,
-                            flex: 1
-                        }} numberOfLines={1}>
-                            {ride.meetupCity}, {ride.meetupState}
-                        </Text>
-                    </View>
-                </View>
+                )}
 
                 {/* Footer / RSVP Info Pillar */}
                 <View style={[styles.footer, { marginTop: theme.spacing.md }]}>
                     <View style={[styles.infoPill, { backgroundColor: theme.colors.background.elevated }]}>
                         <Ionicons name="people-outline" size={14} color={theme.colors.text.muted} />
                         <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.small.size, marginLeft: 4 }}>
-                            {ride.attendeeCount} riders
+                            {ride.attendeeCount} {t('ride.detail.riders') || 'riders'}
                         </Text>
                     </View>
                     {ride.isRsvpGoing && (

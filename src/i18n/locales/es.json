@@ -30,6 +30,15 @@
         "notifications": "Notificaciones",
         "profile": "Perfil"
     },
+    "feed": {
+        "locationPretext": "Rutas cerca de",
+        "happeningNow": "Ocurriendo ahora",
+        "upcoming": "Próximas rutas",
+        "statusLocating": "Ubicando...",
+        "statusUnknown": "Ubicación desconocida",
+        "retryLocation": "Reintentar ubicación",
+        "noRidesFound": "No se encontraron rutas cerca. ¡Sé el primero en crear una!"
+    },
     "ride": {
         "time": {
             "meetupLabel": "Hora de encuentro",
@@ -49,7 +58,8 @@
             "hostedBy": "Organizado por",
             "location": "Ubicación",
             "rules": "Reglas",
-            "discussion": "Discusión"
+            "discussion": "Discusión",
+            "riders": "ciclistas"
         },
         "create": {
             "title": "Crear evento de ruta",

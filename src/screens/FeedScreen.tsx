@@ -56,7 +56,7 @@ export const FeedScreen: React.FC = () => {
 
         const now = new Date();
         const winStart = subMinutes(now, 10);
-        const winEnd = addMinutes(now, 30);
+        // const winEnd = addMinutes(now, 30);
         const tomorrowStart = startOfTomorrow();
 
         const happening: RideEventDto[] = [];
@@ -65,12 +65,13 @@ export const FeedScreen: React.FC = () => {
         rides.forEach(ride => {
             const rideDate = parseISO(ride.meetupTimeUtc);
 
-            if (isAfter(rideDate, winStart) && isBefore(rideDate, winEnd)) {
+            if (isAfter(rideDate, winStart) && isBefore(rideDate, tomorrowStart)) {
                 happening.push(ride);
             } else if (isAfter(rideDate, tomorrowStart)) {
                 future.push(ride);
             }
         });
+
 
         return { happeningNow: happening, upcoming: future };
     }, [rides]);
@@ -85,17 +86,17 @@ export const FeedScreen: React.FC = () => {
     const renderHeader = () => (
         <View style={styles.header}>
             <Text style={[styles.headerTitle, { color: theme.colors.text.muted }]}>
-                Rides near
+                {t('feed.locationPretext')}
             </Text>
             <Text style={[styles.locationText, { color: theme.colors.primary.base }]}>
                 {location?.city && location?.region
                     ? `${location.city}, ${location.region}`
-                    : locationLoading ? 'Locating...' : 'Unknown Location'}
+                    : locationLoading ? t('feed.statusLocating') : t('feed.statusUnknown')}
             </Text>
 
             {happeningNow.length > 0 && (
                 <View style={styles.carouselSection}>
-                    <SectionHeader title="Happening Now" />
+                    <SectionHeader title={t('feed.happeningNow')} />
                     <FlatList
                         horizontal
                         data={happeningNow}
@@ -104,6 +105,7 @@ export const FeedScreen: React.FC = () => {
                             <RideEventCard
                                 ride={item}
                                 style={styles.carouselCard}
+                                hideDetails={true}
                                 onPress={() => navigation.navigate('RideDetail', { rideId: item.id })}
                             />
                         )}
@@ -115,7 +117,7 @@ export const FeedScreen: React.FC = () => {
                 </View>
             )}
 
-            {upcoming.length > 0 && <SectionHeader title="Upcoming Rides" />}
+            {upcoming.length > 0 && <SectionHeader title={t('feed.upcoming')} />}
         </View>
     );
 
@@ -127,7 +129,7 @@ export const FeedScreen: React.FC = () => {
                     <Text style={{ color: theme.colors.error.base, textAlign: 'center', marginBottom: 16 }}>
                         {locationError}
                     </Text>
-                    <PrimaryButton title="Retry Location" onPress={refreshLocation} />
+                    <PrimaryButton title={t('feed.retryLocation')} onPress={refreshLocation} />
                 </View>
             );
         }
@@ -135,7 +137,7 @@ export const FeedScreen: React.FC = () => {
             return (
                 <View style={styles.centerContainer}>
                     <Text style={{ color: theme.colors.text.muted, textAlign: 'center' }}>
-                        No rides found nearby. Be the first to create one!
+                        {t('feed.noRidesFound')}
                     </Text>
                 </View>
             );
@@ -206,7 +208,7 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     carouselSection: {
-        marginHorizontal: -16, // Bleed to edges
+        // marginHorizontal: -16, // Bleed to edges
         marginBottom: 24,
     },
     carouselCard: {

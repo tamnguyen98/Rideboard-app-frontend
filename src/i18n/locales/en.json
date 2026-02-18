@@ -31,6 +31,15 @@
         "notifications": "Notifications",
         "profile": "Profile"
     },
+    "feed": {
+        "locationPretext": "Rides near",
+        "happeningNow": "Happening Now",
+        "upcoming": "Upcoming Rides",
+        "statusLocating": "Locating...",
+        "statusUnknown": "Unknown Location",
+        "retryLocation": "Retry Location",
+        "noRidesFound": "No rides found nearby. Be the first to create one!"
+    },
     "ride": {
         "time": {
             "meetupLabel": "Meetup Time",
@@ -50,7 +59,8 @@
             "hostedBy": "Hosted by",
             "location": "Location",
             "rules": "Rules",
-            "discussion": "Discussion"
+            "discussion": "Discussion",
+            "riders": "riders"
         },
         "create": {
             "title": "Create Ride Event",
