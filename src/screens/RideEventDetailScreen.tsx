@@ -33,7 +33,7 @@ export const RideEventDetailScreen: React.FC = () => {
 
     // Mutations
     const rsvpMutation = useMutation({
-        mutationFn: (status: 'INTERESTED' | 'GOING' | 'NOT_GOING') =>
+        mutationFn: (status: 'Interested' | 'Going' | 'Not_Going') =>
             rsvpService.rsvp(rideId, status),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['ride', rideId] });
@@ -181,7 +181,7 @@ export const RideEventDetailScreen: React.FC = () => {
                 {/* Information Islands (Horizontal Scroll or Fixed?) - Specification says and depicts islands */}
                 <View style={styles.islandsRow}>
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
-                        <Ionicons name="time" size={24} color={theme.colors.primary.base} />
+                        <Ionicons name="enter-outline" size={24} color={theme.colors.primary.base} />
                         <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
                             {format(new Date(ride.meetupTimeUtc), 'h:mm a')}
                         </Text>
@@ -189,15 +189,15 @@ export const RideEventDetailScreen: React.FC = () => {
                     </View>
 
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
-                        <Ionicons name="people" size={24} color={theme.colors.secondary.base} />
-                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{ride.attendeeCount}</Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Riders</Text>
+                        <Ionicons name="exit-outline" size={24} color={theme.colors.gold.base} />
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{format(new Date(ride.kickoffTimeUtc), 'h:mm a')}</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Kickstand up</Text>
                     </View>
 
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
-                        <Ionicons name="speedometer" size={24} color={theme.colors.gold.base} />
-                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>Relaxed</Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Pace</Text>
+                        <Ionicons name="people" size={24} color={theme.colors.secondary.base} />
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{ride.rsvpCount ?? 0}</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Riders</Text>
                     </View>
                 </View>
 
@@ -206,7 +206,7 @@ export const RideEventDetailScreen: React.FC = () => {
                     <View style={[styles.hostCard, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, padding: 16 }]}>
                         <Avatar
                             imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
-                            displayName={ride.hostDisplayName}
+                            displayName={ride.host.displayName}
                             size="md"
                         />
                         <View style={{ marginLeft: 16, flex: 1 }}>
@@ -214,7 +214,7 @@ export const RideEventDetailScreen: React.FC = () => {
                                 Organizer
                             </Text>
                             <Text style={{ color: theme.colors.text.primary, fontSize: 18, fontWeight: '700' }}>
-                                {ride.hostDisplayName}
+                                {ride.host.displayName}
                             </Text>
                             {ride.host?.averageRating != null && (
                                 <RatingStars rating={ride.host.averageRating} size={14} style={{ marginTop: 4 }} />
@@ -268,7 +268,7 @@ export const RideEventDetailScreen: React.FC = () => {
                 {ride.isCheckedIn ? (
                     <CheckInButton checkedIn={true} onCheckIn={() => { }} style={{ width: '100%' }} />
                 ) : (
-                    ride.isRsvpGoing ? (
+                    ride.eventAck === 'Going' ? (
                         <CheckInButton
                             checkedIn={false}
                             onCheckIn={() => checkInMutation.mutate()}
@@ -277,7 +277,7 @@ export const RideEventDetailScreen: React.FC = () => {
                         />
                     ) : (
                         <RsvpButtonGroup
-                            status={ride.isRsvpInterested ? 'INTERESTED' : (ride.isRsvpGoing ? 'GOING' : null)}
+                            status={ride.eventAck}
                             onRsvp={(status) => rsvpMutation.mutate(status)}
                             loading={rsvpMutation.isPending}
                             style={{ flex: 1 }}

@@ -6,8 +6,8 @@ import { PrimaryButton } from './PrimaryButton';
 import { SecondaryButton } from './SecondaryButton';
 
 interface RsvpButtonGroupProps {
-    status?: 'INTERESTED' | 'GOING' | 'NOT_GOING' | null;
-    onRsvp: (status: 'INTERESTED' | 'GOING' | 'NOT_GOING') => void;
+    status?: 'Interested' | 'Going' | 'Not_Going' | 'None' | null;
+    onRsvp: (status: 'Interested' | 'Going' | 'Not_Going') => void;
     loading?: boolean;
     style?: ViewStyle;
 }
@@ -26,26 +26,26 @@ export const RsvpButtonGroup: React.FC<RsvpButtonGroupProps> = ({
             {/* Interested Button */}
             <SecondaryButton
                 title={t('ride.rsvp.interested')}
-                onPress={() => onRsvp(status === 'INTERESTED' ? 'NOT_GOING' : 'INTERESTED')}
+                onPress={() => onRsvp(status === 'Interested' ? 'Not_Going' : 'Interested')}
                 loading={loading}
                 style={{
                     flex: 1,
                     marginRight: theme.spacing.sm,
-                    backgroundColor: status === 'INTERESTED' ? theme.colors.secondary.tint : 'transparent',
-                    borderColor: status === 'INTERESTED' ? theme.colors.secondary.base : theme.colors.border.subtle,
+                    backgroundColor: status === 'Interested' ? theme.colors.secondary.tint : 'transparent',
+                    borderColor: status === 'Interested' ? theme.colors.secondary.base : theme.colors.border.subtle,
                 }}
             />
 
             {/* Going Button (Primary) */}
             <PrimaryButton
-                title={status === 'GOING' ? t('ride.rsvp.going') + " ✓" : t('ride.rsvp.going')}
-                onPress={() => onRsvp(status === 'GOING' ? 'NOT_GOING' : 'GOING')}
+                title={status === 'Going' ? t('ride.rsvp.going') + " ✓" : t('ride.rsvp.going')}
+                onPress={() => onRsvp(status === 'Going' ? 'Not_Going' : 'Going')}
                 loading={loading}
                 style={{
                     flex: 1,
                     marginLeft: theme.spacing.sm,
                     // If already going, maybe change style? Keeping primary for now as per design.
-                    opacity: status === 'GOING' ? 1 : 0.9,
+                    opacity: status === 'Going' ? 1 : 0.9,
                 }}
             />
         </View>

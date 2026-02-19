@@ -22,13 +22,13 @@ export const profileService = {
 
     // Get hosted rides
     getHostedRides: async (userId: string) => {
-        const response = await api.get(`/users/${userId}/hosted-rides`);
+        const response = await api.get(`/users/${userId}/hosted`);
         return response.data;
     },
 
     // Get attended rides
     getAttendedRides: async (userId: string) => {
-        const response = await api.get(`/users/${userId}/attended-rides`);
+        const response = await api.get(`/users/${userId}/rsvp`);
         return response.data;
     }
 };

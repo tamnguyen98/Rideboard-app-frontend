@@ -24,15 +24,15 @@ export const ProfileScreen: React.FC = () => {
     });
 
     const { data: hostedRides, isLoading: isHostedLoading, refetch: refetchHosted } = useQuery({
-        queryKey: ['hostedRides', profile?.userId],
-        queryFn: () => profileService.getHostedRides(profile!.userId),
-        enabled: !!profile?.userId && activeTab === 'HOSTED',
+        queryKey: ['hostedRides', profile?.id],
+        queryFn: () => profileService.getHostedRides(profile!.id),
+        enabled: !!profile?.id && activeTab === 'HOSTED',
     });
 
     const { data: attendedRides, isLoading: isAttendedLoading, refetch: refetchAttended } = useQuery({
-        queryKey: ['attendedRides', profile?.userId],
-        queryFn: () => profileService.getAttendedRides(profile!.userId),
-        enabled: !!profile?.userId && activeTab === 'ATTENDED',
+        queryKey: ['attendedRides', profile?.id],
+        queryFn: () => profileService.getAttendedRides(profile!.id),
+        enabled: !!profile?.id && activeTab === 'ATTENDED',
     });
 
     const onRefresh = () => {
@@ -79,7 +79,7 @@ export const ProfileScreen: React.FC = () => {
                             {profile?.displayName || 'Loading...'}
                         </Text>
                         <Text style={{ color: theme.colors.text.secondary }}>
-                            Reputation Score: {profile?.reputationScore || 0}
+                            Total Ratings: {profile?.totalRating || 0}
                         </Text>
                     </View>
                 </View>

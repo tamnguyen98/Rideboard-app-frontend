@@ -202,6 +202,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 placeholder="Address / Spot Name"
                 placeholderTextColor={theme.colors.text.muted}
             />
+            {/* Todo: fix input of state and country bleeding to the edges (right side) */}
             <View style={{ flexDirection: 'row', gap: 12 }}>
                 <TextInput
                     style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}

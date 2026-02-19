@@ -1,19 +1,27 @@
 // Data Transfer Objects (DTOs)
 
 export interface UserProfileDto {
-    userId: string;
+    id: string;
     displayName: string;
     bio: string;
+    preferredLanguage: string | "en";
+    email?: string | null;
     avatarUrl?: string | null;
     isNewUser: boolean;
     reputationScore?: number;
     averageRating?: number; // 0-5
+    totalRating: number;
+}
+
+export interface UpdateUserProfileDto {
+    displayName?: string;
+    bio?: string;
+    preferredLanguage?: string;
+    avatarUrl?: string;
 }
 
 export interface RideEventDto {
     id: string;
-    hostUserId: string; // TODO: Remove later
-    hostDisplayName: string; // TODO: Remove later
     host: UserProfileDto;
     title: string;
     description: string;
@@ -29,9 +37,8 @@ export interface RideEventDto {
     meetupTimeUtc: string; // ISO 8601
     kickoffTimeUtc: string; // ISO 8601
     endTimeUtc: string; // ISO 8601
-    attendeeCount: number;
-    isRsvpInterested?: boolean;
-    isRsvpGoing?: boolean;
+    rsvpCount: number;
+    eventAck: 'Interested' | 'Going' | 'Not_Going' | 'None';
     isCheckedIn?: boolean;
     coverImageUrl?: string | null; // Placeholder support
 }

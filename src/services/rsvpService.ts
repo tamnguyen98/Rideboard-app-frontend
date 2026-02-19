@@ -3,7 +3,7 @@ import { RideRsvpDto, RideCheckInDto, RideParticipantsDto } from '@/types/dtos';
 
 export const rsvpService = {
     // Submit RSVP
-    rsvp: async (rideId: string, status: 'INTERESTED' | 'GOING' | 'NOT_GOING'): Promise<RideRsvpDto> => {
+    rsvp: async (rideId: string, status: 'Interested' | 'Going' | 'Not_Going'): Promise<RideRsvpDto> => {
         const response = await api.put<RideRsvpDto>(`/api/ride-events/${rideId}/rsvp`, { status });
         return response.data;
     },
