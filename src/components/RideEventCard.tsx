@@ -136,7 +136,7 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                     <View style={[styles.infoPill, { backgroundColor: theme.colors.background.elevated }]}>
                         <Ionicons name="people-outline" size={14} color={theme.colors.text.muted} />
                         <Text style={{ color: theme.colors.text.secondary, fontSize: theme.typography.small.size, marginLeft: 4 }}>
-                            {ride.rsvpCount ?? 0} {t('ride.detail.riders') || 'riders'}
+                            {ride.rsvpCount ?? 0} {t('ride.detail.riders') || 'rider(s)'}
                         </Text>
                     </View>
                     {ride.eventAck === 'Going' && (
