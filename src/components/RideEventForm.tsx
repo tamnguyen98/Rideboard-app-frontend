@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TextInput, ScrollView, Alert, Platform, TouchableOpacity } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { SecondaryButton } from '@/components/SecondaryButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 import { format, addMinutes, addHours, set } from 'date-fns';
+import { locationCache } from '@/utils/locationUtils';
 
 interface RideEventFormProps {
     initialData?: RideEventDto;
@@ -36,6 +37,15 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
     const [endTime, setEndTime] = useState(initialData ? new Date(initialData.endTimeUtc) : addHours(new Date(), 4));
 
     const [rules, setRules] = useState('');
+
+    // Mount-time location autofill
+    useEffect(() => {
+        if (!initialData && locationCache.current) {
+            // Only autofill if fields are empty
+            if (!city) setCity(locationCache.current.city);
+            if (!state) setState(locationCache.current.state);
+        }
+    }, [initialData]);
 
     // Picker state
     const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
@@ -148,7 +158,11 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
     };
 
     return (
-        <ScrollView style={styles.container}>
+        <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={styles.container}
+            showsVerticalScrollIndicator={false}
+        >
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>
                 {t('ride.create.rideName')}
             </Text>
@@ -202,39 +216,49 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 placeholder={t('ride.create.locationPlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
-            {/* Todo: fix input of state and country bleeding to the edges (right side) */}
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-                <TextInput
-                    style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                    value={city}
-                    onChangeText={setCity}
-                    placeholder={t('ride.create.city')}
-                    placeholderTextColor={theme.colors.text.muted}
-                />
-                <TextInput
-                    style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                    value={state}
-                    onChangeText={setState}
-                    placeholder={t('ride.create.state')}
-                    placeholderTextColor={theme.colors.text.muted}
-                />
+            {/* Row: City & State */}
+            <View style={styles.inputRow}>
+                <View style={{ flex: 1 }}>
+                    <TextInput
+                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                        value={city}
+                        onChangeText={setCity}
+                        placeholder={t('ride.create.city')}
+                        placeholderTextColor={theme.colors.text.muted}
+                    />
+                </View>
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                    <TextInput
+                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                        value={state}
+                        onChangeText={setState}
+                        placeholder={t('ride.create.state')}
+                        placeholderTextColor={theme.colors.text.muted}
+                    />
+                </View>
             </View>
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-                <TextInput
-                    style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                    value={postalCode}
-                    onChangeText={setPostalCode}
-                    placeholder={t('ride.create.postalCode')}
-                    placeholderTextColor={theme.colors.text.muted}
-                    keyboardType="numeric"
-                />
-                <TextInput
-                    style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                    value={country}
-                    onChangeText={setCountry}
-                    placeholder={t('ride.create.country')}
-                    placeholderTextColor={theme.colors.text.muted}
-                />
+
+            {/* Row: Postal Code & Country */}
+            <View style={styles.inputRow}>
+                <View style={{ flex: 1 }}>
+                    <TextInput
+                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                        value={postalCode}
+                        onChangeText={setPostalCode}
+                        placeholder={t('ride.create.postalCode')}
+                        placeholderTextColor={theme.colors.text.muted}
+                        keyboardType="numeric"
+                    />
+                </View>
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                    <TextInput
+                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                        value={country}
+                        onChangeText={setCountry}
+                        placeholder={t('ride.create.country')}
+                        placeholderTextColor={theme.colors.text.muted}
+                    />
+                </View>
             </View>
 
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.time.timings')}</Text>
@@ -290,6 +314,11 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
 const styles = StyleSheet.create({
     container: {
         padding: 20,
+        paddingBottom: 60,
+    },
+    inputRow: {
+        flexDirection: 'row',
+        width: '100%',
     },
     label: {
         fontSize: 14,

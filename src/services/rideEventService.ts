@@ -8,9 +8,9 @@ import {
 
 export const rideEventService = {
     // Feed: Get nearby rides
-    getRideEvents: async (latitude: number, longitude: number): Promise<RideEventDto[]> => {
+    getRideEvents: async (city: string, state: string): Promise<RideEventDto[]> => {
         const response = await api.get<RideEventDto[]>('/api/ride-events', {
-            params: { latitude, longitude },
+            params: { city, state },
         });
         return response.data;
     },

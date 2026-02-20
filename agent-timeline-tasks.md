@@ -101,8 +101,12 @@
 
 ---
 
-## [2026-02-17 16:30] - Login Skip & Intelligent Address Parsing
+---
+
+---
+
+## [2026-02-20 15:45] - Form Location Autofill & Layout Polish
 - **Status**: COMPLETED
-- **Summary**: Added a "Skip for now" option to `LoginScreen` allowing guest access to the feed. Implemented silent address parsing in `RideEventForm` to automatically extract City, State, and Zip from full address strings, simplifying the event creation flow.
-- **Issues/Blockers**: External SDKs for social login still pending native configuration.
-- **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users when they try to perform protected actions like RSVPing.
+- **Summary**: Implemented mount-time location autofill in `RideEventForm` using a global in-memory cache from `FeedScreen`. Enhanced form layout by resolving horizontal overflow issues in split input rows and improving `ScrollView` padding management.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users when trying to perform protected actions. Consider persistent storage for the location cache.

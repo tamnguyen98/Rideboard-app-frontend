@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator, AppState, AppStateStatus } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from '@/hooks/useLocation';
+import { useFeedLocation } from '@/hooks';
 import { RideEventCard, SectionHeader } from '@/components';
 import { rideEventService } from '@/services';
 import { useQuery } from '@tanstack/react-query';
@@ -14,23 +14,23 @@ import { isAfter, isBefore, addMinutes, subMinutes, startOfTomorrow, parseISO } 
 export const FeedScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const { location, loading: locationLoading, error: locationError, refreshLocation } = useLocation();
+    const { resolvedLocation, isLoading: locationLoading, error: locationError, refreshLocation } = useFeedLocation();
     const navigation = useNavigation();
     const appState = useRef(AppState.currentState);
 
-    // Fetch rides based on location
+    // Fetch rides based on resolved city/state
     const {
         data: rides,
         isLoading: ridesLoading,
         error: ridesError,
         refetch
     } = useQuery({
-        queryKey: ['rides', location?.latitude, location?.longitude],
+        queryKey: ['rides', resolvedLocation?.city, resolvedLocation?.state],
         queryFn: () => {
-            if (!location) return Promise.resolve([]);
-            return rideEventService.getRideEvents(location.latitude, location.longitude);
+            if (!resolvedLocation) return Promise.resolve([]);
+            return rideEventService.getRideEvents(resolvedLocation.city, resolvedLocation.state);
         },
-        enabled: !!location,
+        enabled: !!resolvedLocation,
     });
 
     // AppState listener for auto-refresh
@@ -89,8 +89,8 @@ export const FeedScreen: React.FC = () => {
                 {t('feed.locationPretext')}
             </Text>
             <Text style={[styles.locationText, { color: theme.colors.primary.base }]}>
-                {location?.city && location?.region
-                    ? `${location.city}, ${location.region}`
+                {resolvedLocation
+                    ? `${resolvedLocation.city}, ${resolvedLocation.state}`
                     : locationLoading ? t('feed.statusLocating') : t('feed.statusUnknown')}
             </Text>
 
