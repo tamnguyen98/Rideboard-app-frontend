@@ -71,10 +71,10 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                 {/* Status Badge */}
                 <View style={styles.badgeContainer}>
                     {ride.status === 'IN_PROGRESS' && (
-                        <Badge label="Happening Now" variant="accent" />
+                        <Badge label={t('feed.happeningNow')} variant="accent" />
                     )}
                     {ride.status === 'CANCELLED' && (
-                        <Badge label="Cancelled" variant="error" />
+                        <Badge label={t('ride.status.cancelled')} variant="error" />
                     )}
                 </View>
             </View>
@@ -140,7 +140,7 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                         </Text>
                     </View>
                     {ride.eventAck === 'Going' && (
-                        <Badge label="I'm In" variant="accent" />
+                        <Badge label={t('ride.rsvp.going')} variant="accent" />
                     )}
                 </View>
             </View>

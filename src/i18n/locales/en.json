@@ -10,7 +10,8 @@
         "delete": "Delete",
         "edit": "Edit",
         "close": "Close",
-        "success": "Success"
+        "success": "Success",
+        "or": "OR"
     },
     "auth": {
         "login": "Log In",
@@ -23,7 +24,8 @@
         "continueWithGoogle": "Continue with Google",
         "continueWithFacebook": "Continue with Facebook",
         "continueWithApple": "Continue with Apple",
-        "skipForNow": "Skip for now"
+        "skipForNow": "Skip for now",
+        "pleaseEnterEmailPassword": "Please enter email and password"
     },
     "navigation": {
         "feed": "Feed",
@@ -38,29 +40,43 @@
         "statusLocating": "Locating...",
         "statusUnknown": "Unknown Location",
         "retryLocation": "Retry Location",
-        "noRidesFound": "No rides found nearby. Be the first to create one!"
+        "noRidesFound": "No rides found nearby. Be the first to create one!",
+        "errorPermissionDenied": "Permission to access location was denied",
+        "errorFailedToGetLocation": "Failed to get location"
     },
     "ride": {
         "time": {
             "meetupLabel": "Meetup Time",
             "kickoffLabel": "Kickstand Up (KSU)",
-            "endLabel": "End Time"
+            "endLabel": "End Time",
+            "timings": "Timings"
         },
         "checkin": {
             "promptTitle": "Check In to This Ride",
             "button": "Check In",
-            "confirmed": "Checked In"
+            "confirmed": "Checked In",
+            "success": "You are checked in!"
         },
         "rsvp": {
             "interested": "Interested",
-            "going": "I'm In"
+            "going": "Attending"
         },
         "detail": {
             "hostedBy": "Hosted by",
             "location": "Location",
             "rules": "Rules",
             "discussion": "Discussion",
-            "riders": "riders"
+            "riders": "riders",
+            "about": "About this Ride",
+            "rulesGear": "Rules & Gear",
+            "mapUnavailable": "Map Preview Unavailable",
+            "getDirections": "Get Directions",
+            "discussionComingSoon": "Discussion board coming soon.",
+            "mediaComingSoon": "Ride media and photos will appear here.",
+            "organizer": "Organizer",
+            "detailsTab": "Details",
+            "chatTab": "Chat",
+            "mediaTab": "Media"
         },
         "create": {
             "title": "Create Ride Event",
@@ -69,18 +85,45 @@
             "description": "Description",
             "submit": "Create Ride",
             "submitEdit": "Update Ride",
-            "success": "Ride created successfully"
+            "success": "Ride created successfully",
+            "updateSuccess": "Ride updated successfully",
+            "namePlaceholder": "My Awesome Ride",
+            "descriptionPlaceholder": "Describe the route, pace, and vibe...",
+            "location": "Location",
+            "locationPlaceholder": "Address / Spot Name",
+            "city": "City",
+            "state": "State",
+            "postalCode": "Postal Code",
+            "country": "Country",
+            "validation": {
+                "nameRequired": "Ride Name is required",
+                "descriptionRequired": "Description is required",
+                "locationRequired": "Location fields are required",
+                "timeOrderMeetup": "Meetup time must be before Kickstands Up",
+                "timeOrderKickoff": "Kickstands Up must be before End Time",
+                "createFailed": "Failed to create ride",
+                "updateFailed": "Failed to update ride"
+            }
+        },
+        "status": {
+            "cancelled": "Cancelled"
         }
     },
     "profile": {
         "hostedRides": "Hosted Rides",
-        "attendedRides": "Attended Rides",
-        "rating": "Rating"
+        "attendedRides": "Ride History",
+        "rating": "Rating",
+        "totalRatings": "Total Ratings",
+        "noHostedRides": "You haven't hosted any rides yet.",
+        "noAttendedRides": "You haven't attended any rides yet."
     },
     "report": {
         "title": "Report",
         "description": "Description (optional)",
         "submit": "Submit Report",
         "success": "Report submitted successfully"
+    },
+    "notifications": {
+        "noNotifications": "No notifications yet."
     }
 }

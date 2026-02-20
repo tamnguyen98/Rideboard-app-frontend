@@ -1,6 +1,6 @@
 // Data Transfer Objects (DTOs)
 
-export interface UserProfileDto {
+export interface ProfileBaseDto {
     id: string;
     displayName: string;
     bio: string;
@@ -9,8 +9,15 @@ export interface UserProfileDto {
     avatarUrl?: string | null;
     isNewUser: boolean;
     reputationScore?: number;
-    averageRating?: number; // 0-5
-    totalRating: number;
+    totalRatings: number;
+}
+
+export interface UserProfileDto extends ProfileBaseDto {
+    RatingSummary: HostRatingSummaryDto;
+}
+
+export interface ProfileSummaryDto extends ProfileBaseDto {
+    averageRating: number | null;
 }
 
 export interface UpdateUserProfileDto {
@@ -20,9 +27,20 @@ export interface UpdateUserProfileDto {
     avatarUrl?: string;
 }
 
+export interface HostRatingSummaryDto {
+    profileId: string;
+    averageOverallRating: number;
+    averageCommunicationRating: number;
+    averagePaceLeadershipRating: number;
+    averageFriendlinessRating: number;
+    averagePunctualityRating: number;
+    totalRatings: number;
+    UpdateAtUtc: string; // ISO 8601
+}
+
 export interface RideEventDto {
     id: string;
-    host: UserProfileDto;
+    host: ProfileSummaryDto;
     title: string;
     description: string;
     meetupLat: number;

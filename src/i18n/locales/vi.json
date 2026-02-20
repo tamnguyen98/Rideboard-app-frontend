@@ -9,7 +9,9 @@
         "save": "Lưu",
         "delete": "Xóa",
         "edit": "Chỉnh sửa",
-        "close": "Đóng"
+        "close": "Đóng",
+        "success": "Thành công",
+        "or": "HOẶC"
     },
     "auth": {
         "login": "Đăng nhập",
@@ -22,7 +24,8 @@
         "continueWithGoogle": "Tiếp tục với Google",
         "continueWithFacebook": "Tiếp tục với Facebook",
         "continueWithApple": "Tiếp tục với Apple",
-        "skipForNow": "Bỏ qua lúc này"
+        "skipForNow": "Bỏ qua lúc này",
+        "pleaseEnterEmailPassword": "Vui lòng nhập email và mật khẩu"
     },
     "navigation": {
         "feed": "Bảng tin",
@@ -37,18 +40,22 @@
         "statusLocating": "Đang xác định vị trí...",
         "statusUnknown": "Không rõ vị trí",
         "retryLocation": "Thử lại vị trí",
-        "noRidesFound": "Không tìm thấy chuyến đi nào gần đây. Hãy là người đầu tiên tạo một chuyến đi!"
+        "noRidesFound": "Không tìm thấy chuyến đi nào gần đây. Hãy là người đầu tiên tạo một chuyến đi!",
+        "errorPermissionDenied": "Quyền truy cập vị trí bị từ chối",
+        "errorFailedToGetLocation": "Lấy vị trí thất bại"
     },
     "ride": {
         "time": {
             "meetupLabel": "Thời gian gặp mặt",
             "kickoffLabel": "Thời gian khởi hành (KSU)",
-            "endLabel": "Thời gian kết thúc"
+            "endLabel": "Thời gian kết thúc",
+            "timings": "Thời gian"
         },
         "checkin": {
             "promptTitle": "Đăng ký tham gia chuyến đi này",
             "button": "Đăng ký",
-            "confirmed": "Đã đăng ký"
+            "confirmed": "Đã đăng ký",
+            "success": "Bạn đã đăng ký tham gia!"
         },
         "rsvp": {
             "interested": "Quan tâm",
@@ -59,7 +66,17 @@
             "location": "Vị trí",
             "rules": "Quy tắc",
             "discussion": "Thảo luận",
-            "riders": "người tham gia"
+            "riders": "người tham gia",
+            "about": "Về chuyến đi này",
+            "rulesGear": "Quy tắc & Thiết bị",
+            "mapUnavailable": "Không có bản xem trước",
+            "getDirections": "Chỉ đường",
+            "discussionComingSoon": "Bảng thảo luận sắp ra mắt.",
+            "mediaComingSoon": "Hình ảnh và video sẽ hiển thị ở đây.",
+            "organizer": "Người tổ chức",
+            "detailsTab": "Chi tiết",
+            "chatTab": "Trò chuyện",
+            "mediaTab": "Media"
         },
         "create": {
             "title": "Tạo sự kiện chuyến đi",
@@ -67,18 +84,46 @@
             "rideName": "Tên chuyến đi",
             "description": "Mô tả",
             "submit": "Tạo chuyến đi",
-            "submitEdit": "Cập nhật chuyến đi"
+            "submitEdit": "Cập nhật chuyến đi",
+            "success": "Tạo chuyến đi thành công",
+            "updateSuccess": "Cập nhật chuyến đi thành công",
+            "namePlaceholder": "Chuyến đi tuyệt vời của tôi",
+            "descriptionPlaceholder": "Mô tả hành trình, tốc độ...",
+            "location": "Vị trí",
+            "locationPlaceholder": "Địa chỉ / Điểm hẹn",
+            "city": "Thành phố",
+            "state": "Tỉnh/Thành",
+            "postalCode": "Mã bưu điện",
+            "country": "Quốc gia",
+            "validation": {
+                "nameRequired": "Tên chuyến đi là bắt buộc",
+                "descriptionRequired": "Mô tả là bắt buộc",
+                "locationRequired": "Các trường vị trí là bắt buộc",
+                "timeOrderMeetup": "Thời gian gặp mặt phải trước thời gian khởi hành",
+                "timeOrderKickoff": "Thời gian khởi hành phải trước thời gian kết thúc",
+                "createFailed": "Tạo chuyến đi thất bại",
+                "updateFailed": "Cập nhật chuyến đi thất bại"
+            }
+        },
+        "status": {
+            "cancelled": "Đã hủy"
         }
     },
     "profile": {
         "hostedRides": "Chuyến đi đã tổ chức",
-        "attendedRides": "Chuyến đi đã tham gia",
-        "rating": "Đánh giá"
+        "attendedRides": "Lịch sử chuyến đi",
+        "rating": "Đánh giá",
+        "totalRatings": "Tổng số đánh giá",
+        "noHostedRides": "Bạn chưa tổ chức chuyến đi nào.",
+        "noAttendedRides": "Bạn chưa tham gia chuyến đi nào."
     },
     "report": {
         "title": "Báo cáo",
         "description": "Mô tả (tùy chọn)",
         "submit": "Gửi báo cáo",
         "success": "Báo cáo đã được gửi thành công"
+    },
+    "notifications": {
+        "noNotifications": "Chưa có thông báo nào."
     }
 }

@@ -44,7 +44,7 @@ export const RideEventDetailScreen: React.FC = () => {
         mutationFn: () => rsvpService.checkIn(rideId),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['ride', rideId] });
-            Alert.alert(t('ride.checkin.confirmed'), 'You are checked in!');
+            Alert.alert(t('ride.checkin.confirmed'), t('ride.checkin.success'));
         },
     });
 
@@ -80,7 +80,7 @@ export const RideEventDetailScreen: React.FC = () => {
         <View style={styles.tabContent}>
             {/* Description Island */}
             <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
-                <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>About this Ride</Text>
+                <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>{t('ride.detail.about')}</Text>
                 <Text style={{ color: theme.colors.text.secondary, lineHeight: 22, fontSize: 15 }}>
                     {ride.description}
                 </Text>
@@ -88,7 +88,7 @@ export const RideEventDetailScreen: React.FC = () => {
 
             {/* Rules Island */}
             <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
-                <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>Rules & Gear</Text>
+                <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>{t('ride.detail.rulesGear')}</Text>
                 <View style={styles.ruleItem}>
                     <Ionicons name="checkmark-circle" size={18} color={theme.colors.primary.base} />
                     <Text style={[styles.ruleText, { color: theme.colors.text.secondary }]}>Protective gear mandatory</Text>
@@ -111,13 +111,13 @@ export const RideEventDetailScreen: React.FC = () => {
             >
                 <View style={[styles.mapPlaceholder, { backgroundColor: theme.colors.background.card }]}>
                     <Ionicons name="map" size={40} color={theme.colors.text.muted} />
-                    <Text style={{ color: theme.colors.text.muted, marginTop: 8 }}>Map Preview Unavailable</Text>
+                    <Text style={{ color: theme.colors.text.muted, marginTop: 8 }}>{t('ride.detail.mapUnavailable')}</Text>
                 </View>
                 <View style={styles.mapInfo}>
                     <Text style={{ color: theme.colors.text.primary, fontWeight: '700', fontSize: 16 }}>{ride.meetupLocationName}</Text>
                     <Text style={{ color: theme.colors.text.secondary, fontSize: 14 }}>{ride.meetupCity}, {ride.meetupState}</Text>
                     <View style={styles.mapAction}>
-                        <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>Get Directions</Text>
+                        <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>{t('ride.detail.getDirections')}</Text>
                         <Ionicons name="arrow-forward" size={16} color={theme.colors.primary.base} />
                     </View>
                 </View>
@@ -137,7 +137,7 @@ export const RideEventDetailScreen: React.FC = () => {
     const renderChatTab = () => (
         <View style={styles.tabContent}>
             <Text style={{ color: theme.colors.text.muted, textAlign: 'center', marginTop: 40 }}>
-                Discussion board coming soon.
+                {t('ride.detail.discussionComingSoon')}
             </Text>
         </View>
     );
@@ -145,7 +145,7 @@ export const RideEventDetailScreen: React.FC = () => {
     const renderMediaTab = () => (
         <View style={styles.tabContent}>
             <Text style={{ color: theme.colors.text.muted, textAlign: 'center', marginTop: 40 }}>
-                Ride media and photos will appear here.
+                {t('ride.detail.mediaComingSoon')}
             </Text>
         </View>
     );
@@ -185,19 +185,19 @@ export const RideEventDetailScreen: React.FC = () => {
                         <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
                             {format(new Date(ride.meetupTimeUtc), 'h:mm a')}
                         </Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Meetup</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.meetupLabel')}</Text>
                     </View>
 
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                         <Ionicons name="exit-outline" size={24} color={theme.colors.gold.base} />
                         <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{format(new Date(ride.kickoffTimeUtc), 'h:mm a')}</Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Kickstand up</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.kickoffLabel')}</Text>
                     </View>
 
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                         <Ionicons name="people" size={24} color={theme.colors.secondary.base} />
                         <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{ride.rsvpCount ?? 0}</Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>Riders</Text>
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.detail.riders')}</Text>
                     </View>
                 </View>
 
@@ -211,7 +211,7 @@ export const RideEventDetailScreen: React.FC = () => {
                         />
                         <View style={{ marginLeft: 16, flex: 1 }}>
                             <Text style={{ color: theme.colors.text.muted, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>
-                                Organizer
+                                {t('ride.detail.organizer')}
                             </Text>
                             <Text style={{ color: theme.colors.text.primary, fontSize: 18, fontWeight: '700' }}>
                                 {ride.host.displayName}
@@ -232,19 +232,19 @@ export const RideEventDetailScreen: React.FC = () => {
                         onPress={() => setActiveTab('details')}
                         style={[styles.tabItem, activeTab === 'details' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
                     >
-                        <Text style={[styles.tabText, { color: activeTab === 'details' ? theme.colors.text.primary : theme.colors.text.muted }]}>Details</Text>
+                        <Text style={[styles.tabText, { color: activeTab === 'details' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.detailsTab')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                         onPress={() => setActiveTab('chat')}
                         style={[styles.tabItem, activeTab === 'chat' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
                     >
-                        <Text style={[styles.tabText, { color: activeTab === 'chat' ? theme.colors.text.primary : theme.colors.text.muted }]}>Chat</Text>
+                        <Text style={[styles.tabText, { color: activeTab === 'chat' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.chatTab')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                         onPress={() => setActiveTab('media')}
                         style={[styles.tabItem, activeTab === 'media' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
                     >
-                        <Text style={[styles.tabText, { color: activeTab === 'media' ? theme.colors.text.primary : theme.colors.text.muted }]}>Media</Text>
+                        <Text style={[styles.tabText, { color: activeTab === 'media' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.mediaTab')}</Text>
                     </TouchableOpacity>
                 </View>
 

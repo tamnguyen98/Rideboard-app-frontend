@@ -110,12 +110,12 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
     };
 
     const validate = () => {
-        if (!title.trim()) return t('ride.create.rideName') + ' is required';
-        if (!description.trim()) return t('ride.create.description') + ' is required';
-        if (!locationName.trim() || !city.trim() || !state.trim()) return 'Location fields are required';
+        if (!title.trim()) return t('ride.create.validation.nameRequired');
+        if (!description.trim()) return t('ride.create.validation.descriptionRequired');
+        if (!locationName.trim() || !city.trim() || !state.trim()) return t('ride.create.validation.locationRequired');
 
-        if (meetupTime >= kickoffTime) return 'Meetup time must be before Kickstands Up';
-        if (kickoffTime >= endTime) return 'Kickstands Up must be before End Time';
+        if (meetupTime >= kickoffTime) return t('ride.create.validation.timeOrderMeetup');
+        if (kickoffTime >= endTime) return t('ride.create.validation.timeOrderKickoff');
 
         return null;
     };
@@ -161,7 +161,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 }]}
                 value={title}
                 onChangeText={setTitle}
-                placeholder="My Awesome Ride"
+                placeholder={t('ride.create.namePlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
 
@@ -180,11 +180,11 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 value={description}
                 onChangeText={setDescription}
                 multiline
-                placeholder="Describe the route, pace, and vibe..."
+                placeholder={t('ride.create.descriptionPlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
 
-            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Location</Text>
+            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.create.location')}</Text>
             <TextInput
                 style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
                 value={locationName}
@@ -199,7 +199,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                         if (zipPart) setPostalCode(zipPart.trim());
                     }
                 }}
-                placeholder="Address / Spot Name"
+                placeholder={t('ride.create.locationPlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
             {/* Todo: fix input of state and country bleeding to the edges (right side) */}
@@ -208,14 +208,14 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                     style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
                     value={city}
                     onChangeText={setCity}
-                    placeholder="City"
+                    placeholder={t('ride.create.city')}
                     placeholderTextColor={theme.colors.text.muted}
                 />
                 <TextInput
                     style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
                     value={state}
                     onChangeText={setState}
-                    placeholder="State"
+                    placeholder={t('ride.create.state')}
                     placeholderTextColor={theme.colors.text.muted}
                 />
             </View>
@@ -224,7 +224,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                     style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
                     value={postalCode}
                     onChangeText={setPostalCode}
-                    placeholder="Postal Code"
+                    placeholder={t('ride.create.postalCode')}
                     placeholderTextColor={theme.colors.text.muted}
                     keyboardType="numeric"
                 />
@@ -232,12 +232,12 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                     style={[styles.input, { flex: 1, backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
                     value={country}
                     onChangeText={setCountry}
-                    placeholder="Country"
+                    placeholder={t('ride.create.country')}
                     placeholderTextColor={theme.colors.text.muted}
                 />
             </View>
 
-            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Timings</Text>
+            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.time.timings')}</Text>
 
             {['meetup', 'kickoff', 'end'].map((type) => {
                 const label = type === 'meetup' ? t('ride.time.meetupLabel') :

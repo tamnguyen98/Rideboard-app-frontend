@@ -38,7 +38,7 @@ export const CreateRideScreen: React.FC = () => {
             ]);
         },
         onError: (error: any) => {
-            Alert.alert(t('common.error'), error.message || 'Failed to create ride');
+            Alert.alert(t('common.error'), error.message || t('ride.create.validation.createFailed'));
         }
     });
 
@@ -47,12 +47,12 @@ export const CreateRideScreen: React.FC = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['ride', rideId] });
             queryClient.invalidateQueries({ queryKey: ['rides'] });
-            Alert.alert(t('common.success'), 'Ride updated successfully', [
+            Alert.alert(t('common.success'), t('ride.create.updateSuccess'), [
                 { text: 'OK', onPress: () => navigation.goBack() }
             ]);
         },
         onError: (error: any) => {
-            Alert.alert(t('common.error'), error.message || 'Failed to update ride');
+            Alert.alert(t('common.error'), error.message || t('ride.create.validation.updateFailed'));
         }
     });
 

@@ -31,7 +31,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
 
     const handleLogin = async () => {
         if (!email || !password) {
-            Alert.alert(t('common.error'), 'Please enter email and password');
+            Alert.alert(t('common.error'), t('auth.pleaseEnterEmailPassword'));
             return;
         }
 
@@ -48,7 +48,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
 
     const handleSignUp = async () => {
         if (!email || !password) {
-            Alert.alert(t('common.error'), 'Please enter email and password');
+            Alert.alert(t('common.error'), t('auth.pleaseEnterEmailPassword'));
             return;
         }
 
@@ -155,7 +155,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
                     {/* Divider */}
                     <View style={styles.dividerContainer}>
                         <View style={[styles.dividerLine, { backgroundColor: theme.colors.border.subtle }]} />
-                        <Text style={[styles.dividerText, { color: theme.colors.text.muted }]}>OR</Text>
+                        <Text style={[styles.dividerText, { color: theme.colors.text.muted }]}>{t('common.or')}</Text>
                         <View style={[styles.dividerLine, { backgroundColor: theme.colors.border.subtle }]} />
                     </View>
 
@@ -199,7 +199,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
                             disabled={loading}
                         >
                             <Text style={[styles.skipButtonText, { color: theme.colors.text.muted }]}>
-                                {t('auth.skipForNow') || 'Skip for now'}
+                                {t('auth.skipForNow')}
                             </Text>
                             <Ionicons name="arrow-forward" size={16} color={theme.colors.text.muted} />
                         </TouchableOpacity>

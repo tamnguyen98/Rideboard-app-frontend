@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import * as Location from 'expo-location';
-import { Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 export interface LocationData {
     latitude: number;
@@ -10,6 +10,7 @@ export interface LocationData {
 }
 
 export const useLocation = () => {
+    const { t } = useTranslation();
     const [location, setLocation] = useState<LocationData | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -20,7 +21,7 @@ export const useLocation = () => {
         try {
             const { status } = await Location.requestForegroundPermissionsAsync();
             if (status !== 'granted') {
-                setError('Permission to access location was denied');
+                setError(t('feed.errorPermissionDenied'));
                 setLoading(false);
                 return;
             }
@@ -52,7 +53,7 @@ export const useLocation = () => {
                 region,
             });
         } catch (err: any) {
-            setError(err.message || 'Failed to get location');
+            setError(err.message || t('feed.errorFailedToGetLocation'));
         } finally {
             setLoading(false);
         }

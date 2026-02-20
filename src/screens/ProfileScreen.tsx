@@ -11,6 +11,7 @@ import { SecondaryButton } from '@/components/SecondaryButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { RideEventDto } from '@/types/dtos';
+import { RatingStars } from '@/components';
 
 export const ProfileScreen: React.FC = () => {
     const { theme } = useTheme();
@@ -53,11 +54,7 @@ export const ProfileScreen: React.FC = () => {
         <RideEventCard
             ride={item}
             onPress={() => {
-                // Navigation logic would go here.
-                // Since Profile is a Tab, we might need a stack inside Profile to go to details,
-                // OR navigate to FeedStack > RideDetail if desired (but that switches tabs).
-                // Ideally Profile should have its own stack.
-                console.log('Navigate to ride', item.id);
+                navigation.navigate('RideDetail' as any, { rideId: item.id });
             }}
         />
     );
@@ -76,10 +73,13 @@ export const ProfileScreen: React.FC = () => {
                     />
                     <View style={{ marginLeft: theme.spacing.md }}>
                         <Text style={{ color: theme.colors.text.primary, fontSize: 20, fontWeight: 'bold' }}>
-                            {profile?.displayName || 'Loading...'}
+                            {profile?.displayName || t('common.loading')}
                         </Text>
+                        {/* {profile?.RatingSummary != null && (
+                        )} */}
+                        <RatingStars rating={profile?.RatingSummary?.averageOverallRating || 0} size={16} style={{ marginTop: 2 }} />
                         <Text style={{ color: theme.colors.text.secondary }}>
-                            Total Ratings: {profile?.totalRating || 0}
+                            {t('profile.totalRatings')}: {profile?.RatingSummary?.totalRatings || 0}
                         </Text>
                     </View>
                 </View>
@@ -99,7 +99,7 @@ export const ProfileScreen: React.FC = () => {
                         color: activeTab === 'HOSTED' ? theme.colors.primary.base : theme.colors.text.muted,
                         fontWeight: activeTab === 'HOSTED' ? 'bold' : 'normal'
                     }}>
-                        Hosted Rides
+                        {t('profile.hostedRides')}
                     </Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -110,7 +110,7 @@ export const ProfileScreen: React.FC = () => {
                         color: activeTab === 'ATTENDED' ? theme.colors.primary.base : theme.colors.text.muted,
                         fontWeight: activeTab === 'ATTENDED' ? 'bold' : 'normal'
                     }}>
-                        Ride History
+                        {t('profile.attendedRides')}
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -126,7 +126,7 @@ export const ProfileScreen: React.FC = () => {
                 ListEmptyComponent={
                     !isLoading ? (
                         <Text style={{ color: theme.colors.text.muted, textAlign: 'center', marginTop: 40 }}>
-                            {activeTab === 'HOSTED' ? "You haven't hosted any rides yet." : "You haven't attended any rides yet."}
+                            {activeTab === 'HOSTED' ? t('profile.noHostedRides') : t('profile.noAttendedRides')}
                         </Text>
                     ) : null
                 }

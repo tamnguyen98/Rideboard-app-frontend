@@ -127,7 +127,7 @@ export const NotificationsScreen: React.FC = () => {
                     <View style={{ padding: 40, alignItems: 'center' }}>
                         <Ionicons name="notifications-off-outline" size={48} color={theme.colors.text.muted} />
                         <Text style={{ color: theme.colors.text.muted, marginTop: 16 }}>
-                            No notifications yet.
+                            {t('notifications.noNotifications')}
                         </Text>
                     </View>
                 }
