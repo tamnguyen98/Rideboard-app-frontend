@@ -139,9 +139,17 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                             {ride.rsvpCount ?? 0} {t('ride.detail.riders') || 'rider(s)'}
                         </Text>
                     </View>
-                    {ride.eventAck === 'Going' && (
-                        <Badge label={t('ride.rsvp.going')} variant="accent" />
-                    )}
+                    {ride.eventAck === 'Going' ? (
+                        <Badge
+                            label={t('ride.rsvp.going')}
+                            variant="accent"
+                        />
+                    ) : ride.eventAck === 'Interested' ? (
+                        <Badge
+                            label={t('ride.rsvp.interested')}
+                            variant="accent"
+                        />
+                    ) : null}
                 </View>
             </View>
         </TouchableOpacity>
