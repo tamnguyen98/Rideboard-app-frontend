@@ -4,14 +4,6 @@
 
 ---
 
-## [YYYY-MM-DD HH:MM] - [Feature/Task Name]
-- **Status**: [COMPLETED | IN PROGRESS | BLOCKED]
-- **Summary**: (1-2 sentences) Technical overview of what was implemented.
-- **Issues/Blockers**: List any bugs encountered or external dependencies.
-- **Next Steps (Context for Next Agent)**: Explicitly state what remains to be done and which file/function to touch next to continue progress.
-
----
-
 ## [2026-02-11 14:15] - Project Foundation & Core Infrastructure
 - **Status**: COMPLETED
 - **Summary**: Initialized Expo project with TypeScript, React Navigation (bottom tabs), Firebase auth, TanStack Query, and i18next (en/es/vi). Implemented complete theme system with Performance Dark/Classic Warm tokens, PrimaryButton (glow-enabled), SecondaryButton (flat), and LoginScreen with full authentication flow.
@@ -90,7 +82,6 @@
 - **Issues/Blockers**: Fixed a minor lint error (duplicate styles) during implementation.
 - **Next Steps (Context for Next Agent)**: Verify the full creation/editing flow with the new flattened structure against a live backend.
 
-
 ---
 
 ## [2026-02-17 16:15] - UI Refinement: Performance Dark Polish
@@ -101,12 +92,24 @@
 
 ---
 
----
+## [2026-02-17 16:30] - Login Skip & Intelligent Address Parsing
+- **Status**: COMPLETED
+- **Summary**: Added a "Skip for now" option to `LoginScreen` allowing guest access to the feed. Implemented silent address parsing in `RideEventForm` to automatically extract City, State, and Zip from full address strings, simplifying the event creation flow.
+- **Issues/Blockers**: External SDKs for social login still pending native configuration.
+- **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users when they try to perform protected actions like RSVPing.
 
 ---
 
-## [2026-02-20 15:45] - Form Location Autofill & Layout Polish
+## [2026-02-20 15:45] - Ride Event Form Location Autofill & Layout Polish
 - **Status**: COMPLETED
 - **Summary**: Implemented mount-time location autofill in `RideEventForm` using a global in-memory cache from `FeedScreen`. Enhanced form layout by resolving horizontal overflow issues in split input rows and improving `ScrollView` padding management.
 - **Issues/Blockers**: None.
 - **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users when trying to perform protected actions. Consider persistent storage for the location cache.
+
+---
+
+## [2026-02-21 01:00] - Ride Event Lifecycle & Premium Polish
+- **Status**: COMPLETED
+- **Summary**: Implemented role-based action bars in `RideEventDetailScreen` (Edit/Archive for hosts, RSVP/Unattend for riders). Added time-gated check-in visibility window, premium purple glow effects for secondary actions, and full localization synchronization for English, Spanish, and Vietnamese.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users attempting protected actions. Consider persistent storage for the location cache.

@@ -24,6 +24,7 @@ export const performanceDarkTheme: Theme = {
             base: '#8B5CF6',
             pressed: '#7C3AED',
             tint: 'rgba(139, 92, 246, 0.15)',
+            glow: 'rgba(139, 92, 246, 0.25)',
         },
         warning: {
             base: '#F59E0B',
@@ -124,6 +125,7 @@ export const classicWarmTheme: Theme = {
             base: '#FFB347',
             pressed: '#FFA533',
             tint: 'rgba(255, 179, 71, 0.15)',
+            glow: 'rgba(0, 0, 0, 0)',
         },
         warning: {
             base: '#F59E0B',

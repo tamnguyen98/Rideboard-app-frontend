@@ -36,16 +36,40 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
     const [kickoffTime, setKickoffTime] = useState(initialData ? new Date(initialData.kickoffTimeUtc) : addMinutes(new Date(), 30));
     const [endTime, setEndTime] = useState(initialData ? new Date(initialData.endTimeUtc) : addHours(new Date(), 4));
 
-    const [rules, setRules] = useState('');
+    const [rules, setRules] = useState(initialData?.rules || '');
 
-    // Mount-time location autofill
+    // Reset form when initialData changes or when reset requested
     useEffect(() => {
-        if (!initialData && locationCache.current) {
-            // Only autofill if fields are empty
-            if (!city) setCity(locationCache.current.city);
-            if (!state) setState(locationCache.current.state);
+        if (initialData) {
+            setTitle(initialData.title);
+            setDescription(initialData.description);
+            setLocationName(initialData.meetupLocationName);
+            setCity(initialData.meetupCity);
+            setState(initialData.meetupState);
+            setPostalCode(initialData.meetupPostalCode || '');
+            setCountry(initialData.meetupCountry);
+            setMeetupTime(new Date(initialData.meetupTimeUtc));
+            setKickoffTime(new Date(initialData.kickoffTimeUtc));
+            setEndTime(new Date(initialData.endTimeUtc));
+            setRules(initialData.rules || '');
+        } else {
+            // Reset to defaults for Create mode
+            setTitle('');
+            setDescription('');
+            setLocationName('');
+            setCity(locationCache.current?.city || '');
+            setState(locationCache.current?.state || '');
+            setPostalCode('');
+            setCountry('USA');
+            setMeetupTime(new Date());
+            setKickoffTime(addMinutes(new Date(), 30));
+            setEndTime(addHours(new Date(), 4));
+            setRules('');
         }
     }, [initialData]);
+
+    // Mount-time location autofill (already handled by the reset useEffect)
+    // Removed old redundant mount-time effect to keep logic unified in one place.
 
     // Picker state
     const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');

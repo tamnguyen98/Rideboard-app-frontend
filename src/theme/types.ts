@@ -23,6 +23,7 @@ export interface ColorTokens {
         base: string;
         pressed: string;
         tint: string;
+        glow: string; // Used for secondary interactions in Performance Dark
     };
     // Semantic Colors
     warning: {

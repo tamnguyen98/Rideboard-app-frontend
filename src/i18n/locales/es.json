@@ -9,7 +9,9 @@
         "save": "Guardar",
         "delete": "Eliminar",
         "edit": "Editar",
-        "close": "Cerrar"
+        "close": "Cerrar",
+        "success": "Éxito",
+        "or": "O"
     },
     "auth": {
         "login": "Iniciar sesión",
@@ -18,11 +20,12 @@
         "email": "Correo electrónico",
         "password": "Contraseña",
         "forgotPassword": "¿Olvidaste tu contraseña?",
-        "loginError": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+        "loginError": "Error al iniciar sesión. Inténtalo de nuevo.",
         "continueWithGoogle": "Continuar con Google",
         "continueWithFacebook": "Continuar con Facebook",
         "continueWithApple": "Continuar con Apple",
-        "skipForNow": "Saltar por ahora"
+        "skipForNow": "Saltar por ahora",
+        "pleaseEnterEmailPassword": "Por favor ingresa correo y contraseña"
     },
     "navigation": {
         "feed": "Feed",
@@ -37,48 +40,102 @@
         "statusLocating": "Ubicando...",
         "statusUnknown": "Ubicación desconocida",
         "retryLocation": "Reintentar ubicación",
-        "noRidesFound": "No se encontraron rutas cerca. ¡Sé el primero en crear una!"
+        "noRidesFound": "No se encontraron rutas cerca. ¡Sé el primero en crear una!",
+        "errorPermissionDenied": "Permiso para acceder a la ubicación denegado",
+        "errorFailedToGetLocation": "Error al obtener la ubicación"
     },
     "ride": {
         "time": {
             "meetupLabel": "Hora de encuentro",
-            "kickoffLabel": "Hora de salida (KSU)",
-            "endLabel": "Hora de finalización"
+            "kickoffLabel": "Salida (KSU)",
+            "endLabel": "Fin de ruta",
+            "timings": "Horarios"
         },
         "checkin": {
             "promptTitle": "Registrarse en esta ruta",
-            "button": "Registrarse",
-            "confirmed": "Registrado"
+            "button": "Registrar Llegada",
+            "confirmed": "Llegada Confirmada",
+            "success": "¡Has registrado tu llegada!"
         },
         "rsvp": {
             "interested": "Interesado",
-            "going": "Voy"
+            "going": "Asistiré",
+            "unattend": "No asistir"
+        },
+        "edit": {
+            "button": "Editar Ruta",
+            "title": "Editar Evento de Ruta"
+        },
+        "archive": {
+            "button": "Archivar Ruta",
+            "confirmTitle": "Archivar Ruta",
+            "confirmMessage": "¿Estás seguro de que deseas archivar esta ruta? Esta acción es permanente.",
+            "confirmButton": "Archivar",
+            "success": "Ruta archivada exitosamente"
         },
         "detail": {
             "hostedBy": "Organizado por",
             "location": "Ubicación",
             "rules": "Reglas",
             "discussion": "Discusión",
-            "riders": "ciclistas"
+            "riders": "ciclista(s)",
+            "about": "Sobre esta Ruta",
+            "rulesGear": "Reglas y Equipo",
+            "getDirections": "Obtener Direcciones",
+            "mapUnavailable": "Vista de mapa no disponible",
+            "discussionComingSoon": "El tablero de discusión estará disponible pronto.",
+            "mediaComingSoon": "Las fotos y videos de la ruta aparecerán aquí.",
+            "organizer": "Organizador",
+            "detailsTab": "Detalles",
+            "chatTab": "Chat",
+            "mediaTab": "Media"
         },
         "create": {
-            "title": "Crear evento de ruta",
-            "editTitle": "Editar evento de ruta",
+            "title": "Crear Evento de Ruta",
+            "editTitle": "Editar Evento de Ruta",
             "rideName": "Nombre de la ruta",
             "description": "Descripción",
-            "submit": "Crear ruta",
-            "submitEdit": "Actualizar ruta"
+            "submit": "Crear Ruta",
+            "submitEdit": "Actualizar Ruta",
+            "success": "Ruta creada exitosamente",
+            "updateSuccess": "Ruta actualizada exitosamente",
+            "namePlaceholder": "Mi Increíble Ruta",
+            "descriptionPlaceholder": "Describe la ruta, el ritmo y el ambiente...",
+            "location": "Ubicación",
+            "locationPlaceholder": "Dirección / Lugar",
+            "city": "Ciudad",
+            "state": "Estado/Provincia",
+            "postalCode": "Código Postal",
+            "country": "País",
+            "validation": {
+                "nameRequired": "El nombre es obligatorio",
+                "descriptionRequired": "La descripción es obligatoria",
+                "locationRequired": "Los campos de ubicación son obligatorios",
+                "timeOrderMeetup": "La hora de encuentro debe ser antes de la salida",
+                "timeOrderKickoff": "La hora de salida debe ser antes del fin",
+                "createFailed": "Error al crear la ruta",
+                "updateFailed": "Error al actualizar la ruta"
+            }
+        },
+        "status": {
+            "cancelled": "Cancelado"
         }
     },
     "profile": {
-        "hostedRides": "Rutas organizadas",
-        "attendedRides": "Rutas asistidas",
-        "rating": "Calificación"
+        "hostedRides": "Rutas Organizadas",
+        "attendedRides": "Historial de Rutas",
+        "rating": "Calificación",
+        "totalRatings": "Total de Calificaciones",
+        "noHostedRides": "Aún no has organizado rutas.",
+        "noAttendedRides": "Aún no has asistido a rutas."
     },
     "report": {
         "title": "Reportar",
         "description": "Descripción (opcional)",
-        "submit": "Enviar reporte",
+        "submit": "Enviar Reporte",
         "success": "Reporte enviado exitosamente"
+    },
+    "notifications": {
+        "noNotifications": "No hay notificaciones aún."
     }
 }

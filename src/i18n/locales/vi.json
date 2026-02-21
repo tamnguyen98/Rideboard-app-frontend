@@ -59,7 +59,19 @@
         },
         "rsvp": {
             "interested": "Quan tâm",
-            "going": "Tôi sẽ tham gia"
+            "going": "Tôi sẽ tham gia",
+            "unattend": "Hủy tham gia"
+        },
+        "edit": {
+            "button": "Chỉnh sửa",
+            "title": "Chỉnh sửa chuyến đi"
+        },
+        "archive": {
+            "button": "Lưu trữ",
+            "confirmTitle": "Lưu trữ chuyến đi",
+            "confirmMessage": "Bạn có chắc chắn muốn lưu trữ chuyến đi này? Hành động này không thể hoàn tác.",
+            "confirmButton": "Lưu trữ",
+            "success": "Đã lưu trữ chuyến đi thành công"
         },
         "detail": {
             "hostedBy": "Tổ chức bởi",

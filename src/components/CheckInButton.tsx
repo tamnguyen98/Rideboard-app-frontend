@@ -41,7 +41,6 @@ export const CheckInButton: React.FC<CheckInButtonProps> = ({
             loading={loading}
             disabled={disabled}
             style={style}
-        // You might want a distinct style for Check In vs RSVP if they appear together
         />
     );
 };

@@ -59,7 +59,19 @@
         },
         "rsvp": {
             "interested": "Interested",
-            "going": "Attending"
+            "going": "Attending",
+            "unattend": "Unattend"
+        },
+        "edit": {
+            "button": "Edit Ride",
+            "title": "Edit Ride Event"
+        },
+        "archive": {
+            "button": "Archive Ride",
+            "confirmTitle": "Archive Ride",
+            "confirmMessage": "Are you sure you want to archive this ride? This action is permanent.",
+            "confirmButton": "Archive",
+            "success": "Ride archived successfully"
         },
         "detail": {
             "hostedBy": "Hosted by",

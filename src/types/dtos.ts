@@ -58,6 +58,7 @@ export interface RideEventDto {
     rsvpCount: number;
     eventAck: 'Interested' | 'Going' | 'Not_Going' | 'None';
     isCheckedIn?: boolean;
+    rules?: string | null;
     coverImageUrl?: string | null; // Placeholder support
 }
 

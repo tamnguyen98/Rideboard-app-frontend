@@ -6,6 +6,7 @@ import {
     ActivityIndicator,
     ViewStyle,
     TextStyle,
+    StyleProp,
 } from 'react-native';
 import { useTheme } from '@/theme';
 
@@ -15,7 +16,8 @@ interface SecondaryButtonProps {
     disabled?: boolean;
     loading?: boolean;
     fullWidth?: boolean;
-    style?: ViewStyle;
+    glow?: boolean;
+    style?: StyleProp<ViewStyle>;
 }
 
 export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
@@ -24,6 +26,7 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
     disabled = false,
     loading = false,
     fullWidth = true,
+    glow = false,
     style,
 }) => {
     const { theme } = useTheme();
@@ -33,7 +36,7 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
         backgroundColor: 'transparent',
         borderRadius: theme.radius.button,
         borderWidth: 1,
-        borderColor: theme.colors.border.subtle,
+        borderColor: glow ? theme.colors.secondary.base : theme.colors.border.subtle,
         paddingVertical: theme.spacing.md,
         paddingHorizontal: theme.spacing.xl,
         alignItems: 'center',
@@ -41,7 +44,16 @@ export const SecondaryButton: React.FC<SecondaryButtonProps> = ({
         minHeight: 48,
         opacity: isDisabled ? 0.5 : 1,
         width: fullWidth ? '100%' : undefined,
-        // NO glow for secondary buttons
+        // Optional glow effect for specific secondary actions
+        ...(theme.glowEnabled && glow && !isDisabled
+            ? {
+                shadowColor: theme.colors.secondary.glow,
+                shadowOffset: { width: 0, height: 0 },
+                shadowOpacity: 1,
+                shadowRadius: 10,
+                elevation: 0,
+            }
+            : {}),
     };
 
     const textStyle: TextStyle = {

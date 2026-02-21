@@ -14,6 +14,11 @@ export const rsvpService = {
         return response.data;
     },
 
+    // Cancel RSVP / Unattend
+    unrsvp: async (rideId: string): Promise<void> => {
+        await api.delete(`/api/ride-events/${rideId}/rsvp`);
+    },
+
     // Get RSVP status
     getRsvpStatus: async (rideId: string): Promise<string | null> => {
         try {

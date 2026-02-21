@@ -7,8 +7,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { rideEventService, rsvpService, reportService } from '@/services';
 import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
-import { format } from 'date-fns';
+import { format, isAfter } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
+import { profileService } from '@/services/profileService';
+import { SecondaryButton } from '@/components/SecondaryButton';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
 
@@ -29,6 +31,11 @@ export const RideEventDetailScreen: React.FC = () => {
     const { data: ride, isLoading } = useQuery({
         queryKey: ['ride', rideId],
         queryFn: () => rideEventService.getRideEventById(rideId),
+    });
+
+    const { data: profile } = useQuery({
+        queryKey: ['myProfile'],
+        queryFn: profileService.getMyProfile,
     });
 
     // Mutations
@@ -57,6 +64,21 @@ export const RideEventDetailScreen: React.FC = () => {
         },
     });
 
+    const unrsvpMutation = useMutation({
+        mutationFn: () => rsvpService.unrsvp(rideId),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['ride', rideId] });
+        },
+    });
+
+    const archiveMutation = useMutation({
+        mutationFn: () => rideEventService.deleteRideEvent(rideId),
+        onSuccess: () => {
+            navigation.goBack();
+            Alert.alert(t('common.success'), t('ride.archive.success'));
+        },
+    });
+
     if (isLoading || !ride) {
         return (
             <View style={[styles.loadingContainer, { backgroundColor: theme.colors.background.base }]}>
@@ -64,6 +86,25 @@ export const RideEventDetailScreen: React.FC = () => {
             </View>
         );
     }
+
+    const handleArchive = () => {
+        Alert.alert(
+            t('ride.archive.confirmTitle'),
+            t('ride.archive.confirmMessage'),
+            [
+                { text: t('common.cancel'), style: 'cancel' },
+                {
+                    text: t('ride.archive.confirmButton'),
+                    style: 'destructive',
+                    onPress: () => archiveMutation.mutate()
+                }
+            ]
+        );
+    };
+
+    const handleEdit = () => {
+        navigation.navigate('EditRide' as any, { rideId: ride.id });
+    };
 
     const handleOpenMap = () => {
         const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
@@ -257,7 +298,7 @@ export const RideEventDetailScreen: React.FC = () => {
 
             </ScrollView>
 
-            {/* Sticky Footer with Neon Glow */}
+            {/* Sticky Footer with Neon Glow - Conditional Rendering */}
             <View style={[
                 styles.footer,
                 {
@@ -265,24 +306,72 @@ export const RideEventDetailScreen: React.FC = () => {
                     borderTopColor: theme.colors.border.subtle,
                 }
             ]}>
-                {ride.isCheckedIn ? (
-                    <CheckInButton checkedIn={true} onCheckIn={() => { }} style={{ width: '100%' }} />
+                {profile?.id === ride.host.id ? (
+                    /* HOST ACTIONS: Edit and Archive */
+                    <View style={{ flexDirection: 'row', gap: 12 }}>
+                        <SecondaryButton
+                            title={t('ride.archive.button')}
+                            onPress={handleArchive}
+                            loading={archiveMutation.isPending}
+                            style={{ flex: 1, borderColor: theme.colors.error.base }}
+                        />
+                        <PrimaryButton
+                            title={t('ride.edit.button')}
+                            onPress={handleEdit}
+                            style={{ flex: 1 }}
+                        // Native PrimaryButton already has neon green glow enabled by default
+                        />
+                    </View>
                 ) : (
-                    ride.eventAck === 'Going' ? (
-                        <CheckInButton
-                            checkedIn={false}
-                            onCheckIn={() => checkInMutation.mutate()}
-                            loading={checkInMutation.isPending}
-                            style={{ flex: 1 }}
-                        />
-                    ) : (
-                        <RsvpButtonGroup
-                            status={ride.eventAck}
-                            onRsvp={(status) => rsvpMutation.mutate(status)}
-                            loading={rsvpMutation.isPending}
-                            style={{ flex: 1 }}
-                        />
-                    )
+                    /* RIDER ACTIONS: RSVP, Unattend, Check-In */
+                    <View style={{ gap: 12 }}>
+                        {ride.eventAck === 'Going' && (
+                            <View style={{ flexDirection: 'row', gap: 12 }}>
+                                {(!ride.isCheckedIn &&
+                                    isAfter(new Date(), new Date(ride.meetupTimeUtc)) &&
+                                    !isAfter(new Date(), new Date(ride.endTimeUtc))) && (
+                                        <CheckInButton
+                                            checkedIn={false}
+                                            onCheckIn={() => checkInMutation.mutate()}
+                                            loading={checkInMutation.isPending}
+                                            style={{ flex: 1 }}
+                                        />
+                                    )}
+                                <SecondaryButton
+                                    title={t('ride.rsvp.unattend')}
+                                    onPress={() => unrsvpMutation.mutate()}
+                                    loading={unrsvpMutation.isPending}
+                                    glow={true}
+                                    style={{ flex: 1 }}
+                                />
+                            </View>
+                        )}
+
+                        {ride.eventAck !== 'Going' && ride.eventAck !== 'None' ? (
+                            <RsvpButtonGroup
+                                status={ride.eventAck}
+                                onRsvp={(status) => rsvpMutation.mutate(status)}
+                                loading={rsvpMutation.isPending}
+                                style={{ width: '100%' }}
+                            />
+                        ) : ride.eventAck === 'None' ? (
+                            <RsvpButtonGroup
+                                status="None"
+                                onRsvp={(status) => rsvpMutation.mutate(status)}
+                                loading={rsvpMutation.isPending}
+                                style={{ width: '100%' }}
+                            />
+                        ) : null}
+
+                        {ride.isCheckedIn && (
+                            <View style={[styles.checkedInBadge, { backgroundColor: theme.colors.background.card, borderRadius: theme.radius.small }]}>
+                                <Ionicons name="checkmark-circle" size={20} color={theme.colors.primary.base} />
+                                <Text style={{ color: theme.colors.text.primary, fontWeight: '700', marginLeft: 8 }}>
+                                    {t('ride.checkin.confirmed')}
+                                </Text>
+                            </View>
+                        )}
+                    </View>
                 )}
             </View>
 
@@ -447,5 +536,13 @@ const styles = StyleSheet.create({
         padding: 20,
         paddingBottom: Platform.OS === 'ios' ? 40 : 20,
         borderTopWidth: 1,
+    },
+    checkedInBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.05)',
     }
 });

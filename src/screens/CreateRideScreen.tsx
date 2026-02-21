@@ -19,6 +19,14 @@ export const CreateRideScreen: React.FC = () => {
     const route = useRoute<CreateRideScreenRouteProp>();
     const queryClient = useQueryClient();
 
+    // Set dynamic header title
+    React.useLayoutEffect(() => {
+        const isEdit = !!route.params?.rideId;
+        navigation.setOptions({
+            title: isEdit ? t('ride.edit.title') : t('ride.create.title')
+        });
+    }, [navigation, route.params, t]);
+
     // Check if we are in Edit Mode
     const rideId = route.params?.rideId;
     const isEditMode = !!rideId;
@@ -34,7 +42,16 @@ export const CreateRideScreen: React.FC = () => {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['rides'] });
             Alert.alert(t('common.success'), t('ride.create.success'), [
-                { text: 'OK', onPress: () => navigation.goBack() }
+                {
+                    text: 'OK',
+                    onPress: () => {
+                        // Use reset to go back to Feed and clear the current stack
+                        navigation.reset({
+                            index: 0,
+                            routes: [{ name: 'Feed' as any }],
+                        });
+                    }
+                }
             ]);
         },
         onError: (error: any) => {

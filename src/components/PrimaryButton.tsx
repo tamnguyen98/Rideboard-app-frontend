@@ -6,6 +6,7 @@ import {
     ActivityIndicator,
     ViewStyle,
     TextStyle,
+    StyleProp,
 } from 'react-native';
 import { useTheme } from '@/theme';
 
@@ -15,7 +16,7 @@ interface PrimaryButtonProps {
     disabled?: boolean;
     loading?: boolean;
     fullWidth?: boolean;
-    style?: ViewStyle;
+    style?: StyleProp<ViewStyle>;
 }
 
 export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
