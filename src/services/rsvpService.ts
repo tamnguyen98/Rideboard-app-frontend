@@ -16,7 +16,7 @@ export const rsvpService = {
 
     // Cancel RSVP / Unattend
     unrsvp: async (rideId: string): Promise<void> => {
-        await api.delete(`/api/ride-events/${rideId}/rsvp`);
+        await api.put(`/api/ride-events/${rideId}/rsvp`, { status: 'Not_Going' });
     },
 
     // Get RSVP status

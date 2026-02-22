@@ -55,23 +55,42 @@ export const FeedScreen: React.FC = () => {
         if (!rides) return { happeningNow: [], upcoming: [] };
 
         const now = new Date();
-        const winStart = subMinutes(now, 10);
-        // const winEnd = addMinutes(now, 30);
+        const winStart = subMinutes(now, 10); // Your 10-minute "buffer"
         const tomorrowStart = startOfTomorrow();
 
         const happening: RideEventDto[] = [];
         const future: RideEventDto[] = [];
 
         rides.forEach(ride => {
-            const rideDate = parseISO(ride.meetupTimeUtc);
+            /**
+             * RIDE CATEGORIZATION TRUTH TABLE
+             * ---------------------------------------------------------------------------
+             * Scenario             | isActive | isToday | Result (Bucket) | Logic
+             * ---------------------|----------|---------|-----------------|-------------
+             * Past (Ended >10m ago)| False    | False   | Hidden          | Over & outside buffer
+             * Active (In Progress) | TRUE     | False   | HAPPENING NOW   | Keeps Feb record visible
+             * Starting Soon (<10m) | False    | TRUE    | HAPPENING NOW   | Within winStart buffer
+             * Later Today          | False    | TRUE    | HAPPENING NOW   | Before tomorrowStart
+             * Future (Tomorrow+)   | False    | False   | UPCOMING        | March record logic
+             * ---------------------------------------------------------------------------
+             * isActive: meetup < now < end
+             * isToday:  (now - 10m) < meetup < midnight
+             */
+            const meetup = parseISO(ride.meetupTimeUtc);
+            const end = parseISO(ride.endTimeUtc);
 
-            if (isAfter(rideDate, winStart) && isBefore(rideDate, tomorrowStart)) {
+            // 1. Is it "Active"? (Started in the past, but hasn't ended yet)
+            const isActive = isBefore(meetup, now) && isAfter(end, now);
+
+            // 2. Is it "Starting Soon/Today"? (Meetup is between 10m ago and midnight)
+            const isToday = isAfter(meetup, winStart) && isBefore(meetup, tomorrowStart);
+
+            if (isActive || isToday) {
                 happening.push(ride);
-            } else if (isAfter(rideDate, tomorrowStart)) {
+            } else if (isAfter(meetup, tomorrowStart)) {
                 future.push(ride);
             }
         });
-
 
         return { happeningNow: happening, upcoming: future };
     }, [rides]);
