@@ -62,3 +62,28 @@ export const reverseGeocode = async (lat: number, lon: number): Promise<Geocoded
         return { city: "Vancouver", state: "WA" };
     }
 };
+
+
+export const buildAddressString = ({
+    street,
+    city,
+    state,
+    zip,
+    country,
+}: {
+    street: string;
+    city: string;
+    state: string;
+    zip?: string | null;
+    country?: string | null;
+}) => {
+    return [
+        street,
+        city,
+        state,
+        zip,
+        country,
+    ]
+        .filter(Boolean)
+        .join(', ');
+};

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform, Dimensions, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform, Dimensions, ActivityIndicator, Linking } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { profileService } from '@/services/profileService';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { EventCategory } from '@/types/dtos';
+import { buildAddressString } from '@/utils/locationUtils';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
 
@@ -111,10 +112,16 @@ export const RideEventDetailScreen: React.FC = () => {
 
     const handleOpenMap = () => {
         const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
-        const latLng = `${ride.meetupLat},${ride.meetupLng}`;
-        const label = ride.title;
-        // const url = Platform.select({ ios: `${scheme}${label}@${latLng}`, android: `${scheme}${latLng}(${label})` });
-        // Linking.openURL(url!);
+        const addressString = buildAddressString({
+            street: ride.meetupLocationName,
+            city: ride.meetupCity,
+            state: ride.meetupState,
+            zip: ride.meetupPostalCode,
+            country: ride.meetupCountry,
+        });
+        const encodedAddress = encodeURIComponent(addressString);
+        const url = Platform.select({ ios: `${scheme}${encodedAddress}`, android: `${scheme}${encodedAddress}` });
+        Linking.openURL(url!);
     };
 
     // Category badge label & variant
