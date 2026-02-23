@@ -35,6 +35,11 @@ export const performanceDarkTheme: Theme = {
         gold: {
             base: '#FACC15',
         },
+        // Orange: Social category badge — consistent with Classic Warm primary
+        orange: {
+            base: '#FF6B35',
+            tint: 'rgba(255, 107, 53, 0.15)',
+        },
         text: {
             primary: '#FFFFFF',
             secondary: 'rgba(255, 255, 255, 0.85)',
@@ -135,6 +140,11 @@ export const classicWarmTheme: Theme = {
         },
         gold: {
             base: '#FACC15',
+        },
+        // Orange: same as primary in Classic Warm
+        orange: {
+            base: '#FF6B35',
+            tint: 'rgba(255, 107, 53, 0.15)',
         },
         text: {
             primary: '#FFFFFF',

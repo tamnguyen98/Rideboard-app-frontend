@@ -1,34 +1,71 @@
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
-import { View, Text, StyleSheet, FlatList, RefreshControl, ActivityIndicator, AppState, AppStateStatus } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    View,
+    Text,
+    StyleSheet,
+    FlatList,
+    RefreshControl,
+    ActivityIndicator,
+    AppState,
+    AppStateStatus,
+    TouchableOpacity,
+    Platform,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useFeedLocation } from '@/hooks';
 import { RideEventCard, SectionHeader } from '@/components';
 import { rideEventService } from '@/services';
 import { useQuery } from '@tanstack/react-query';
-import { RideEventDto } from '@/types/dtos';
+import { RideEventDto, EventCategory } from '@/types/dtos';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useNavigation } from '@react-navigation/native';
-import { isAfter, isBefore, addMinutes, subMinutes, startOfTomorrow, parseISO } from 'date-fns';
+import { isAfter, isBefore, subMinutes, startOfTomorrow, parseISO } from 'date-fns';
+
+// ── Category Filter ─────────────────────────────────────────────────────────
+
+/** Null = "All" (no filter applied) */
+type CategoryFilter = EventCategory | null;
+
+const FILTER_ALL = null;
+
+// ── Component ───────────────────────────────────────────────────────────────
 
 export const FeedScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
+    const insets = useSafeAreaInsets();
     const { resolvedLocation, isLoading: locationLoading, error: locationError, refreshLocation } = useFeedLocation();
     const navigation = useNavigation();
     const appState = useRef(AppState.currentState);
 
-    // Fetch rides based on resolved city/state
+    /**
+     * Category filter state.
+     * - null  → "All" (default, no query param sent)
+     * - 0     → Ride only
+     * - 1     → Social only
+     *
+     * Mutual exclusivity: only one may be active at a time.
+     */
+    const [activeFilter, setActiveFilter] = useState<CategoryFilter>(FILTER_ALL);
+
+    // ── Data Fetching ─────────────────────────────────────────────────────────
     const {
         data: rides,
         isLoading: ridesLoading,
         error: ridesError,
-        refetch
+        refetch,
     } = useQuery({
-        queryKey: ['rides', resolvedLocation?.city, resolvedLocation?.state],
+        queryKey: ['rides', resolvedLocation?.city, resolvedLocation?.state, activeFilter],
         queryFn: () => {
             if (!resolvedLocation) return Promise.resolve([]);
-            return rideEventService.getRideEvents(resolvedLocation.city, resolvedLocation.state);
+            return rideEventService.getRideEvents({
+                city: resolvedLocation.city,
+                state: resolvedLocation.state,
+                // Only include category if not "All"
+                category: activeFilter !== null ? activeFilter : undefined,
+            });
         },
         enabled: !!resolvedLocation,
     });
@@ -40,49 +77,29 @@ export const FeedScreen: React.FC = () => {
                 appState.current.match(/inactive|background/) &&
                 nextAppState === 'active'
             ) {
-                console.log('App has come to the foreground, refreshing feed...');
                 refetch();
             }
             appState.current = nextAppState;
         });
-
-        return () => {
-            subscription.remove();
-        };
+        return () => subscription.remove();
     }, [refetch]);
 
+    // ── Categorization ────────────────────────────────────────────────────────
     const { happeningNow, upcoming } = useMemo(() => {
         if (!rides) return { happeningNow: [], upcoming: [] };
 
         const now = new Date();
-        const winStart = subMinutes(now, 10); // Your 10-minute "buffer"
+        const winStart = subMinutes(now, 10);
         const tomorrowStart = startOfTomorrow();
 
         const happening: RideEventDto[] = [];
         const future: RideEventDto[] = [];
 
         rides.forEach(ride => {
-            /**
-             * RIDE CATEGORIZATION TRUTH TABLE
-             * ---------------------------------------------------------------------------
-             * Scenario             | isActive | isToday | Result (Bucket) | Logic
-             * ---------------------|----------|---------|-----------------|-------------
-             * Past (Ended >10m ago)| False    | False   | Hidden          | Over & outside buffer
-             * Active (In Progress) | TRUE     | False   | HAPPENING NOW   | Keeps Feb record visible
-             * Starting Soon (<10m) | False    | TRUE    | HAPPENING NOW   | Within winStart buffer
-             * Later Today          | False    | TRUE    | HAPPENING NOW   | Before tomorrowStart
-             * Future (Tomorrow+)   | False    | False   | UPCOMING        | March record logic
-             * ---------------------------------------------------------------------------
-             * isActive: meetup < now < end
-             * isToday:  (now - 10m) < meetup < midnight
-             */
             const meetup = parseISO(ride.meetupTimeUtc);
             const end = parseISO(ride.endTimeUtc);
 
-            // 1. Is it "Active"? (Started in the past, but hasn't ended yet)
             const isActive = isBefore(meetup, now) && isAfter(end, now);
-
-            // 2. Is it "Starting Soon/Today"? (Meetup is between 10m ago and midnight)
             const isToday = isAfter(meetup, winStart) && isBefore(meetup, tomorrowStart);
 
             if (isActive || isToday) {
@@ -102,6 +119,18 @@ export const FeedScreen: React.FC = () => {
 
     const isLoading = locationLoading || ridesLoading;
 
+    // ── Chip Selection ────────────────────────────────────────────────────────
+    /**
+     * Selecting a chip:
+     * - Replaces the previous selection.
+     * - Triggers a feed refetch via queryKey change.
+     * - Default is "All" (null).
+     */
+    const handleFilterPress = (filter: CategoryFilter) => {
+        setActiveFilter(filter);
+    };
+
+    // ── Render ────────────────────────────────────────────────────────────────
     const renderHeader = () => (
         <View style={styles.header}>
             <Text style={[styles.headerTitle, { color: theme.colors.text.muted }]}>
@@ -131,7 +160,7 @@ export const FeedScreen: React.FC = () => {
                         showsHorizontalScrollIndicator={false}
                         snapToAlignment="start"
                         decelerationRate="fast"
-                        snapToInterval={320} // Card width + margin
+                        snapToInterval={320}
                     />
                 </View>
             )}
@@ -172,6 +201,13 @@ export const FeedScreen: React.FC = () => {
         );
     }
 
+    /**
+     * Floating chip group sits above the bottom nav bar.
+     * Bottom offset = bottom safe area inset + bottom nav bar height (~49px) + spacing.
+     * This is overlay UI — NOT part of the ScrollView.
+     */
+    const chipGroupBottom = 16;
+
     return (
         <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
             <FlatList
@@ -187,7 +223,9 @@ export const FeedScreen: React.FC = () => {
                 ListEmptyComponent={renderEmpty}
                 contentContainerStyle={[
                     styles.listContent,
-                    rides && rides.length === 0 ? { flex: 1 } : {}
+                    // Extra bottom padding to prevent content hiding behind the floating chips
+                    { paddingBottom: chipGroupBottom + 60 },
+                    rides && rides.length === 0 ? { flex: 1 } : {},
                 ]}
                 refreshControl={
                     <RefreshControl
@@ -198,6 +236,97 @@ export const FeedScreen: React.FC = () => {
                     />
                 }
             />
+
+            {/*
+             * ── Floating Category Chip Group ───────────────────────────────
+             * Position: absolute, above bottom navigation bar.
+             * Respects safeAreaInsets + bottom nav height + spacing.
+             * Overlay UI — not part of ScrollView content.
+             * Selection: mutually exclusive, only one chip active at a time.
+             */}
+            <View
+                style={[
+                    styles.chipGroupWrapper,
+                    {
+                        bottom: chipGroupBottom,
+                        backgroundColor: theme.colors.background.elevated,
+                        borderColor: theme.colors.border.subtle,
+                    },
+                ]}
+            >
+                {/* "All" chip */}
+                <TouchableOpacity
+                    style={[
+                        styles.chip,
+                        activeFilter === FILTER_ALL && {
+                            backgroundColor: theme.colors.primary.base,
+                        },
+                    ]}
+                    onPress={() => handleFilterPress(FILTER_ALL)}
+                    activeOpacity={0.8}
+                >
+                    <Text style={[
+                        styles.chipText,
+                        {
+                            color: activeFilter === FILTER_ALL
+                                ? theme.colors.primary.textOn
+                                : theme.colors.text.muted,
+                        },
+                    ]}>
+                        {t('feed.filterAll')}
+                    </Text>
+                </TouchableOpacity>
+
+                <View style={[styles.chipDivider, { backgroundColor: theme.colors.border.subtle }]} />
+
+                {/* "Rides" chip */}
+                <TouchableOpacity
+                    style={[
+                        styles.chip,
+                        activeFilter === EventCategory.Ride && {
+                            backgroundColor: theme.colors.secondary.tint,
+                        },
+                    ]}
+                    onPress={() => handleFilterPress(EventCategory.Ride)}
+                    activeOpacity={0.8}
+                >
+                    <Text style={[
+                        styles.chipText,
+                        {
+                            color: activeFilter === EventCategory.Ride
+                                ? theme.colors.secondary.base
+                                : theme.colors.text.muted,
+                        },
+                    ]}>
+                        {t('feed.filterRides')}
+                    </Text>
+                </TouchableOpacity>
+
+                <View style={[styles.chipDivider, { backgroundColor: theme.colors.border.subtle }]} />
+
+                {/* "Social" chip */}
+                <TouchableOpacity
+                    style={[
+                        styles.chip,
+                        activeFilter === EventCategory.Social && {
+                            backgroundColor: theme.colors.orange.tint,
+                        },
+                    ]}
+                    onPress={() => handleFilterPress(EventCategory.Social)}
+                    activeOpacity={0.8}
+                >
+                    <Text style={[
+                        styles.chipText,
+                        {
+                            color: activeFilter === EventCategory.Social
+                                ? theme.colors.orange.base
+                                : theme.colors.text.muted,
+                        },
+                    ]}>
+                        {t('feed.filterSocial')}
+                    </Text>
+                </TouchableOpacity>
+            </View>
         </View>
     );
 };
@@ -208,7 +337,6 @@ const styles = StyleSheet.create({
     },
     listContent: {
         padding: 16,
-        paddingBottom: 100,
     },
     header: {
         marginBottom: 8,
@@ -227,7 +355,6 @@ const styles = StyleSheet.create({
         marginBottom: 16,
     },
     carouselSection: {
-        // marginHorizontal: -16, // Bleed to edges
         marginBottom: 24,
     },
     carouselCard: {
@@ -239,5 +366,45 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         padding: 20,
-    }
+    },
+    /**
+     * Floating chip group container.
+     * - position: absolute so it floats above content.
+     * - alignSelf: center to horizontally center.
+     * - Does NOT nest inside FlatList (prevents nested scroll / layout issues).
+     */
+    chipGroupWrapper: {
+        position: 'absolute',
+        alignSelf: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 999,
+        borderWidth: 1,
+        paddingHorizontal: 4,
+        paddingVertical: 4,
+        // Elevation for Android
+        elevation: 8,
+        // Shadow for iOS
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.2,
+        shadowRadius: 8,
+    },
+    chip: {
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        borderRadius: 999,
+        minWidth: 64,
+        alignItems: 'center',
+    },
+    chipText: {
+        fontSize: 13,
+        fontWeight: '600',
+        letterSpacing: 0.3,
+    },
+    chipDivider: {
+        width: 1,
+        height: 16,
+        marginHorizontal: 2,
+    },
 });

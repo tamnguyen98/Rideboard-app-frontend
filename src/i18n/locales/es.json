@@ -42,7 +42,10 @@
         "retryLocation": "Reintentar ubicación",
         "noRidesFound": "No se encontraron rutas cerca. ¡Sé el primero en crear una!",
         "errorPermissionDenied": "Permiso para acceder a la ubicación denegado",
-        "errorFailedToGetLocation": "Error al obtener la ubicación"
+        "errorFailedToGetLocation": "Error al obtener la ubicación",
+        "filterAll": "Todo",
+        "filterRides": "Rutas",
+        "filterSocial": "Social"
     },
     "ride": {
         "time": {
@@ -107,6 +110,9 @@
             "state": "Estado/Provincia",
             "postalCode": "Código Postal",
             "country": "País",
+            "category": "Categoría del Evento",
+            "categoryRide": "Ruta",
+            "categorySocial": "Social",
             "validation": {
                 "nameRequired": "El nombre es obligatorio",
                 "descriptionRequired": "La descripción es obligatoria",
@@ -119,6 +125,10 @@
         },
         "status": {
             "cancelled": "Cancelado"
+        },
+        "category": {
+            "ride": "Ruta",
+            "social": "Social"
         }
     },
     "profile": {

@@ -4,7 +4,9 @@ import { useTheme } from '@/theme';
 
 interface BadgeProps {
     label: string;
-    variant?: 'default' | 'outline' | 'accent' | 'gold' | 'warning' | 'error';
+    variant?: 'default' | 'outline' | 'accent' | 'gold' | 'warning' | 'error' | 'category-ride' | 'category-social';
+    /** Override border radius. Used for pill shape (category badges). */
+    pill?: boolean;
     style?: ViewStyle;
 }
 
@@ -43,6 +45,20 @@ export const Badge: React.FC<BadgeProps> = ({
         case 'error':
             backgroundColor = 'rgba(239, 68, 68, 0.15)';
             textColor = theme.colors.error.base;
+            break;
+        /**
+         * DESIGN EXCEPTION: Category badges use pill shape (high border radius).
+         * Documented in rideboard-ui-design-system.md § Pill Badge Exception.
+         */
+        case 'category-ride':
+            // Ride → secondary.base (purple) per design spec
+            backgroundColor = theme.colors.secondary.tint;
+            textColor = theme.colors.secondary.base;
+            break;
+        case 'category-social':
+            // Social → orange token (Classic Warm primary alignment) per design spec
+            backgroundColor = theme.colors.orange.tint;
+            textColor = theme.colors.orange.base;
             break;
         default:
             // Default is elevated background

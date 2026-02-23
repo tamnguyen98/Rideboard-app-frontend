@@ -11,6 +11,7 @@ import { format, isAfter } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
 import { profileService } from '@/services/profileService';
 import { SecondaryButton } from '@/components/SecondaryButton';
+import { EventCategory } from '@/types/dtos';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
 
@@ -27,7 +28,7 @@ export const RideEventDetailScreen: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'details' | 'chat' | 'media'>('details');
     const [reportModalVisible, setReportModalVisible] = useState(false);
 
-    // Queries
+    // ── Queries ──────────────────────────────────────────────────────────────
     const { data: ride, isLoading } = useQuery({
         queryKey: ['ride', rideId],
         queryFn: () => rideEventService.getRideEventById(rideId),
@@ -38,7 +39,7 @@ export const RideEventDetailScreen: React.FC = () => {
         queryFn: profileService.getMyProfile,
     });
 
-    // Mutations
+    // ── Mutations ────────────────────────────────────────────────────────────
     const rsvpMutation = useMutation({
         mutationFn: (status: 'Interested' | 'Going' | 'Not_Going') =>
             rsvpService.rsvp(rideId, status),
@@ -87,6 +88,8 @@ export const RideEventDetailScreen: React.FC = () => {
         );
     }
 
+    const isSocial = ride.category === EventCategory.Social;
+
     const handleArchive = () => {
         Alert.alert(
             t('ride.archive.confirmTitle'),
@@ -110,12 +113,13 @@ export const RideEventDetailScreen: React.FC = () => {
         const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
         const latLng = `${ride.meetupLat},${ride.meetupLng}`;
         const label = ride.title;
-        const url = Platform.select({
-            ios: `${scheme}${label}@${latLng}`,
-            android: `${scheme}${latLng}(${label})`
-        });
+        // const url = Platform.select({ ios: `${scheme}${label}@${latLng}`, android: `${scheme}${latLng}(${label})` });
         // Linking.openURL(url!);
     };
+
+    // Category badge label & variant
+    const categoryLabel = isSocial ? t('ride.category.social') : t('ride.category.ride');
+    const categoryVariant: 'category-ride' | 'category-social' = isSocial ? 'category-social' : 'category-ride';
 
     const renderDetailsTab = () => (
         <View style={styles.tabContent}>
@@ -201,7 +205,11 @@ export const RideEventDetailScreen: React.FC = () => {
                             <Image source={{ uri: ride.coverImageUrl }} style={styles.heroImage} />
                         ) : (
                             <View style={[styles.placeholderHero, { backgroundColor: theme.colors.background.elevated }]}>
-                                <Ionicons name="bicycle" size={64} color={theme.colors.text.muted} />
+                                <Ionicons
+                                    name={isSocial ? 'people' : 'bicycle'}
+                                    size={64}
+                                    color={theme.colors.text.muted}
+                                />
                             </View>
                         )}
                         <LinearGradient
@@ -210,17 +218,35 @@ export const RideEventDetailScreen: React.FC = () => {
                         />
                     </View>
                     <View style={styles.heroContent}>
-                        <Badge
-                            label={ride.status}
-                            variant={ride.status === 'IN_PROGRESS' ? 'accent' : 'default'}
-                            style={{ alignSelf: 'flex-start', marginBottom: 12 }}
-                        />
+                        {/*
+                         * Badge row: [Category Badge] [Status Badge]
+                         * Same row, equal visual weight per spec.
+                         */}
+                        <View style={styles.heroBadgeRow}>
+                            <Badge
+                                label={categoryLabel}
+                                variant={categoryVariant}
+                                style={{ marginRight: theme.spacing.xs }}
+                            />
+                            <Badge
+                                label={ride.status}
+                                variant={ride.status === 'Active' ? 'accent' : 'default'}
+                            />
+                        </View>
                         <Text style={[styles.title, { color: theme.colors.text.primary }]}>{ride.title}</Text>
                     </View>
                 </View>
 
-                {/* Information Islands (Horizontal Scroll or Fixed?) - Specification says and depicts islands */}
+                {/*
+                 * Timing Islands
+                 * Layout depends on category:
+                 *   Ride    → Meetup | Kickoff | RSVP Count
+                 *   Social  → Meetup | End Time | RSVP Count (Kickoff removed entirely)
+                 *
+                 * We always render 3 islands to maintain consistent spacing.
+                 */}
                 <View style={styles.islandsRow}>
+                    {/* Island 1: Meetup Time — always shown */}
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                         <Ionicons name="enter-outline" size={24} color={theme.colors.primary.base} />
                         <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
@@ -229,12 +255,26 @@ export const RideEventDetailScreen: React.FC = () => {
                         <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.meetupLabel')}</Text>
                     </View>
 
-                    <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
-                        <Ionicons name="exit-outline" size={24} color={theme.colors.gold.base} />
-                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{format(new Date(ride.kickoffTimeUtc), 'h:mm a')}</Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.kickoffLabel')}</Text>
-                    </View>
+                    {/* Island 2: Kickoff (Ride) or End Time (Social) */}
+                    {isSocial ? (
+                        <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                            <Ionicons name="flag-outline" size={24} color={theme.colors.warning.base} />
+                            <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
+                                {format(new Date(ride.endTimeUtc), 'h:mm a')}
+                            </Text>
+                            <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.endLabel')}</Text>
+                        </View>
+                    ) : (
+                        <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                            <Ionicons name="exit-outline" size={24} color={theme.colors.gold.base} />
+                            <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
+                                {ride.kickoffTimeUtc ? format(new Date(ride.kickoffTimeUtc), 'h:mm a') : '—'}
+                            </Text>
+                            <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.kickoffLabel')}</Text>
+                        </View>
+                    )}
 
+                    {/* Island 3: RSVP Count — always shown */}
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                         <Ionicons name="people" size={24} color={theme.colors.secondary.base} />
                         <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{ride.rsvpCount ?? 0}</Text>
@@ -242,7 +282,7 @@ export const RideEventDetailScreen: React.FC = () => {
                     </View>
                 </View>
 
-                {/* Host Card Refinement */}
+                {/* Host Card */}
                 <View style={styles.contentPadding}>
                     <View style={[styles.hostCard, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, padding: 16 }]}>
                         <Avatar
@@ -267,7 +307,7 @@ export const RideEventDetailScreen: React.FC = () => {
                     </View>
                 </View>
 
-                {/* Tabs Navigation */}
+                {/* Tabs */}
                 <View style={styles.tabsContainer}>
                     <TouchableOpacity
                         onPress={() => setActiveTab('details')}
@@ -289,16 +329,14 @@ export const RideEventDetailScreen: React.FC = () => {
                     </TouchableOpacity>
                 </View>
 
-                {/* Active Tab Content */}
                 <View style={styles.contentPadding}>
                     {activeTab === 'details' && renderDetailsTab()}
                     {activeTab === 'chat' && renderChatTab()}
                     {activeTab === 'media' && renderMediaTab()}
                 </View>
-
             </ScrollView>
 
-            {/* Sticky Footer with Neon Glow - Conditional Rendering */}
+            {/* Sticky Footer */}
             <View style={[
                 styles.footer,
                 {
@@ -307,7 +345,7 @@ export const RideEventDetailScreen: React.FC = () => {
                 }
             ]}>
                 {profile?.id === ride.host.id ? (
-                    /* HOST ACTIONS: Edit and Archive */
+                    /* HOST ACTIONS */
                     <View style={{ flexDirection: 'row', gap: 12 }}>
                         <SecondaryButton
                             title={t('ride.archive.button')}
@@ -319,11 +357,10 @@ export const RideEventDetailScreen: React.FC = () => {
                             title={t('ride.edit.button')}
                             onPress={handleEdit}
                             style={{ flex: 1 }}
-                        // Native PrimaryButton already has neon green glow enabled by default
                         />
                     </View>
                 ) : (
-                    /* RIDER ACTIONS: RSVP, Unattend, Check-In */
+                    /* RIDER ACTIONS */
                     <View style={{ gap: 12 }}>
                         {ride.eventAck === 'Going' && (
                             <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -419,6 +456,13 @@ const styles = StyleSheet.create({
         left: 32,
         right: 32,
     },
+    /** Badge row in hero: Category badge + Status badge on same row */
+    heroBadgeRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 12,
+        flexWrap: 'nowrap',
+    },
     placeholderHero: {
         width: '100%',
         height: '100%',
@@ -436,7 +480,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         paddingHorizontal: 16,
         justifyContent: 'space-between',
-        marginTop: -30, // Hover over hero partially
+        marginTop: -30,
     },
     infoIslandSmall: {
         width: (width - 64) / 3,
@@ -455,6 +499,7 @@ const styles = StyleSheet.create({
         textTransform: 'uppercase',
         letterSpacing: 0.5,
         marginTop: 2,
+        textAlign: 'center',
     },
     contentPadding: {
         paddingHorizontal: 16,
@@ -544,5 +589,5 @@ const styles = StyleSheet.create({
         padding: 12,
         borderWidth: 1,
         borderColor: 'rgba(255, 255, 255, 0.05)',
-    }
+    },
 });

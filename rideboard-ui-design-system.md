@@ -298,7 +298,6 @@ Used for:
 - Small padding
 - Purple for emphasis
 - Gold for rating
-- No pill shapes
 
 ---
 
@@ -348,6 +347,72 @@ Used for:
 - Do not rely on color alone for meaning
 - Minimum tap target 44x44px
 - Glow must not reduce text contrast
+
+---
+
+# Event Category System
+
+## EventCategory Enum
+
+```ts
+export enum EventCategory {
+    Ride = 0,   // Default
+    Social = 1,
+}
+```
+
+## Category Badge Spec
+
+| Category | Variant            | Background Token         | Text Token             | Shape |
+|----------|--------------------|--------------------------|------------------------|-------|
+| Ride     | `category-ride`    | `secondary.tint` (purple)| `secondary.base`       | Pill  |
+| Social   | `category-social`  | `orange.tint`            | `orange.base`          | Pill  |
+
+**DESIGN EXCEPTION: Pill Badge Shape** — Category badges intentionally use `borderRadius: 999` (pill) to visually distinguish them from standard rectangular status badges. This is the only exception to the default `borderRadius: 6` rule for Badge components.
+
+**NO GLOW** on badges of any kind. Glow exceptions exist only for `PrimaryButton` and secondary action elements in Performance Dark theme.
+
+## Orange Token
+
+Added to both themes to represent the Social category consistently (aligned with Classic Warm primary):
+
+```ts
+orange: {
+    base: '#FF6B35',
+    tint: 'rgba(255, 107, 53, 0.15)',
+}
+```
+
+## Category Display Rules
+
+### RideEventCard
+- Category badge appears in a horizontal **badge row** above host info
+- Rendered as pill-shaped `category-ride` or `category-social` variant
+- RSVP ack badge (if applicable) appears to the right in the same row
+
+### RideEventDetailScreen
+- Hero section: `[Category Badge] [Status Badge]` on same row above title
+- 3 Timing Islands always rendered — Island 2 is contextual:
+  - **Ride**: Shows Kickoff (KSU) time
+  - **Social**: Shows End Time (Kickoff is not applicable)
+- Placeholder icon: `bicycle` for Ride, `people` for Social
+
+### RideEventForm (Create/Edit)
+- Segmented control: Ride (left) | Social (right) — mutually exclusive
+- Ride selected: Meetup + Kickoff + End Time pickers shown
+- Social selected: Kickoff Time picker hidden (sends `kickoffTimeUtc: null` to API)
+
+## Feed Category Filter (Floating Chip Group)
+
+A floating pill-shaped chip group positioned **above the bottom nav bar** via `position: absolute`. It does NOT live inside the FlatList to avoid layout conflicts.
+
+| Chip      | Filter             | Active Color               |
+|-----------|--------------------|----------------------------|
+| All       | `null` (no filter) | `primary.base` background  |
+| Rides     | `EventCategory.Ride`  | `secondary.tint` background / `secondary.base` text |
+| Social    | `EventCategory.Social` | `orange.tint` background / `orange.base` text |
+
+Selection is mutually exclusive. Selecting a chip triggers refetch via QueryKey change.
 
 ---
 

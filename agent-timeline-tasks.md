@@ -113,3 +113,21 @@
 - **Summary**: Implemented role-based action bars in `RideEventDetailScreen` (Edit/Archive for hosts, RSVP/Unattend for riders). Added time-gated check-in visibility window, premium purple glow effects for secondary actions, and full localization synchronization for English, Spanish, and Vietnamese.
 - **Issues/Blockers**: None.
 - **Next Steps (Context for Next Agent)**: Implement "Login Required" prompts for guest users attempting protected actions. Consider persistent storage for the location cache.
+
+---
+
+## [2026-02-21 09:00] - Event Category Feature
+- **Status**: COMPLETED
+- **Summary**: Implemented the full Event Category (Ride / Social) feature end-to-end:
+  - **DTOs & Enum**: Added `EventCategory` enum (`Ride=0, Social=1`) to `dtos.ts`. Updated `RideEventDto` and `CreateRideEventDto` with `category` field and `kickoffTimeUtc: string | null`.
+  - **Theme**: Added `orange` color token (`base: #FF6B35`, `tint`) to both `performanceDarkTheme` and `classicWarmTheme`. Also fixed a structural corruption in `themes.ts` where `spacing`/`radius`/`typography`/`elevation` were incorrectly nested inside `colors`.
+  - **Badge**: Added `category-ride` (purple pill) and `category-social` (orange pill) variants with documented pill-shape design exception. Added `pill` prop for generic use.
+  - **RideEventCard**: Category badge pill shown in horizontal badge row above host info. Dynamic placeholder icon (`bicycle`/`people`) based on category.
+  - **RideEventDetailScreen**: Category + Status badge row in hero. 3 timing islands always rendered; Island 2 contextual — Ride shows Kickoff, Social shows End Time (no kickoff displayed).
+  - **RideEventForm**: Segmented control (Ride/Social) for category selection. Kickoff Time picker conditionally hidden for Social events. Sends `kickoffTimeUtc: null` for Social. Reactive inline validation with field-level error text. Submit button disabled until valid.
+  - **FeedScreen**: Floating pill-shaped chip group (All/Rides/Social) positioned `absolute` above bottom nav bar using `useSafeAreaInsets`. Mutually exclusive filter triggers QueryKey refetch. Extra bottom padding prevents content hiding behind chips.
+  - **rideEventService**: Refactored `getRideEvents` to accept a typed `GetRideEventsParams` object with optional `category?: EventCategory`.
+  - **i18n**: Added `feed.filterAll`, `feed.filterRides`, `feed.filterSocial`, `ride.category.ride`, `ride.category.social`, `ride.create.category`, `ride.create.categoryRide`, `ride.create.categorySocial` to en/es/vi locale files.
+  - **Documentation**: Added full "Event Category System" section to `rideboard-ui-design-system.md` covering badge spec, orange token, display rules per component, and feed chip group table.
+- **Issues/Blockers**: `themes.ts` was structurally corrupted from a previous incomplete edit (spacing/radius/typography/elevation nested inside colors block). This was fixed with a full file rewrite.
+- **Next Steps (Context for Next Agent)**: Verify `kickoffTimeUtc: null` is correctly handled by the backend API (no 400 errors for Social events). Implement "Login Required" guard prompts for guest users attempting RSVP/Check-In.

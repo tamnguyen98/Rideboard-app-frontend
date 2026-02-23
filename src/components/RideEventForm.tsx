@@ -1,10 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, Alert, Platform, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+    View,
+    Text,
+    StyleSheet,
+    TextInput,
+    ScrollView,
+    Platform,
+    TouchableOpacity,
+} from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
-import { CreateRideEventDto, UpdateRideEventDto, RideEventDto } from '@/types/dtos';
+import { CreateRideEventDto, UpdateRideEventDto, RideEventDto, EventCategory } from '@/types/dtos';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { SecondaryButton } from '@/components/SecondaryButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 import { format, addMinutes, addHours, set } from 'date-fns';
@@ -16,6 +23,57 @@ interface RideEventFormProps {
     loading?: boolean;
 }
 
+// ─── Validation ────────────────────────────────────────────────────────────
+
+interface ValidationErrors {
+    title?: string;
+    description?: string;
+    location?: string;
+    /** kickoffTime constraint: kickoffTimeUtc >= meetupTimeUtc */
+    kickoffOrder?: string;
+    /** endTime constraint: endTimeUtc > meetupTimeUtc */
+    endOrder?: string;
+    /** Ride category requires kickoffTime to be set */
+    kickoffRequired?: string;
+}
+
+function validate(
+    title: string,
+    description: string,
+    locationName: string,
+    city: string,
+    state: string,
+    category: EventCategory,
+    meetupTime: Date,
+    kickoffTime: Date,
+    endTime: Date,
+): ValidationErrors {
+    const errors: ValidationErrors = {};
+
+    if (!title.trim()) errors.title = 'ride.create.validation.nameRequired';
+    if (!description.trim()) errors.description = 'ride.create.validation.descriptionRequired';
+    if (!locationName.trim() || !city.trim() || !state.trim())
+        errors.location = 'ride.create.validation.locationRequired';
+
+    if (category === EventCategory.Ride) {
+        // Rule 1: kickoffTimeUtc >= meetupTimeUtc
+        if (kickoffTime <= meetupTime) errors.kickoffOrder = 'ride.create.validation.timeOrderMeetup';
+        // Rule 2: endTimeUtc > meetupTimeUtc
+        if (endTime <= meetupTime) errors.endOrder = 'ride.create.validation.timeOrderKickoff';
+    } else {
+        // Social: kickoff must be null. endTime must still be after meetupTime.
+        if (endTime <= meetupTime) errors.endOrder = 'ride.create.validation.timeOrderKickoff';
+    }
+
+    return errors;
+}
+
+function hasErrors(errors: ValidationErrors): boolean {
+    return Object.keys(errors).length > 0;
+}
+
+// ─── Component ─────────────────────────────────────────────────────────────
+
 export const RideEventForm: React.FC<RideEventFormProps> = ({
     initialData,
     onSubmit,
@@ -24,21 +82,51 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
     const { theme } = useTheme();
     const { t } = useTranslation();
 
+    // ── Form State ──────────────────────────────────────────────────────────
     const [title, setTitle] = useState(initialData?.title || '');
     const [description, setDescription] = useState(initialData?.description || '');
     const [locationName, setLocationName] = useState(initialData?.meetupLocationName || '');
     const [city, setCity] = useState(initialData?.meetupCity || '');
     const [state, setState] = useState(initialData?.meetupState || '');
-    const [postalCode, setPostalCode] = useState(''); // New fields per spec update
-    const [country, setCountry] = useState('USA');
+    const [postalCode, setPostalCode] = useState(initialData?.meetupPostalCode || '');
+    const [country, setCountry] = useState(initialData?.meetupCountry || 'USA');
 
-    const [meetupTime, setMeetupTime] = useState(initialData ? new Date(initialData.meetupTimeUtc) : new Date());
-    const [kickoffTime, setKickoffTime] = useState(initialData ? new Date(initialData.kickoffTimeUtc) : addMinutes(new Date(), 30));
-    const [endTime, setEndTime] = useState(initialData ? new Date(initialData.endTimeUtc) : addHours(new Date(), 4));
-
+    const [meetupTime, setMeetupTime] = useState(
+        initialData ? new Date(initialData.meetupTimeUtc) : new Date()
+    );
+    const [kickoffTime, setKickoffTime] = useState(
+        initialData?.kickoffTimeUtc
+            ? new Date(initialData.kickoffTimeUtc)
+            : addMinutes(new Date(), 30)
+    );
+    const [endTime, setEndTime] = useState(
+        initialData ? new Date(initialData.endTimeUtc) : addHours(new Date(), 4)
+    );
     const [rules, setRules] = useState(initialData?.rules || '');
 
-    // Reset form when initialData changes or when reset requested
+    /**
+     * Category: defaults to Ride (EventCategory.Ride = 0).
+     * If editing an existing event, restore the saved category.
+     */
+    const [category, setCategory] = useState<EventCategory>(
+        initialData?.category ?? EventCategory.Ride
+    );
+
+    // ── Validation State (reactive) ─────────────────────────────────────────
+    const [errors, setErrors] = useState<ValidationErrors>({});
+    const [touched, setTouched] = useState(false);
+
+    const revalidate = useCallback(() => {
+        if (touched) {
+            setErrors(validate(title, description, locationName, city, state, category, meetupTime, kickoffTime, endTime));
+        }
+    }, [touched, title, description, locationName, city, state, category, meetupTime, kickoffTime, endTime]);
+
+    useEffect(() => {
+        revalidate();
+    }, [revalidate]);
+
+    // ── initialData sync ────────────────────────────────────────────────────
     useEffect(() => {
         if (initialData) {
             setTitle(initialData.title);
@@ -49,11 +137,15 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
             setPostalCode(initialData.meetupPostalCode || '');
             setCountry(initialData.meetupCountry);
             setMeetupTime(new Date(initialData.meetupTimeUtc));
-            setKickoffTime(new Date(initialData.kickoffTimeUtc));
+            setKickoffTime(
+                initialData.kickoffTimeUtc
+                    ? new Date(initialData.kickoffTimeUtc)
+                    : addMinutes(new Date(), 30)
+            );
             setEndTime(new Date(initialData.endTimeUtc));
             setRules(initialData.rules || '');
+            setCategory(initialData.category ?? EventCategory.Ride);
         } else {
-            // Reset to defaults for Create mode
             setTitle('');
             setDescription('');
             setLocationName('');
@@ -65,13 +157,13 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
             setKickoffTime(addMinutes(new Date(), 30));
             setEndTime(addHours(new Date(), 4));
             setRules('');
+            setCategory(EventCategory.Ride);
         }
+        setTouched(false);
+        setErrors({});
     }, [initialData]);
 
-    // Mount-time location autofill (already handled by the reset useEffect)
-    // Removed old redundant mount-time effect to keep logic unified in one place.
-
-    // Picker state
+    // ── Date Picker State ───────────────────────────────────────────────────
     const [pickerMode, setPickerMode] = useState<'date' | 'time'>('date');
     const [showPicker, setShowPicker] = useState(false);
     const [activeField, setActiveField] = useState<'meetup' | 'kickoff' | 'end' | null>(null);
@@ -85,9 +177,8 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
 
         if (selectedValue && activeField) {
             if (pickerMode === 'date') {
-                // Keep the current time but update the date
-                const currentVal = activeField === 'meetup' ? meetupTime :
-                    activeField === 'kickoff' ? kickoffTime : endTime;
+                const currentVal = activeField === 'meetup' ? meetupTime
+                    : activeField === 'kickoff' ? kickoffTime : endTime;
 
                 const updatedDate = set(currentVal, {
                     year: selectedValue.getFullYear(),
@@ -99,16 +190,13 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 else if (activeField === 'kickoff') setKickoffTime(updatedDate);
                 else setEndTime(updatedDate);
 
-                // Now transition to time picker
                 setPickerMode('time');
                 if (Platform.OS === 'android') {
-                    // Android needs a small delay or it won't show the second picker sometimes
                     setTimeout(() => setShowPicker(true), 100);
                 }
             } else {
-                // Handle time pick
-                const currentVal = activeField === 'meetup' ? meetupTime :
-                    activeField === 'kickoff' ? kickoffTime : endTime;
+                const currentVal = activeField === 'meetup' ? meetupTime
+                    : activeField === 'kickoff' ? kickoffTime : endTime;
 
                 const updatedTime = set(currentVal, {
                     hours: selectedValue.getHours(),
@@ -117,9 +205,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
 
                 if (activeField === 'meetup') {
                     setMeetupTime(updatedTime);
-                    // AUTO-CALCULATION logic:
-                    // KSU: same date, meetupTime + 30 mins
-                    // End: same date, meetupTime + 4 hours
+                    // Auto-calculate kickoff (+30m) and end (+4h) when meetup changes
                     setKickoffTime(addMinutes(updatedTime, 30));
                     setEndTime(addHours(updatedTime, 4));
                 } else if (activeField === 'kickoff') {
@@ -143,30 +229,22 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
         setShowPicker(true);
     };
 
-    const validate = () => {
-        if (!title.trim()) return t('ride.create.validation.nameRequired');
-        if (!description.trim()) return t('ride.create.validation.descriptionRequired');
-        if (!locationName.trim() || !city.trim() || !state.trim()) return t('ride.create.validation.locationRequired');
-
-        if (meetupTime >= kickoffTime) return t('ride.create.validation.timeOrderMeetup');
-        if (kickoffTime >= endTime) return t('ride.create.validation.timeOrderKickoff');
-
-        return null;
-    };
-
+    // ── Submit ──────────────────────────────────────────────────────────────
     const handleSubmit = () => {
-        const error = validate();
-        if (error) {
-            Alert.alert(t('common.error'), error);
-            return;
-        }
+        setTouched(true);
+        const currentErrors = validate(
+            title, description, locationName, city, state, category, meetupTime, kickoffTime, endTime
+        );
+        setErrors(currentErrors);
+        if (hasErrors(currentErrors)) return;
 
-        // Match the NEW flattened structure requested
         const formData: CreateRideEventDto = {
+            category,
             title,
             description,
             meetupTimeUtc: meetupTime.toISOString(),
-            kickoffTimeUtc: kickoffTime.toISOString(),
+            // Rule: Social events must send null, not undefined
+            kickoffTimeUtc: category === EventCategory.Social ? null : kickoffTime.toISOString(),
             endTimeUtc: endTime.toISOString(),
             meetupLat: 0,
             meetupLng: 0,
@@ -181,57 +259,70 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
         onSubmit(formData);
     };
 
+    // ── Style Helpers ───────────────────────────────────────────────────────
+    const inputStyle = [
+        styles.input,
+        {
+            backgroundColor: theme.colors.background.card,
+            borderColor: theme.colors.border.subtle,
+            color: theme.colors.text.primary,
+            borderRadius: theme.radius.small,
+        },
+    ];
+
+    const renderError = (key: keyof ValidationErrors) =>
+        errors[key] ? (
+            <Text style={[styles.errorText, { color: theme.colors.error.base }]}>
+                {t(errors[key]!)}
+            </Text>
+        ) : null;
+
+    const isSocial = category === EventCategory.Social;
+
     return (
         <ScrollView
             style={{ flex: 1 }}
             contentContainerStyle={styles.container}
             showsVerticalScrollIndicator={false}
         >
+            {/* ── Ride Name ── */}
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>
                 {t('ride.create.rideName')}
             </Text>
             <TextInput
-                style={[styles.input, {
-                    backgroundColor: theme.colors.background.card,
-                    borderColor: theme.colors.border.subtle,
-                    color: theme.colors.text.primary,
-                    borderRadius: theme.radius.small
-                }]}
+                style={[inputStyle, errors.title && { borderColor: theme.colors.error.base, borderWidth: 1 }]}
                 value={title}
-                onChangeText={setTitle}
+                onChangeText={(v) => { setTitle(v); setTouched(true); }}
                 placeholder={t('ride.create.namePlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
+            {renderError('title')}
 
+            {/* ── Description ── */}
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>
                 {t('ride.create.description')}
             </Text>
             <TextInput
-                style={[styles.input, {
-                    backgroundColor: theme.colors.background.card,
-                    borderColor: theme.colors.border.subtle,
-                    color: theme.colors.text.primary,
-                    borderRadius: theme.radius.small,
-                    height: 100,
-                    textAlignVertical: 'top'
-                }]}
+                style={[inputStyle, styles.multiline, errors.description && { borderColor: theme.colors.error.base, borderWidth: 1 }]}
                 value={description}
-                onChangeText={setDescription}
+                onChangeText={(v) => { setDescription(v); setTouched(true); }}
                 multiline
                 placeholder={t('ride.create.descriptionPlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
+            {renderError('description')}
 
+            {/* ── Location ── */}
             <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.create.location')}</Text>
             <TextInput
-                style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
+                style={[inputStyle, errors.location && { borderColor: theme.colors.error.base, borderWidth: 1 }]}
                 value={locationName}
                 onChangeText={(text) => {
                     setLocationName(text);
-                    // Silently try to parse address: Street, City, ST ZIP (USA?)
+                    setTouched(true);
                     const match = text.match(/^(.+?),\s*(.+?),\s*([A-Z]{2})(?:,?\s+|\s*)(\d{5}(?:-\d{4})?)?(?:,?\s*USA)?$/i);
                     if (match) {
-                        const [full, street, cityPart, statePart, zipPart] = match;
+                        const [, , cityPart, statePart, zipPart] = match;
                         if (cityPart) setCity(cityPart.trim());
                         if (statePart) setState(statePart.trim().toUpperCase());
                         if (zipPart) setPostalCode(zipPart.trim());
@@ -240,83 +331,163 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 placeholder={t('ride.create.locationPlaceholder')}
                 placeholderTextColor={theme.colors.text.muted}
             />
-            {/* Row: City & State */}
+            {renderError('location')}
+
             <View style={styles.inputRow}>
                 <View style={{ flex: 1 }}>
-                    <TextInput
-                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                        value={city}
-                        onChangeText={setCity}
-                        placeholder={t('ride.create.city')}
-                        placeholderTextColor={theme.colors.text.muted}
-                    />
+                    <TextInput style={inputStyle} value={city} onChangeText={setCity}
+                        placeholder={t('ride.create.city')} placeholderTextColor={theme.colors.text.muted} />
                 </View>
                 <View style={{ flex: 1, marginLeft: 12 }}>
-                    <TextInput
-                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                        value={state}
-                        onChangeText={setState}
-                        placeholder={t('ride.create.state')}
-                        placeholderTextColor={theme.colors.text.muted}
-                    />
+                    <TextInput style={inputStyle} value={state} onChangeText={setState}
+                        placeholder={t('ride.create.state')} placeholderTextColor={theme.colors.text.muted} />
+                </View>
+            </View>
+            <View style={styles.inputRow}>
+                <View style={{ flex: 1 }}>
+                    <TextInput style={inputStyle} value={postalCode} onChangeText={setPostalCode}
+                        placeholder={t('ride.create.postalCode')} placeholderTextColor={theme.colors.text.muted}
+                        keyboardType="numeric" />
+                </View>
+                <View style={{ flex: 1, marginLeft: 12 }}>
+                    <TextInput style={inputStyle} value={country} onChangeText={setCountry}
+                        placeholder={t('ride.create.country')} placeholderTextColor={theme.colors.text.muted} />
                 </View>
             </View>
 
-            {/* Row: Postal Code & Country */}
-            <View style={styles.inputRow}>
-                <View style={{ flex: 1 }}>
-                    <TextInput
-                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                        value={postalCode}
-                        onChangeText={setPostalCode}
-                        placeholder={t('ride.create.postalCode')}
-                        placeholderTextColor={theme.colors.text.muted}
-                        keyboardType="numeric"
+            {/* ────────────────────────────────────────────────────────────
+                CATEGORY SELECTION — Must be mutually exclusive.
+                Stores a single EventCategory value (never an array).
+                Default: EventCategory.Ride
+            ──────────────────────────────────────────────────────────── */}
+            <Text style={[styles.sectionLabel, { color: theme.colors.text.secondary }]}>
+                {t('ride.create.category')}
+            </Text>
+            <View style={[styles.segmentedControl, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle }]}>
+                <TouchableOpacity
+                    style={[
+                        styles.segment,
+                        category === EventCategory.Ride && {
+                            backgroundColor: theme.colors.secondary.tint,
+                            borderRadius: theme.radius.small - 2,
+                        },
+                    ]}
+                    onPress={() => { setCategory(EventCategory.Ride); setTouched(true); }}
+                    activeOpacity={0.8}
+                >
+                    <Ionicons
+                        name="bicycle"
+                        size={16}
+                        color={category === EventCategory.Ride ? theme.colors.secondary.base : theme.colors.text.muted}
+                        style={{ marginRight: 6 }}
                     />
-                </View>
-                <View style={{ flex: 1, marginLeft: 12 }}>
-                    <TextInput
-                        style={[styles.input, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, color: theme.colors.text.primary, borderRadius: theme.radius.small }]}
-                        value={country}
-                        onChangeText={setCountry}
-                        placeholder={t('ride.create.country')}
-                        placeholderTextColor={theme.colors.text.muted}
+                    <Text style={[
+                        styles.segmentText,
+                        { color: category === EventCategory.Ride ? theme.colors.secondary.base : theme.colors.text.muted },
+                    ]}>
+                        {t('ride.create.categoryRide')}
+                    </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                    style={[
+                        styles.segment,
+                        category === EventCategory.Social && {
+                            backgroundColor: theme.colors.orange.tint,
+                            borderRadius: theme.radius.small - 2,
+                        },
+                    ]}
+                    onPress={() => { setCategory(EventCategory.Social); setTouched(true); }}
+                    activeOpacity={0.8}
+                >
+                    <Ionicons
+                        name="people"
+                        size={16}
+                        color={category === EventCategory.Social ? theme.colors.orange.base : theme.colors.text.muted}
+                        style={{ marginRight: 6 }}
                     />
-                </View>
+                    <Text style={[
+                        styles.segmentText,
+                        { color: category === EventCategory.Social ? theme.colors.orange.base : theme.colors.text.muted },
+                    ]}>
+                        {t('ride.create.categorySocial')}
+                    </Text>
+                </TouchableOpacity>
             </View>
 
-            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.time.timings')}</Text>
+            {/* ── Timings ── */}
+            <Text style={[styles.sectionLabel, { color: theme.colors.text.secondary }]}>
+                {t('ride.time.timings')}
+            </Text>
 
-            {['meetup', 'kickoff', 'end'].map((type) => {
-                const label = type === 'meetup' ? t('ride.time.meetupLabel') :
-                    type === 'kickoff' ? t('ride.time.kickoffLabel') :
-                        t('ride.time.endLabel');
-                const dateVal = type === 'meetup' ? meetupTime :
-                    type === 'kickoff' ? kickoffTime :
-                        endTime;
+            {/* Meetup Time — always shown */}
+            <TouchableOpacity
+                style={[styles.timePicker, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, borderRadius: theme.radius.small }]}
+                onPress={() => openPicker('meetup')}
+            >
+                <Text style={{ color: theme.colors.text.secondary }}>{t('ride.time.meetupLabel')}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold', marginRight: 8 }}>
+                        {format(meetupTime, 'MMM d, h:mm a')}
+                    </Text>
+                    <Ionicons name="time" size={20} color={theme.colors.primary.base} />
+                </View>
+            </TouchableOpacity>
 
-                return (
+            {/* Kickoff Time — only shown for Ride category */}
+            {!isSocial && (
+                <>
                     <TouchableOpacity
-                        key={type}
-                        style={[styles.timePicker, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle, borderRadius: theme.radius.small }]}
-                        onPress={() => openPicker(type as any)}
+                        style={[
+                            styles.timePicker,
+                            {
+                                backgroundColor: theme.colors.background.card,
+                                borderRadius: theme.radius.small,
+                                borderColor: errors.kickoffOrder ? theme.colors.error.base : theme.colors.border.subtle,
+                                borderWidth: errors.kickoffOrder ? 1 : 0,
+                            },
+                        ]}
+                        onPress={() => openPicker('kickoff')}
                     >
-                        <Text style={{ color: theme.colors.text.secondary }}>{label}</Text>
+                        <Text style={{ color: theme.colors.text.secondary }}>{t('ride.time.kickoffLabel')}</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                             <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold', marginRight: 8 }}>
-                                {format(dateVal, 'MMM d, h:mm a')}
+                                {format(kickoffTime, 'MMM d, h:mm a')}
                             </Text>
                             <Ionicons name="time" size={20} color={theme.colors.primary.base} />
                         </View>
                     </TouchableOpacity>
-                );
-            })}
+                    {renderError('kickoffOrder')}
+                </>
+            )}
+
+            {/* End Time — always shown */}
+            <TouchableOpacity
+                style={[
+                    styles.timePicker,
+                    {
+                        backgroundColor: theme.colors.background.card,
+                        borderRadius: theme.radius.small,
+                        borderColor: errors.endOrder ? theme.colors.error.base : theme.colors.border.subtle,
+                        borderWidth: errors.endOrder ? 1 : 0,
+                    },
+                ]}
+                onPress={() => openPicker('end')}
+            >
+                <Text style={{ color: theme.colors.text.secondary }}>{t('ride.time.endLabel')}</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold', marginRight: 8 }}>
+                        {format(endTime, 'MMM d, h:mm a')}
+                    </Text>
+                    <Ionicons name="time" size={20} color={theme.colors.primary.base} />
+                </View>
+            </TouchableOpacity>
+            {renderError('endOrder')}
 
             {showPicker && (
                 <DateTimePicker
                     value={
-                        activeField === 'meetup' ? meetupTime :
-                            activeField === 'kickoff' ? kickoffTime : endTime
+                        activeField === 'meetup' ? meetupTime
+                            : activeField === 'kickoff' ? kickoffTime : endTime
                     }
                     mode={pickerMode}
                     is24Hour={false}
@@ -329,6 +500,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 title={initialData ? t('ride.create.submitEdit') : t('ride.create.submit')}
                 onPress={handleSubmit}
                 loading={loading}
+                disabled={touched && hasErrors(errors)}
                 style={{ marginTop: 24, marginBottom: 40 }}
             />
         </ScrollView>
@@ -350,11 +522,23 @@ const styles = StyleSheet.create({
         marginTop: 16,
         fontWeight: '500',
     },
+    sectionLabel: {
+        fontSize: 14,
+        marginBottom: 12,
+        marginTop: 24,
+        fontWeight: '600',
+        textTransform: 'uppercase',
+        letterSpacing: 0.5,
+    },
     input: {
         borderWidth: 1,
         padding: 12,
         fontSize: 16,
         marginBottom: 4,
+    },
+    multiline: {
+        height: 100,
+        textAlignVertical: 'top',
     },
     timePicker: {
         flexDirection: 'row',
@@ -363,5 +547,30 @@ const styles = StyleSheet.create({
         padding: 16,
         borderWidth: 1,
         marginBottom: 12,
-    }
+    },
+    /** Segmented control wraps both category chips */
+    segmentedControl: {
+        flexDirection: 'row',
+        borderWidth: 1,
+        borderRadius: 12,
+        padding: 4,
+        gap: 4,
+    },
+    segment: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 10,
+        paddingHorizontal: 8,
+    },
+    segmentText: {
+        fontSize: 14,
+        fontWeight: '600',
+    },
+    errorText: {
+        fontSize: 12,
+        marginBottom: 4,
+        marginTop: 2,
+    },
 });

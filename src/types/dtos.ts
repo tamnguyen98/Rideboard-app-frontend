@@ -1,5 +1,16 @@
 // Data Transfer Objects (DTOs)
 
+/**
+ * EventCategory — string enum matching the backend's serialized values.
+ * The backend returns category as a string (e.g. "Ride", "Social"),
+ * so this must be a string enum, NOT a numeric enum.
+ * Always compare with enum values: ride.category === EventCategory.Social
+ */
+export enum EventCategory {
+    Ride = 'Ride',
+    Social = 'Social',
+}
+
 export interface ProfileBaseDto {
     id: string;
     displayName: string;
@@ -52,8 +63,9 @@ export interface RideEventDto {
     meetupCountry: string;
     status: string;
     createdAtUtc: string;
+    category: EventCategory;
     meetupTimeUtc: string; // ISO 8601
-    kickoffTimeUtc: string; // ISO 8601
+    kickoffTimeUtc: string | null; // ISO 8601; null for Social events
     endTimeUtc: string; // ISO 8601
     rsvpCount: number;
     eventAck: 'Interested' | 'Going' | 'Not_Going' | 'None';
@@ -63,10 +75,11 @@ export interface RideEventDto {
 }
 
 export interface CreateRideEventDto {
+    category: EventCategory;
     title: string;
     description: string;
     meetupTimeUtc: string;
-    kickoffTimeUtc: string;
+    kickoffTimeUtc: string | null; // null for Social events
     endTimeUtc: string;
     meetupLat: number;
     meetupLng: number;

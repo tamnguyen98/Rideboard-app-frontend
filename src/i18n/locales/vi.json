@@ -42,7 +42,10 @@
         "retryLocation": "Thử lại vị trí",
         "noRidesFound": "Không tìm thấy chuyến đi nào gần đây. Hãy là người đầu tiên tạo một chuyến đi!",
         "errorPermissionDenied": "Quyền truy cập vị trí bị từ chối",
-        "errorFailedToGetLocation": "Lấy vị trí thất bại"
+        "errorFailedToGetLocation": "Lấy vị trí thất bại",
+        "filterAll": "Tất cả",
+        "filterRides": "Chuyến đi",
+        "filterSocial": "Xã hội"
     },
     "ride": {
         "time": {
@@ -107,6 +110,9 @@
             "state": "Tỉnh/Thành",
             "postalCode": "Mã bưu điện",
             "country": "Quốc gia",
+            "category": "Loại sự kiện",
+            "categoryRide": "Chuyến đi",
+            "categorySocial": "Xã hội",
             "validation": {
                 "nameRequired": "Tên chuyến đi là bắt buộc",
                 "descriptionRequired": "Mô tả là bắt buộc",
@@ -119,6 +125,10 @@
         },
         "status": {
             "cancelled": "Đã hủy"
+        },
+        "category": {
+            "ride": "Chuyến đi",
+            "social": "Xã hội"
         }
     },
     "profile": {

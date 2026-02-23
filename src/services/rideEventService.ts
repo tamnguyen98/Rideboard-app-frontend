@@ -3,15 +3,29 @@ import {
     RideEventDto,
     CreateRideEventDto,
     UpdateRideEventDto,
-    UserProfileDto
+    UserProfileDto,
+    EventCategory,
 } from '@/types/dtos';
 
+export interface GetRideEventsParams {
+    city: string;
+    state: string;
+    skip?: number;
+    take?: number;
+    /** Optional category filter. If undefined, no filter is applied (returns all). */
+    category?: EventCategory;
+}
+
 export const rideEventService = {
-    // Feed: Get nearby rides
-    getRideEvents: async (city: string, state: string): Promise<RideEventDto[]> => {
-        const response = await api.get<RideEventDto[]>('/api/ride-events', {
-            params: { city, state },
-        });
+    // Feed: Get nearby rides with optional category filter
+    getRideEvents: async ({ city, state, skip, take, category }: GetRideEventsParams): Promise<RideEventDto[]> => {
+        const params: Record<string, unknown> = { city, state };
+        if (skip !== undefined) params.skip = skip;
+        if (take !== undefined) params.take = take;
+        // Only append category param when explicitly defined — undefined = no filter
+        if (category !== undefined) params.category = category;
+
+        const response = await api.get<RideEventDto[]>('/api/ride-events', { params });
         return response.data;
     },
 

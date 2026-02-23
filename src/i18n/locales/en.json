@@ -42,7 +42,10 @@
         "retryLocation": "Retry Location",
         "noRidesFound": "No rides found nearby. Be the first to create one!",
         "errorPermissionDenied": "Permission to access location was denied",
-        "errorFailedToGetLocation": "Failed to get location"
+        "errorFailedToGetLocation": "Failed to get location",
+        "filterAll": "All",
+        "filterRides": "Rides",
+        "filterSocial": "Social"
     },
     "ride": {
         "time": {
@@ -107,18 +110,25 @@
             "state": "State",
             "postalCode": "Postal Code",
             "country": "Country",
+            "category": "Event Category",
+            "categoryRide": "Ride",
+            "categorySocial": "Social",
             "validation": {
                 "nameRequired": "Ride Name is required",
                 "descriptionRequired": "Description is required",
                 "locationRequired": "Location fields are required",
-                "timeOrderMeetup": "Meetup time must be before Kickstands Up",
-                "timeOrderKickoff": "Kickstands Up must be before End Time",
+                "timeOrderMeetup": "Kickstand Up must be after Meetup time",
+                "timeOrderKickoff": "End Time must be after Meetup time",
                 "createFailed": "Failed to create ride",
                 "updateFailed": "Failed to update ride"
             }
         },
         "status": {
             "cancelled": "Cancelled"
+        },
+        "category": {
+            "ride": "Ride",
+            "social": "Social"
         }
     },
     "profile": {

@@ -6,7 +6,7 @@ import { Avatar } from './Avatar';
 import { Badge } from './Badge';
 import { RatingStars } from './RatingStars';
 import { Ionicons } from '@expo/vector-icons';
-import { RideEventDto } from '@/types/dtos';
+import { RideEventDto, EventCategory } from '@/types/dtos';
 import { format } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -21,15 +21,22 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
     const { theme } = useTheme();
     const { t } = useTranslation();
 
-    // Helper to format date
     const formatDate = (dateString: string) => {
         try {
-            const date = new Date(dateString);
-            return format(date, 'MMM d, h:mm a');
+            return format(new Date(dateString), 'MMM d, h:mm a');
         } catch (e) {
             return dateString;
         }
     };
+
+    /** Category badge label resolved from enum value */
+    const categoryLabel = ride.category === EventCategory.Social
+        ? t('ride.category.social')
+        : t('ride.category.ride');
+
+    const categoryVariant: 'category-ride' | 'category-social' = ride.category === EventCategory.Social
+        ? 'category-social'
+        : 'category-ride';
 
     return (
         <TouchableOpacity
@@ -45,13 +52,17 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
             onPress={onPress}
             activeOpacity={0.9}
         >
-            {/* Cover Image Placeholder */}
+            {/* Cover Image Area */}
             <View style={[styles.coverContainer, { backgroundColor: theme.colors.background.elevated }]}>
                 {ride.coverImageUrl ? (
                     <Image source={{ uri: ride.coverImageUrl }} style={styles.coverImage} />
                 ) : (
                     <View style={styles.placeholderCover}>
-                        <Ionicons name="bicycle" size={48} color={theme.colors.text.muted} />
+                        <Ionicons
+                            name={ride.category === EventCategory.Social ? 'people' : 'bicycle'}
+                            size={48}
+                            color={theme.colors.text.muted}
+                        />
                     </View>
                 )}
 
@@ -60,26 +71,47 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                     colors={['transparent', 'rgba(14, 14, 17, 0.9)']}
                     style={styles.gradient}
                 >
+                    {/* ── Badge Row: [Category Badge] [Status Badge if applicable] ── */}
+                    {/* Design spec: badge row above title, both category and status aligned horizontally */}
+                    <View style={[styles.badgeRow, { marginBottom: theme.spacing.sm }]}>
+                        <Badge label={categoryLabel} variant={categoryVariant} />
+                        {/* RSVP ack badges */}
+                        {ride.eventAck === 'Going' && (
+                            <Badge
+                                label={t('ride.rsvp.going')}
+                                variant="accent"
+                                style={{ marginLeft: theme.spacing.xs }}
+                            />
+                        )}
+                        {ride.eventAck === 'Interested' && (
+                            <Badge
+                                label={t('ride.rsvp.interested')}
+                                variant="accent"
+                                style={{ marginLeft: theme.spacing.xs }}
+                            />
+                        )}
+                    </View>
                     <Text
-                        style={[styles.title, { color: theme.colors.text.primary, fontSize: theme.typography.title.size }]}
+                        style={[styles.imageTitle, { color: theme.colors.text.primary, fontSize: theme.typography.title.size }]}
                         numberOfLines={1}
                     >
                         {ride.title}
                     </Text>
                 </LinearGradient>
 
-                {/* Status Badge */}
-                <View style={styles.badgeContainer}>
-                    {ride.status === 'IN_PROGRESS' && (
+                {/* Status Badge (top-right, over image) */}
+                <View style={styles.statusBadgeContainer}>
+                    {ride.status === 'Active' && (
                         <Badge label={t('feed.happeningNow')} variant="accent" />
                     )}
-                    {ride.status === 'CANCELLED' && (
+                    {ride.status === 'Cancelled' && (
                         <Badge label={t('ride.status.cancelled')} variant="error" />
                     )}
                 </View>
             </View>
 
             <View style={[styles.content, { padding: theme.spacing.md }]}>
+
                 {/* Host Info */}
                 {!hideDetails && (
                     <View style={styles.hostRow}>
@@ -131,7 +163,7 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                     )}
                 </View>
 
-                {/* Footer / RSVP Info Pillar */}
+                {/* Footer: Rider count */}
                 <View style={[styles.footer, { marginTop: theme.spacing.md }]}>
                     <View style={[styles.infoPill, { backgroundColor: theme.colors.background.elevated }]}>
                         <Ionicons name="people-outline" size={14} color={theme.colors.text.muted} />
@@ -139,17 +171,6 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                             {ride.rsvpCount ?? 0} {t('ride.detail.riders') || 'rider(s)'}
                         </Text>
                     </View>
-                    {ride.eventAck === 'Going' ? (
-                        <Badge
-                            label={t('ride.rsvp.going')}
-                            variant="accent"
-                        />
-                    ) : ride.eventAck === 'Interested' ? (
-                        <Badge
-                            label={t('ride.rsvp.interested')}
-                            variant="accent"
-                        />
-                    ) : null}
                 </View>
             </View>
         </TouchableOpacity>
@@ -158,11 +179,11 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
 
 const styles = StyleSheet.create({
     card: {
-        marginVertical: 12, // Increased margin for visual separation
+        marginVertical: 12,
         overflow: 'hidden',
     },
     coverContainer: {
-        height: 180, // Increased height for better visual impact
+        height: 180,
         width: '100%',
         position: 'relative',
     },
@@ -186,19 +207,25 @@ const styles = StyleSheet.create({
         justifyContent: 'flex-end',
         padding: 16,
     },
-    title: {
+    imageTitle: {
         fontWeight: '800',
         textShadowColor: 'rgba(0, 0, 0, 0.4)',
         textShadowOffset: { width: 0, height: 1 },
         textShadowRadius: 2,
     },
-    badgeContainer: {
+    statusBadgeContainer: {
         position: 'absolute',
         top: 12,
         right: 12,
     },
     content: {
         // padding handled in render
+    },
+    /** Horizontal badge row: [Category Badge] [RSVP Badge if applicable] */
+    badgeRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexWrap: 'nowrap',
     },
     hostRow: {
         flexDirection: 'row',
@@ -224,5 +251,5 @@ const styles = StyleSheet.create({
         paddingHorizontal: 10,
         paddingVertical: 6,
         borderRadius: 20,
-    }
+    },
 });

@@ -35,6 +35,11 @@ export interface ColorTokens {
     gold: {
         base: string; // Reputation/Achievement
     };
+    // Orange — used for Social category badge (Classic Warm primary alignment)
+    orange: {
+        base: string;
+        tint: string;
+    };
     // Text
     text: {
         primary: string;
