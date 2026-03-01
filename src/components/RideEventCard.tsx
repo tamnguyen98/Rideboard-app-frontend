@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, ViewStyle } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { RideEventDto, EventCategory } from '@/types/dtos';
 import { format } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
+import { getRideStatusLabel, isRideActive } from '@/utils/eventUtils';
 
 interface RideEventCardProps {
     ride: RideEventDto;
@@ -28,6 +29,19 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
             return dateString;
         }
     };
+
+    const [now, setNow] = useState(new Date());
+    const isActive = isRideActive(ride, now);
+    const statusLabel = getRideStatusLabel(ride, now);
+
+    useEffect(() => {
+        // Update the timestamp every minute to keep statuses fresh
+        const timer = setInterval(() => {
+            setNow(new Date());
+        }, 60000);
+
+        return () => clearInterval(timer); // Clean up on unmount
+    }, []);
 
     /** Category badge label resolved from enum value */
     const categoryLabel = ride.category === EventCategory.Social
@@ -101,12 +115,8 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
 
                 {/* Status Badge (top-right, over image) */}
                 <View style={styles.statusBadgeContainer}>
-                    {ride.status === 'Active' && (
-                        <Badge label={t('feed.happeningNow')} variant="accent" />
-                    )}
-                    {ride.status === 'Cancelled' && (
-                        <Badge label={t('ride.status.cancelled')} variant="error" />
-                    )}
+                    {isActive && <Badge label={statusLabel} variant="accent" />}
+                    {ride.status === 'Cancelled' && <Badge label={statusLabel} variant="error" />}
                 </View>
             </View>
 
@@ -214,9 +224,15 @@ const styles = StyleSheet.create({
         textShadowRadius: 2,
     },
     statusBadgeContainer: {
-        position: 'absolute',
-        top: 12,
-        right: 12,
+        position: 'absolute', // We still keep absolute so it overlays the image
+        top: 0,
+        left: 0,
+        right: 0,
+        padding: 12,          // This creates the "offset" from the corner
+        flexDirection: 'row',
+        justifyContent: 'flex-end', // Pushes the badge to the right
+        alignItems: 'flex-start',   // Keeps it at the top
+        // zIndex: 10,                 // Forces it above the image on Android
     },
     content: {
         // padding handled in render

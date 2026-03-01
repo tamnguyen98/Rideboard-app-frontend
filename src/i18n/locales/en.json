@@ -124,7 +124,10 @@
             }
         },
         "status": {
-            "cancelled": "Cancelled"
+            "cancelled": "Cancelled",
+            "completed": "Completed",
+            "active": "Active",
+            "scheduled": "Scheduled"
         },
         "category": {
             "ride": "Ride",

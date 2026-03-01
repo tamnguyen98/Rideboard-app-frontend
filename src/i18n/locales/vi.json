@@ -124,7 +124,10 @@
             }
         },
         "status": {
-            "cancelled": "Đã hủy"
+            "cancelled": "Đã hủy",
+            "completed": "Hoàn thành",
+            "active": "Đang hoạt động",
+            "scheduled": "Đã lên lịch"
         },
         "category": {
             "ride": "Chuyến đi",

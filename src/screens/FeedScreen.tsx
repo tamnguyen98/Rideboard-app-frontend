@@ -22,6 +22,7 @@ import { RideEventDto, EventCategory } from '@/types/dtos';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useNavigation } from '@react-navigation/native';
 import { isAfter, isBefore, subMinutes, startOfTomorrow, parseISO } from 'date-fns';
+import { isRideActive } from '@/utils/eventUtils';
 
 // ── Category Filter ─────────────────────────────────────────────────────────
 
@@ -99,7 +100,7 @@ export const FeedScreen: React.FC = () => {
             const meetup = parseISO(ride.meetupTimeUtc);
             const end = parseISO(ride.endTimeUtc);
 
-            const isActive = isBefore(meetup, now) && isAfter(end, now);
+            const isActive = isRideActive(ride, now);
             const isToday = isAfter(meetup, winStart) && isBefore(meetup, tomorrowStart);
 
             if (isActive || isToday) {

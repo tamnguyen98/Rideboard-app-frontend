@@ -124,7 +124,10 @@
             }
         },
         "status": {
-            "cancelled": "Cancelado"
+            "cancelled": "Cancelado",
+            "completed": "Completado",
+            "active": "Activo",
+            "scheduled": "Programado"
         },
         "category": {
             "ride": "Ruta",

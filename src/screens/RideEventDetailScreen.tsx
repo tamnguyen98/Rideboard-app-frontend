@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform, Dimensions, ActivityIndicator, Linking } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useTheme } from '@/theme';
@@ -13,6 +13,7 @@ import { profileService } from '@/services/profileService';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { EventCategory } from '@/types/dtos';
 import { buildAddressString } from '@/utils/locationUtils';
+import { getRideStatusLabel, isRideActive } from '@/utils/eventUtils';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
 
@@ -28,6 +29,12 @@ export const RideEventDetailScreen: React.FC = () => {
 
     const [activeTab, setActiveTab] = useState<'details' | 'chat' | 'media'>('details');
     const [reportModalVisible, setReportModalVisible] = useState(false);
+    const [now, setNow] = useState(new Date());
+
+    useEffect(() => {
+        const timer = setInterval(() => setNow(new Date()), 60000); // Update every minute
+        return () => clearInterval(timer);
+    }, []);
 
     // ── Queries ──────────────────────────────────────────────────────────────
     const { data: ride, isLoading } = useQuery({
@@ -236,8 +243,8 @@ export const RideEventDetailScreen: React.FC = () => {
                                 style={{ marginRight: theme.spacing.xs }}
                             />
                             <Badge
-                                label={ride.status}
-                                variant={ride.status === 'Active' ? 'accent' : 'default'}
+                                label={getRideStatusLabel(ride, now)}
+                                variant={isRideActive(ride, now) ? 'accent' : 'default'}
                             />
                         </View>
                         <Text style={[styles.title, { color: theme.colors.text.primary }]}>{ride.title}</Text>
