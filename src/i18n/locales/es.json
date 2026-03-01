@@ -104,7 +104,8 @@
             "organizer": "Organizador",
             "detailsTab": "Detalles",
             "chatTab": "Chat",
-            "mediaTab": "Media"
+            "mediaTab": "Media",
+            "title": "Detalles de la Ruta"
         },
         "create": {
             "title": "Crear Evento de Ruta",

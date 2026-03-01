@@ -104,7 +104,8 @@
             "organizer": "Người tổ chức",
             "detailsTab": "Chi tiết",
             "chatTab": "Trò chuyện",
-            "mediaTab": "Media"
+            "mediaTab": "Media",
+            "title": "Chi tiết chuyến đi"
         },
         "create": {
             "title": "Tạo sự kiện chuyến đi",

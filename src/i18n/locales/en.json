@@ -104,7 +104,8 @@
             "organizer": "Organizer",
             "detailsTab": "Details",
             "chatTab": "Chat",
-            "mediaTab": "Media"
+            "mediaTab": "Media",
+            "title": "Ride Details"
         },
         "create": {
             "title": "Create Ride Event",
