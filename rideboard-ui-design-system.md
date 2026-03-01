@@ -27,6 +27,7 @@ All colors and effects MUST be defined as theme tokens.
 
 No hardcoded hex values.
 No inline shadow values inside components.
+No pill shaped unless we're saving space.
 
 Supported Themes:
 

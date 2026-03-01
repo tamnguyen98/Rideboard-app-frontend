@@ -14,6 +14,7 @@ import {
     NotificationsScreen,
     ProfileScreen,
     RideEventDetailScreen,
+    SearchScreen,
 } from '@/screens';
 
 const Tab = createBottomTabNavigator();
@@ -96,8 +97,8 @@ export const AppNavigator: React.FC = () => {
                             iconName = focused ? 'bicycle' : 'bicycle-outline';
                         } else if (route.name === 'CreateRide') {
                             iconName = focused ? 'add-circle' : 'add-circle-outline';
-                        } else if (route.name === 'Notifications') {
-                            iconName = focused ? 'notifications' : 'notifications-outline';
+                        } else if (route.name === 'Search') {
+                            iconName = focused ? 'search' : 'search-outline';
                         } else if (route.name === 'Profile') {
                             iconName = focused ? 'person' : 'person-outline';
                         } else {
@@ -119,9 +120,9 @@ export const AppNavigator: React.FC = () => {
                     options={{ tabBarLabel: t('navigation.createRide') }}
                 />
                 <Tab.Screen
-                    name="Notifications"
-                    component={NotificationsScreen}
-                    options={{ tabBarLabel: t('navigation.notifications') }}
+                    name="Search"
+                    component={SearchScreen}
+                    options={{ tabBarLabel: t('navigation.search') }}
                 />
                 <Tab.Screen
                     name="Profile"

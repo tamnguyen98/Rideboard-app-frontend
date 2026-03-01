@@ -30,8 +30,21 @@
     "navigation": {
         "feed": "Feed",
         "createRide": "Crear Ruta",
-        "notifications": "Notificaciones",
+        "search": "Buscar",
         "profile": "Perfil"
+    },
+    "search": {
+        "title": "Buscar Viajes",
+        "placeholder": "Buscar por nombre, etiquetas...",
+        "anywhere": "Cualquier lugar",
+        "recentSearches": "Búsquedas Recientes",
+        "clearAll": "Borrar Todo",
+        "noResults": "No hay viajes que coincidan con tu búsqueda.",
+        "location": {
+            "city": "Ciudad",
+            "state": "Estado",
+            "select": "Seleccionar Ubicación"
+        }
     },
     "feed": {
         "locationPretext": "Rutas cerca de",

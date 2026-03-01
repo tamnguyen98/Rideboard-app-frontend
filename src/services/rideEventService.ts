@@ -5,6 +5,7 @@ import {
     UpdateRideEventDto,
     UserProfileDto,
     EventCategory,
+    PaginatedResponse,
 } from '@/types/dtos';
 
 export interface GetRideEventsParams {
@@ -14,6 +15,14 @@ export interface GetRideEventsParams {
     take?: number;
     /** Optional category filter. If undefined, no filter is applied (returns all). */
     category?: EventCategory;
+}
+
+export interface SearchRideEventsParams {
+    query: string;
+    city?: string;
+    state?: string;
+    page?: number;
+    pageSize?: number;
 }
 
 export const rideEventService = {
@@ -26,6 +35,12 @@ export const rideEventService = {
         if (category !== undefined) params.category = category;
 
         const response = await api.get<RideEventDto[]>('/api/ride-events', { params });
+        return response.data;
+    },
+
+    // Search: New endpoint for searching rides
+    searchRideEvents: async (params: SearchRideEventsParams): Promise<PaginatedResponse<RideEventDto>> => {
+        const response = await api.get<PaginatedResponse<RideEventDto>>('/api/ride-events/search', { params });
         return response.data;
     },
 

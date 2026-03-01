@@ -30,8 +30,21 @@
     "navigation": {
         "feed": "Bảng tin",
         "createRide": "Tạo chuyến đi",
-        "notifications": "Thông báo",
+        "search": "Tìm kiếm",
         "profile": "Hồ sơ"
+    },
+    "search": {
+        "title": "Tìm kiếm chuyến đi",
+        "placeholder": "Tìm theo tên, thẻ...",
+        "anywhere": "Mọi nơi",
+        "recentSearches": "Tìm kiếm gần đây",
+        "clearAll": "Xóa tất cả",
+        "noResults": "Không có chuyến đi nào khớp với tìm kiếm của bạn.",
+        "location": {
+            "city": "Thành phố",
+            "state": "Tỉnh/Bang",
+            "select": "Chọn địa điểm"
+        }
     },
     "feed": {
         "locationPretext": "Chuyến đi gần",

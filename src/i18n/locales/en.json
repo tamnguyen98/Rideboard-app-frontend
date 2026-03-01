@@ -30,8 +30,21 @@
     "navigation": {
         "feed": "Feed",
         "createRide": "Create Ride",
-        "notifications": "Notifications",
+        "search": "Search",
         "profile": "Profile"
+    },
+    "search": {
+        "title": "Search Rides",
+        "placeholder": "Search by name, tags...",
+        "anywhere": "Anywhere",
+        "recentSearches": "Recent Searches",
+        "clearAll": "Clear All",
+        "noResults": "No rides match your search.",
+        "location": {
+            "city": "City",
+            "state": "State",
+            "select": "Select Location"
+        }
     },
     "feed": {
         "locationPretext": "Rides near",
