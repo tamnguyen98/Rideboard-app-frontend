@@ -315,9 +315,9 @@ export const RideEventDetailScreen: React.FC = () => {
                                 <RatingStars rating={ride.host.averageRating} size={14} style={{ marginTop: 4 }} />
                             )}
                         </View>
-                        <TouchableOpacity style={[styles.messageIcon, { backgroundColor: theme.colors.background.card }]}>
+                        {/* <TouchableOpacity style={[styles.messageIcon, { backgroundColor: theme.colors.background.card }]}>
                             <Ionicons name="chatbubble-ellipses" size={20} color={theme.colors.primary.base} />
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
                     </View>
                 </View>
 
