@@ -72,7 +72,7 @@ export const SearchEventCard: React.FC<SearchEventCardProps> = ({ ride, onPress,
                 )}
 
                 {/* RSVP Status */}
-                {ride.eventAck !== 'None' && (
+                {ride.eventAck && ride.eventAck !== 'None' && (
                     <Badge
                         label={t(`ride.rsvp.${ride.eventAck.toLowerCase()}`)}
                         variant="accent"

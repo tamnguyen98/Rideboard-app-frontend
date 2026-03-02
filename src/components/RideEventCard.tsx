@@ -68,21 +68,27 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
         >
             {/* Cover Image Area */}
             <View style={[styles.coverContainer, { backgroundColor: theme.colors.background.elevated }]}>
-                {ride.coverImageUrl ? (
+                {/* {ride.coverImageUrl ? (
                     <Image source={{ uri: ride.coverImageUrl }} style={styles.coverImage} />
                 ) : (
-                    <View style={styles.placeholderCover}>
-                        <Ionicons
-                            name={ride.category === EventCategory.Social ? 'people' : 'bicycle'}
-                            size={48}
-                            color={theme.colors.text.muted}
-                        />
-                    </View>
+                    // <View style={styles.placeholderCover}>
+                    //     <Ionicons
+                    //         name={ride.category === EventCategory.Social ? 'people' : 'bicycle'}
+                    //         size={48}
+                    //         color={theme.colors.text.muted}
+                    //     />
+                    // </View>
+                )} */}
+                {ride.category === 'Ride' ? (
+                    <Image source={require('@assets/images/event-cover-photos-ride.png')} style={styles.coverImage} />
+                ) : (
+                    <Image source={require('@assets/images/event-cover-photos-social.png')} style={styles.coverImage} />
                 )}
 
                 {/* Title Gradient Overlay */}
                 <LinearGradient
-                    colors={['transparent', 'rgba(14, 14, 17, 0.9)']}
+                    colors={['transparent', 'rgba(0,0,0,0.6)', 'rgba(0,0,0,0.9)', 'black']}
+                    locations={[0, 0.3, 0.8, 1]}
                     style={styles.gradient}
                 >
                     {/* ── Badge Row: [Category Badge] [Status Badge if applicable] ── */}

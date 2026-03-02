@@ -23,7 +23,7 @@ export const performanceDarkTheme: Theme = {
         secondary: {
             base: '#8B5CF6',
             pressed: '#7C3AED',
-            tint: 'rgba(139, 92, 246, 0.15)',
+            tint: 'rgba(139, 92, 246, 0.5)',
             glow: 'rgba(139, 92, 246, 0.25)',
         },
         warning: {
@@ -38,7 +38,7 @@ export const performanceDarkTheme: Theme = {
         // Orange: Social category badge — consistent with Classic Warm primary
         orange: {
             base: '#FF6B35',
-            tint: 'rgba(255, 107, 53, 0.15)',
+            tint: 'rgba(255, 107, 53, 0.65)',
         },
         text: {
             primary: '#FFFFFF',

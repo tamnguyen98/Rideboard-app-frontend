@@ -228,7 +228,7 @@ export const RideEventDetailScreen: React.FC = () => {
                 {/* Hero Section */}
                 <View style={styles.heroContainer}>
                     <View style={[styles.heroImageWrapper, { borderRadius: theme.radius.hero }]}>
-                        {ride.coverImageUrl ? (
+                        {/* {ride.coverImageUrl ? (
                             <Image source={{ uri: ride.coverImageUrl }} style={styles.heroImage} />
                         ) : (
                             <View style={[styles.placeholderHero, { backgroundColor: theme.colors.background.elevated }]}>
@@ -238,6 +238,11 @@ export const RideEventDetailScreen: React.FC = () => {
                                     color={theme.colors.text.muted}
                                 />
                             </View>
+                        )} */}
+                        {ride.category === 'Ride' ? (
+                            <Image source={require('@assets/images/event-cover-photos-ride.png')} style={styles.heroImage} />
+                        ) : (
+                            <Image source={require('@assets/images/event-cover-photos-social.png')} style={styles.heroImage} />
                         )}
                         <LinearGradient
                             colors={['transparent', 'rgba(14, 14, 17, 0.95)']}

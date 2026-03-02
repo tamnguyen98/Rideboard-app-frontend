@@ -53,12 +53,12 @@ export const Badge: React.FC<BadgeProps> = ({
         case 'category-ride':
             // Ride → secondary.base (purple) per design spec
             backgroundColor = theme.colors.secondary.tint;
-            textColor = theme.colors.secondary.base;
+            textColor = theme.colors.text.primary;
             break;
         case 'category-social':
             // Social → orange token (Classic Warm primary alignment) per design spec
             backgroundColor = theme.colors.orange.tint;
-            textColor = theme.colors.orange.base;
+            textColor = theme.colors.text.primary;
             break;
         default:
             // Default is elevated background
