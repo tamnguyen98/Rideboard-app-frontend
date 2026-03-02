@@ -78,8 +78,7 @@ export const buildAddressString = ({
     country?: string | null;
 }) => {
     return [
-        street,
-        city,
+        street + ' ' + city,
         state,
         zip,
         country,

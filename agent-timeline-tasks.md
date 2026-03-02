@@ -131,3 +131,16 @@
   - **Documentation**: Added full "Event Category System" section to `rideboard-ui-design-system.md` covering badge spec, orange token, display rules per component, and feed chip group table.
 - **Issues/Blockers**: `themes.ts` was structurally corrupted from a previous incomplete edit (spacing/radius/typography/elevation nested inside colors block). This was fixed with a full file rewrite.
 - **Next Steps (Context for Next Agent)**: Verify `kickoffTimeUtc: null` is correctly handled by the backend API (no 400 errors for Social events). Implement "Login Required" guard prompts for guest users attempting RSVP/Check-In.
+
+---
+
+## [2026-03-01 21:50] - Navigation, Layout & Auth Flow Synchronization
+- **Status**: COMPLETED
+- **Summary**: Resolved multiple high-priority layout and navigation issues centered around the new header bar and authentication flow:
+  - **Layout Fixes**: Fixed "padding stacking" issue by removing redundant `SafeAreaView` components across `AppHeader`, `FeedScreen`, `SearchScreen`, and `ProfileScreen`. Converted `AppHeader` from a floating overlay to a fixed layout element.
+  - **Auth & Session Integration**: Updated `LoginScreen` to handle backend session synchronization and immediate i18n language switching based on user `preferredLanguage`.
+  - **Navigation Enhancements**: Linked Settings "Edit Profile" button to the `ProfileScreen` with automatic modal activation via navigation params.
+  - **Guest Experience**: Integrated `GuestWarningBanner` into the core layout. Fixed a critical bug in `RideEventDetailScreen` that caused a blank screen for guest users.
+  - **Polish**: Cleaned up i18n locale file structures and improved address formatting in `locationUtils`.
+- **Issues/Blockers**: None.
+- **Next Steps (Context for Next Agent)**: Verify the full creation/editing flow for Social events with the new `kickoffTimeUtc: null` requirement. Test cross-language UI alignment for Spanish and Vietnamese.

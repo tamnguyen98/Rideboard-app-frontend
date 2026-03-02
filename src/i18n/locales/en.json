@@ -11,7 +11,11 @@
         "edit": "Edit",
         "close": "Close",
         "success": "Success",
-        "or": "OR"
+        "or": "OR",
+        "loginRequired": "Login Required",
+        "loginRequiredMessage": "Please login to continue",
+        "guestWarning": "You are currently using the app as a guest. Please login to access all features.",
+        "about": "About"
     },
     "auth": {
         "login": "Log In",
@@ -154,7 +158,18 @@
         "rating": "Rating",
         "totalRatings": "Total Ratings",
         "noHostedRides": "You haven't hosted any rides yet.",
-        "noAttendedRides": "You haven't attended any rides yet."
+        "noAttendedRides": "You haven't attended any rides yet.",
+        "editProfile": "Edit Profile",
+        "displayName": "Display Name",
+        "bio": "Bio",
+        "preferredLanguage": "Preferred Language",
+        "saveChanges": "Save Changes",
+        "profileUpdated": "Profile updated successfully",
+        "updateFailed": "Failed to update profile",
+        "validation": {
+            "displayNameRequired": "Display Name is required",
+            "emailInvalid": "Invalid email address"
+        }
     },
     "report": {
         "title": "Report",

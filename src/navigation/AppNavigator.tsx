@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -21,6 +22,8 @@ const FeedStack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const RootStack = createNativeStackNavigator();
 
+import { AppHeader, GuestWarningBanner } from '@/components';
+
 export const AppNavigator: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
@@ -42,10 +45,6 @@ export const AppNavigator: React.FC = () => {
 
     if (loading) {
         return null;
-    }
-
-    if (!user && !isSkipped) {
-        return <LoginScreen onSkip={() => setIsSkipped(true)} />;
     }
 
     const MainTabs = () => (
@@ -104,29 +103,40 @@ export const AppNavigator: React.FC = () => {
 
     return (
         <NavigationContainer>
-            <RootStack.Navigator
-                screenOptions={{
-                    headerStyle: { backgroundColor: theme.colors.background.elevated },
-                    headerTintColor: theme.colors.text.primary,
-                    headerTitleStyle: { fontWeight: 'bold' },
-                }}
-            >
-                <RootStack.Screen
-                    name="MainTabs"
-                    component={MainTabs}
-                    options={{ headerShown: false }}
-                />
-                <RootStack.Screen
-                    name="RideDetail"
-                    component={RideEventDetailScreen}
-                    options={{ title: t('ride.detail.title') || 'Ride Details' }}
-                />
-                <RootStack.Screen
-                    name="EditRide"
-                    component={CreateRideScreen}
-                    options={{ title: t('ride.edit.title') || 'Edit Ride' }}
-                />
-            </RootStack.Navigator>
+            {!user && !isSkipped ? (
+                <LoginScreen onSkip={() => setIsSkipped(true)} />
+            ) : (
+                <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+                    <AppHeader />
+                    <RootStack.Navigator
+                        screenOptions={{
+                            headerStyle: { backgroundColor: theme.colors.background.elevated },
+                            headerTintColor: theme.colors.text.primary,
+                            headerTitleStyle: { fontWeight: 'bold' },
+                        }}
+                    >
+                        <RootStack.Screen
+                            name="MainTabs"
+                            component={MainTabs}
+                            options={{ headerShown: false }}
+                        />
+                        <RootStack.Screen
+                            name="RideDetail"
+                            component={RideEventDetailScreen}
+                            options={{ title: t('ride.detail.title') || 'Ride Details' }}
+                        />
+                        <RootStack.Screen
+                            name="Login"
+                            component={LoginScreen}
+                        />
+                        <RootStack.Screen
+                            name="EditRide"
+                            component={CreateRideScreen}
+                            options={{ title: t('ride.edit.title') || 'Edit Ride' }}
+                        />
+                    </RootStack.Navigator>
+                </View>
+            )}
         </NavigationContainer>
     );
 };

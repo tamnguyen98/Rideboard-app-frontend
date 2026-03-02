@@ -6,7 +6,6 @@ import {
     TextInput,
     FlatList,
     TouchableOpacity,
-    SafeAreaView,
     ActivityIndicator,
     Modal,
     ScrollView,
@@ -19,6 +18,7 @@ import { useSearch, SearchHistoryItem } from '@/hooks/useSearch';
 import { SearchEventCard } from '@/components/SearchEventCard';
 import { RideEventDto } from '@/types/dtos';
 import { useNavigation } from '@react-navigation/native';
+import { auth } from '@/services';
 
 // Simple Skeleton Component
 const SkeletonCard = () => {
@@ -41,6 +41,8 @@ export const SearchScreen: React.FC = () => {
     const { t } = useTranslation();
     const navigation = useNavigation<any>();
     const [locationModalVisible, setLocationModalVisible] = useState(false);
+    const user = auth.currentUser;
+    const isGuest = !user;
 
     const {
         query,
@@ -163,7 +165,7 @@ export const SearchScreen: React.FC = () => {
 
     if (error && results.length === 0) {
         return (
-            <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
+            <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
                 {renderHeader()}
                 <View style={styles.center}>
                     <Text style={{ color: theme.colors.error.base, marginBottom: 16 }}>{error}</Text>
@@ -174,15 +176,29 @@ export const SearchScreen: React.FC = () => {
                         <Text style={{ color: theme.colors.primary.textOn }}>{t('common.retry')}</Text>
                     </TouchableOpacity>
                 </View>
-            </SafeAreaView>
+            </View>
         );
     }
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
+        <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
             {renderHeader()}
 
-            {isLoading && query.length >= 2 ? (
+            {isGuest ? (
+                <View style={styles.center}>
+                    <Ionicons name="lock-closed-outline" size={64} color={theme.colors.text.muted} />
+                    <Text style={[styles.emptyText, { color: theme.colors.text.muted, marginTop: 24 }]}>
+                        {t('common.loginRequired')} {/* Or use a specific guest search message if added to en.json */}
+                        {"\n"}{t('common.loginRequiredMessage')}
+                    </Text>
+                    <TouchableOpacity
+                        style={[styles.retryButton, { backgroundColor: theme.colors.primary.base, marginTop: 24 }]}
+                        onPress={() => navigation.navigate('Login')}
+                    >
+                        <Text style={{ color: theme.colors.primary.textOn, fontWeight: 'bold' }}>{t('auth.login')}</Text>
+                    </TouchableOpacity>
+                </View>
+            ) : isLoading && query.length >= 2 ? (
                 <View style={{ padding: 16 }}>
                     <SkeletonCard />
                     <SkeletonCard />
@@ -255,7 +271,7 @@ export const SearchScreen: React.FC = () => {
                     </View>
                 </View>
             </Modal>
-        </SafeAreaView>
+        </View>
     );
 };
 

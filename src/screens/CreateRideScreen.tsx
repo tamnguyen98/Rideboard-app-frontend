@@ -4,10 +4,11 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { RideEventForm } from '@/components/RideEventForm';
-import { rideEventService } from '@/services';
-import { CreateRideEventDto, UpdateRideEventDto, RideEventDto } from '@/types/dtos';
+import { rideEventService, auth } from '@/services';
+import { CreateRideEventDto, UpdateRideEventDto } from '@/types/dtos';
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query';
 import { RootStackParamList } from '@/navigation/types';
+import { onAuthStateChanged } from 'firebase/auth';
 
 // Union type for route props: either default (Tab) or EditRide (Stack)
 type CreateRideScreenRouteProp = RouteProp<RootStackParamList, 'EditRide'>;
@@ -15,26 +16,36 @@ type CreateRideScreenRouteProp = RouteProp<RootStackParamList, 'EditRide'>;
 export const CreateRideScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const navigation = useNavigation();
+    const navigation = useNavigation<any>();
     const route = useRoute<CreateRideScreenRouteProp>();
     const queryClient = useQueryClient();
+    const rideId = route.params?.rideId;
+    const isEditMode = !!rideId;
+    const [isGuest, setIsGuest] = useState(false);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                setIsGuest(true);
+                navigation.navigate('Login', { redirectRoute: 'CreateRide' });
+            } else {
+                setIsGuest(false);
+            }
+        });
+        return unsubscribe;
+    }, [navigation]);
 
     // Set dynamic header title
     React.useLayoutEffect(() => {
-        const isEdit = !!route.params?.rideId;
         navigation.setOptions({
-            title: isEdit ? t('ride.edit.title') : t('ride.create.title')
+            title: isEditMode ? t('ride.edit.title') : t('ride.create.title')
         });
-    }, [navigation, route.params, t]);
-
-    // Check if we are in Edit Mode
-    const rideId = route.params?.rideId;
-    const isEditMode = !!rideId;
+    }, [navigation, isEditMode, t]);
 
     const { data: rideData, isLoading: isFetching } = useQuery({
         queryKey: ['ride', rideId],
         queryFn: () => rideEventService.getRideEventById(rideId!),
-        enabled: isEditMode,
+        enabled: isEditMode && !isGuest,
     });
 
     const createMutation = useMutation({
@@ -45,7 +56,6 @@ export const CreateRideScreen: React.FC = () => {
                 {
                     text: 'OK',
                     onPress: () => {
-                        // Use reset to go back to Feed and clear the current stack
                         navigation.reset({
                             index: 0,
                             routes: [{ name: 'Feed' as any }],
@@ -80,6 +90,8 @@ export const CreateRideScreen: React.FC = () => {
             createMutation.mutate(data as CreateRideEventDto);
         }
     };
+
+    if (isGuest) return null;
 
     if (isEditMode && isFetching) {
         return (

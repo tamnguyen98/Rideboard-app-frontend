@@ -104,11 +104,11 @@ All user-facing text must use i18n keys. No hardcoded strings allowed.
 ## Screens
 
 1. **Login Screen** ✅ - Firebase email/password authentication
-2. **Feed Screen** 🚧 - Local ride events
-3. **RideEvent Detail Screen** 📝 - Full ride information
-4. **Create/Edit RideEvent Screen** 📝 - Single shared form
-5. **Profile Screen** 📝 - User profile and rides
-6. **Notifications Screen** 📝 - Activity notifications
+2. **Feed Screen** ✅ - Local ride events
+3. **RideEvent Detail Screen** ✅ - Full ride information
+4. **Create/Edit RideEvent Screen** ✅ - Single shared form
+5. **Profile Screen** ✅ - User profile and rides
+6. **Notifications Screen** ✅ - Activity notifications
 
 ## Development Rules
 
@@ -140,8 +140,8 @@ All user-facing text must use i18n keys. No hardcoded strings allowed.
 7. ✅ Feed Screen
 8. ✅ RideEvent Detail Screen
 9. ✅ Create/Edit RideEvent Screen
-10. 📝 Profile Screen
-11. 📝 Notifications Screen
+10. ✅ Profile Screen
+11. ✅ Notifications Screen
 
 ## Documentation
 

@@ -4,8 +4,8 @@ import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { rideEventService, rsvpService, reportService } from '@/services';
-import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars } from '@/components';
+import { rideEventService, rsvpService, reportService, auth } from '@/services';
+import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars, GuestWarningBanner } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
 import { format, isAfter } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,6 +14,7 @@ import { SecondaryButton } from '@/components/SecondaryButton';
 import { EventCategory } from '@/types/dtos';
 import { buildAddressString } from '@/utils/locationUtils';
 import { getRideStatusLabel, isRideActive } from '@/utils/eventUtils';
+import { onAuthStateChanged, User } from 'firebase/auth';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
 
@@ -22,7 +23,7 @@ const { width } = Dimensions.get('window');
 export const RideEventDetailScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const route = useRoute<RideDetailScreenRouteProp>();
+    const route = useRoute<any>();
     const navigation = useNavigation();
     const queryClient = useQueryClient();
     const { rideId } = route.params;
@@ -30,12 +31,19 @@ export const RideEventDetailScreen: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'details' | 'chat' | 'media'>('details');
     const [reportModalVisible, setReportModalVisible] = useState(false);
     const [now, setNow] = useState(new Date());
+    const [isGuest, setIsGuest] = useState(true);
 
     useEffect(() => {
         const timer = setInterval(() => setNow(new Date()), 60000); // Update every minute
         return () => clearInterval(timer);
     }, []);
 
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            setIsGuest(!user);
+        });
+        return unsubscribe;
+    }, []);
     // ── Queries ──────────────────────────────────────────────────────────────
     const { data: ride, isLoading } = useQuery({
         queryKey: ['ride', rideId],
@@ -45,6 +53,7 @@ export const RideEventDetailScreen: React.FC = () => {
     const { data: profile } = useQuery({
         queryKey: ['myProfile'],
         queryFn: profileService.getMyProfile,
+        enabled: !isGuest,
     });
 
     // ── Mutations ────────────────────────────────────────────────────────────
@@ -146,7 +155,7 @@ export const RideEventDetailScreen: React.FC = () => {
             </View>
 
             {/* Rules Island */}
-            <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+            {/* <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                 <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>{t('ride.detail.rulesGear')}</Text>
                 <View style={styles.ruleItem}>
                     <Ionicons name="checkmark-circle" size={18} color={theme.colors.primary.base} />
@@ -160,7 +169,7 @@ export const RideEventDetailScreen: React.FC = () => {
                     <Ionicons name="checkmark-circle" size={18} color={theme.colors.primary.base} />
                     <Text style={[styles.ruleText, { color: theme.colors.text.secondary }]}>Respect local traffic laws</Text>
                 </View>
-            </View>
+            </View> */}
 
             {/* Map Preview Island */}
             <TouchableOpacity
@@ -182,14 +191,15 @@ export const RideEventDetailScreen: React.FC = () => {
                 </View>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            {/* Report feature hidden for now per frontend master prompt */}
+            {/* <TouchableOpacity
                 style={{ alignSelf: 'center', paddingVertical: 24 }}
                 onPress={() => setReportModalVisible(true)}
             >
                 <Text style={{ color: theme.colors.text.muted, textDecorationLine: 'underline' }}>
                     {t('report.title')}
                 </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
         </View>
     );
 
@@ -209,8 +219,11 @@ export const RideEventDetailScreen: React.FC = () => {
         </View>
     );
 
+
+
     return (
         <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+            <GuestWarningBanner />
             <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
                 {/* Hero Section */}
                 <View style={styles.heroContainer}>
@@ -329,18 +342,16 @@ export const RideEventDetailScreen: React.FC = () => {
                     >
                         <Text style={[styles.tabText, { color: activeTab === 'details' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.detailsTab')}</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
-                        onPress={() => setActiveTab('chat')}
-                        style={[styles.tabItem, activeTab === 'chat' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
-                    >
-                        <Text style={[styles.tabText, { color: activeTab === 'chat' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.chatTab')}</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                        onPress={() => setActiveTab('media')}
-                        style={[styles.tabItem, activeTab === 'media' && { borderBottomColor: theme.colors.primary.base, borderBottomWidth: 2 }]}
-                    >
-                        <Text style={[styles.tabText, { color: activeTab === 'media' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.mediaTab')}</Text>
-                    </TouchableOpacity>
+                    <View style={styles.tabItem}>
+                        <Text style={[styles.tabText, { color: theme.colors.text.muted, opacity: 0.5 }]}>
+                            {t('ride.detail.chatTab')}
+                        </Text>
+                    </View>
+                    <View style={styles.tabItem}>
+                        <Text style={[styles.tabText, { color: theme.colors.text.muted, opacity: 0.5 }]}>
+                            {t('ride.detail.mediaTab')}
+                        </Text>
+                    </View>
                 </View>
 
                 <View style={styles.contentPadding}>
@@ -373,6 +384,13 @@ export const RideEventDetailScreen: React.FC = () => {
                             style={{ flex: 1 }}
                         />
                     </View>
+                ) : isGuest ? (
+                    /* GUEST ACTIONS */
+                    <PrimaryButton
+                        title={t('auth.loginToRsvp') || 'Login to RSVP'}
+                        onPress={() => navigation.navigate('Login' as any)}
+                        style={{ width: '100%' }}
+                    />
                 ) : (
                     /* RIDER ACTIONS */
                     <View style={{ gap: 12 }}>
@@ -426,12 +444,13 @@ export const RideEventDetailScreen: React.FC = () => {
                 )}
             </View>
 
-            <ReportModal
+            {/* ReportModal hidden for now */}
+            {/* <ReportModal
                 visible={reportModalVisible}
                 onClose={() => setReportModalVisible(false)}
                 onSubmit={(category, description) => reportMutation.mutate({ category, description })}
                 loading={reportMutation.isPending}
-            />
+            /> */}
         </View>
     );
 };

@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useFeedLocation } from '@/hooks';
-import { RideEventCard, SectionHeader } from '@/components';
+import { GuestWarningBanner, RideEventCard, SectionHeader } from '@/components';
 import { rideEventService } from '@/services';
 import { useQuery } from '@tanstack/react-query';
 import { RideEventDto, EventCategory } from '@/types/dtos';
@@ -210,125 +210,122 @@ export const FeedScreen: React.FC = () => {
     const chipGroupBottom = 16;
 
     return (
-        <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
-            <FlatList
-                data={upcoming}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    <RideEventCard
-                        ride={item}
-                        onPress={() => navigation.navigate('RideDetail', { rideId: item.id })}
-                    />
-                )}
-                ListHeaderComponent={renderHeader}
-                ListEmptyComponent={renderEmpty}
-                contentContainerStyle={[
-                    styles.listContent,
-                    // Extra bottom padding to prevent content hiding behind the floating chips
-                    { paddingBottom: chipGroupBottom + 60 },
-                    rides && rides.length === 0 ? { flex: 1 } : {},
-                ]}
-                refreshControl={
-                    <RefreshControl
+        <>
+            <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
+                <GuestWarningBanner />
+                <FlatList
+                    data={upcoming}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <RideEventCard
+                            ride={item}
+                            onPress={() => navigation.navigate('RideDetail', { rideId: item.id })} />
+                    )}
+                    ListHeaderComponent={renderHeader}
+                    ListEmptyComponent={renderEmpty}
+                    contentContainerStyle={[
+                        styles.listContent,
+                        // Extra bottom padding to prevent content hiding behind the floating chips
+                        { paddingBottom: chipGroupBottom + 60 },
+                        rides && rides.length === 0 ? { flex: 1 } : {},
+                    ]}
+                    refreshControl={<RefreshControl
                         refreshing={isLoading}
                         onRefresh={onRefresh}
                         tintColor={theme.colors.primary.base}
-                        colors={[theme.colors.primary.base]}
-                    />
-                }
-            />
+                        colors={[theme.colors.primary.base]} />} />
 
-            {/*
-             * ── Floating Category Chip Group ───────────────────────────────
-             * Position: absolute, above bottom navigation bar.
-             * Respects safeAreaInsets + bottom nav height + spacing.
-             * Overlay UI — not part of ScrollView content.
-             * Selection: mutually exclusive, only one chip active at a time.
-             */}
-            <View
-                style={[
-                    styles.chipGroupWrapper,
-                    {
-                        bottom: chipGroupBottom,
-                        backgroundColor: theme.colors.background.elevated,
-                        borderColor: theme.colors.border.subtle,
-                    },
-                ]}
-            >
-                {/* "All" chip */}
-                <TouchableOpacity
+                {/*
+     * ── Floating Category Chip Group ───────────────────────────────
+     * Position: absolute, above bottom navigation bar.
+     * Respects safeAreaInsets + bottom nav height + spacing.
+     * Overlay UI — not part of ScrollView content.
+     * Selection: mutually exclusive, only one chip active at a time.
+     */}
+                <View
                     style={[
-                        styles.chip,
-                        activeFilter === FILTER_ALL && {
-                            backgroundColor: theme.colors.primary.base,
+                        styles.chipGroupWrapper,
+                        {
+                            bottom: chipGroupBottom,
+                            backgroundColor: theme.colors.background.elevated,
+                            borderColor: theme.colors.border.subtle,
                         },
                     ]}
-                    onPress={() => handleFilterPress(FILTER_ALL)}
-                    activeOpacity={0.8}
                 >
-                    <Text style={[
-                        styles.chipText,
-                        {
-                            color: activeFilter === FILTER_ALL
-                                ? theme.colors.primary.textOn
-                                : theme.colors.text.muted,
-                        },
-                    ]}>
-                        {t('feed.filterAll')}
-                    </Text>
-                </TouchableOpacity>
+                    {/* "All" chip */}
+                    <TouchableOpacity
+                        style={[
+                            styles.chip,
+                            activeFilter === FILTER_ALL && {
+                                backgroundColor: theme.colors.primary.base,
+                            },
+                        ]}
+                        onPress={() => handleFilterPress(FILTER_ALL)}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={[
+                            styles.chipText,
+                            {
+                                color: activeFilter === FILTER_ALL
+                                    ? theme.colors.primary.textOn
+                                    : theme.colors.text.muted,
+                            },
+                        ]}>
+                            {t('feed.filterAll')}
+                        </Text>
+                    </TouchableOpacity>
 
-                <View style={[styles.chipDivider, { backgroundColor: theme.colors.border.subtle }]} />
+                    <View style={[styles.chipDivider, { backgroundColor: theme.colors.border.subtle }]} />
 
-                {/* "Rides" chip */}
-                <TouchableOpacity
-                    style={[
-                        styles.chip,
-                        activeFilter === EventCategory.Ride && {
-                            backgroundColor: theme.colors.secondary.tint,
-                        },
-                    ]}
-                    onPress={() => handleFilterPress(EventCategory.Ride)}
-                    activeOpacity={0.8}
-                >
-                    <Text style={[
-                        styles.chipText,
-                        {
-                            color: activeFilter === EventCategory.Ride
-                                ? theme.colors.secondary.base
-                                : theme.colors.text.muted,
-                        },
-                    ]}>
-                        {t('feed.filterRides')}
-                    </Text>
-                </TouchableOpacity>
+                    {/* "Rides" chip */}
+                    <TouchableOpacity
+                        style={[
+                            styles.chip,
+                            activeFilter === EventCategory.Ride && {
+                                backgroundColor: theme.colors.secondary.tint,
+                            },
+                        ]}
+                        onPress={() => handleFilterPress(EventCategory.Ride)}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={[
+                            styles.chipText,
+                            {
+                                color: activeFilter === EventCategory.Ride
+                                    ? theme.colors.secondary.base
+                                    : theme.colors.text.muted,
+                            },
+                        ]}>
+                            {t('feed.filterRides')}
+                        </Text>
+                    </TouchableOpacity>
 
-                <View style={[styles.chipDivider, { backgroundColor: theme.colors.border.subtle }]} />
+                    <View style={[styles.chipDivider, { backgroundColor: theme.colors.border.subtle }]} />
 
-                {/* "Social" chip */}
-                <TouchableOpacity
-                    style={[
-                        styles.chip,
-                        activeFilter === EventCategory.Social && {
-                            backgroundColor: theme.colors.orange.tint,
-                        },
-                    ]}
-                    onPress={() => handleFilterPress(EventCategory.Social)}
-                    activeOpacity={0.8}
-                >
-                    <Text style={[
-                        styles.chipText,
-                        {
-                            color: activeFilter === EventCategory.Social
-                                ? theme.colors.orange.base
-                                : theme.colors.text.muted,
-                        },
-                    ]}>
-                        {t('feed.filterSocial')}
-                    </Text>
-                </TouchableOpacity>
-            </View>
-        </View>
+                    {/* "Social" chip */}
+                    <TouchableOpacity
+                        style={[
+                            styles.chip,
+                            activeFilter === EventCategory.Social && {
+                                backgroundColor: theme.colors.orange.tint,
+                            },
+                        ]}
+                        onPress={() => handleFilterPress(EventCategory.Social)}
+                        activeOpacity={0.8}
+                    >
+                        <Text style={[
+                            styles.chipText,
+                            {
+                                color: activeFilter === EventCategory.Social
+                                    ? theme.colors.orange.base
+                                    : theme.colors.text.muted,
+                            },
+                        ]}>
+                            {t('feed.filterSocial')}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            </View></>
     );
 };
 
@@ -341,7 +338,6 @@ const styles = StyleSheet.create({
     },
     header: {
         marginBottom: 8,
-        marginTop: 40,
     },
     headerTitle: {
         fontSize: 14,

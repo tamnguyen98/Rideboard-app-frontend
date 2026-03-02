@@ -11,7 +11,11 @@
         "edit": "Chỉnh sửa",
         "close": "Đóng",
         "success": "Thành công",
-        "or": "HOẶC"
+        "or": "HOẶC",
+        "loginRequired": "Yêu cầu đăng nhập",
+        "loginRequiredMessage": "Vui lòng đăng nhập để tiếp tục",
+        "guestWarning": "Bạn hiện đang sử dụng ứng dụng với tư cách khách. Vui lòng đăng nhập để truy cập tất cả các tính năng.",
+        "about": "Giới thiệu"
     },
     "auth": {
         "login": "Đăng nhập",

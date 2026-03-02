@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, RefreshControl } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, RefreshControl, Modal, SafeAreaView } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { profileService, auth } from '@/services';
@@ -9,31 +9,57 @@ import { RideEventCard } from '@/components/RideEventCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { RideEventDto } from '@/types/dtos';
-import { RatingStars } from '@/components';
+import { RatingStars, EditProfileForm } from '@/components';
+import { onAuthStateChanged, User } from 'firebase/auth';
 
 export const ProfileScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const navigation = useNavigation();
+    const route = useRoute<any>();
     const [activeTab, setActiveTab] = useState<'HOSTED' | 'ATTENDED'>('HOSTED');
+    const [isEditModalVisible, setIsEditModalVisible] = useState(false);
+    const [isGuest, setIsGuest] = useState(true);
+
+    useEffect(() => {
+        // Handle openEdit from header redirect
+        if (route.params?.openEdit) {
+            setIsEditModalVisible(true);
+            // Clear the param so it doesn't re-open on every render
+            navigation.setParams({ openEdit: undefined } as any);
+        }
+    }, [route.params?.openEdit, navigation]);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
+            if (!user) {
+                setIsGuest(true);
+                navigation.navigate('Login', { redirectRoute: 'Profile' });
+            } else {
+                setIsGuest(false);
+            }
+        });
+        return unsubscribe;
+    }, [navigation]);
 
     const { data: profile, isLoading: isProfileLoading, refetch: refetchProfile } = useQuery({
         queryKey: ['myProfile'],
         queryFn: profileService.getMyProfile,
+        enabled: !isGuest,
     });
 
     const { data: hostedRides, isLoading: isHostedLoading, refetch: refetchHosted } = useQuery({
         queryKey: ['hostedRides', profile?.id],
         queryFn: () => profileService.getHostedRides(profile!.id),
-        enabled: !!profile?.id && activeTab === 'HOSTED',
+        enabled: !!profile?.id && activeTab === 'HOSTED' && !isGuest,
     });
 
     const { data: attendedRides, isLoading: isAttendedLoading, refetch: refetchAttended } = useQuery({
         queryKey: ['attendedRides', profile?.id],
         queryFn: () => profileService.getAttendedRides(profile!.id),
-        enabled: !!profile?.id && activeTab === 'ATTENDED',
+        enabled: !!profile?.id && activeTab === 'ATTENDED' && !isGuest,
     });
 
     const onRefresh = () => {
@@ -62,31 +88,43 @@ export const ProfileScreen: React.FC = () => {
     const isLoading = isProfileLoading || (activeTab === 'HOSTED' ? isHostedLoading : isAttendedLoading);
     const rides = activeTab === 'HOSTED' ? hostedRides : attendedRides;
 
+    if (isGuest) return null;
+
     return (
         <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
             <View style={[styles.header, { backgroundColor: theme.colors.background.elevated }]}>
-                <View style={styles.profileInfo}>
-                    <Avatar
-                        imageUrl={profile?.avatarUrl}
-                        displayName={profile?.displayName || 'User'}
-                        size="lg"
-                    />
-                    <View style={{ marginLeft: theme.spacing.md }}>
-                        <Text style={{ color: theme.colors.text.primary, fontSize: 20, fontWeight: 'bold' }}>
-                            {profile?.displayName || t('common.loading')}
-                        </Text>
-                        {/* {profile?.RatingSummary != null && (
-                        )} */}
-                        <RatingStars rating={profile?.RatingSummary?.averageOverallRating || 0} size={16} style={{ marginTop: 2 }} />
-                        <Text style={{ color: theme.colors.text.secondary }}>
-                            {t('profile.totalRatings')}: {profile?.RatingSummary?.totalRatings || 0}
-                        </Text>
-                    </View>
-                </View>
+                <View style={styles.profileSection}>
+                    <View style={styles.profileInfo}>
+                        <Avatar
+                            imageUrl={profile?.avatarUrl}
+                            displayName={profile?.displayName || 'User'}
+                            size="lg"
+                        />
+                        <View style={{ marginLeft: theme.spacing.md, flex: 1 }}>
+                            <Text style={{ color: theme.colors.text.primary, fontSize: 20, fontWeight: 'bold' }}>
+                                {profile?.displayName || t('common.loading')}
+                            </Text>
+                            <RatingStars rating={profile?.RatingSummary?.averageOverallRating || 0} size={16} style={{ marginTop: 2 }} />
+                            <Text style={{ color: theme.colors.text.secondary, fontSize: 13, marginTop: 2 }}>
+                                {t('profile.totalRatings')}: {profile?.RatingSummary?.totalRatings || 0}
+                            </Text>
 
-                <TouchableOpacity onPress={handleLogout} style={{ padding: 8 }}>
-                    <Ionicons name="log-out-outline" size={24} color={theme.colors.text.muted} />
-                </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.editButton, { borderColor: theme.colors.border.subtle }]}
+                                onPress={() => setIsEditModalVisible(true)}
+                            >
+                                <Ionicons name="pencil-outline" size={14} color={theme.colors.primary.base} />
+                                <Text style={[styles.editButtonText, { color: theme.colors.text.primary }]}>
+                                    {t('profile.editProfile')}
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+
+                    <TouchableOpacity onPress={handleLogout} style={{ padding: 8 }}>
+                        <Ionicons name="log-out-outline" size={24} color={theme.colors.text.muted} />
+                    </TouchableOpacity>
+                </View>
             </View>
 
             {/* Tabs */}
@@ -131,6 +169,31 @@ export const ProfileScreen: React.FC = () => {
                     ) : null
                 }
             />
+
+            <Modal
+                visible={isEditModalVisible}
+                animationType="slide"
+                transparent={false}
+            >
+                <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+                    <View style={styles.modalHeader}>
+                        <TouchableOpacity onPress={() => setIsEditModalVisible(false)} style={styles.closeButton}>
+                            <Ionicons name="close" size={28} color={theme.colors.text.primary} />
+                        </TouchableOpacity>
+                        <Text style={[styles.modalTitle, { color: theme.colors.text.primary }]}>
+                            {t('profile.editProfile')}
+                        </Text>
+                        <View style={{ width: 44 }} />
+                    </View>
+                    {profile && (
+                        <EditProfileForm
+                            profile={profile}
+                            onCancel={() => setIsEditModalVisible(false)}
+                            onSuccess={() => setIsEditModalVisible(false)}
+                        />
+                    )}
+                </SafeAreaView>
+            </Modal>
         </View>
     );
 };
@@ -141,14 +204,31 @@ const styles = StyleSheet.create({
     },
     header: {
         padding: 20,
-        paddingTop: 60, // Safe area
+    },
+    profileSection: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'center',
+        alignItems: 'flex-start',
     },
     profileInfo: {
         flexDirection: 'row',
         alignItems: 'center',
+        flex: 1,
+    },
+    editButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderRadius: 8,
+        paddingHorizontal: 10,
+        paddingVertical: 6,
+        marginTop: 10,
+        alignSelf: 'flex-start',
+    },
+    editButtonText: {
+        fontSize: 12,
+        fontWeight: '600',
+        marginLeft: 6,
     },
     tabContainer: {
         flexDirection: 'row',
@@ -160,5 +240,19 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         borderBottomWidth: 2,
         borderBottomColor: 'transparent',
-    }
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+    },
+    closeButton: {
+        padding: 8,
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
 });

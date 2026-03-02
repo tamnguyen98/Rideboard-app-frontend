@@ -11,7 +11,11 @@
         "edit": "Editar",
         "close": "Cerrar",
         "success": "Éxito",
-        "or": "O"
+        "or": "O",
+        "loginRequired": "Inicio de sesión requerido",
+        "loginRequiredMessage": "Por favor inicia sesión para continuar",
+        "guestWarning": "Actualmente estás usando la aplicación como invitado. Por favor inicia sesión para acceder a todas las funciones.",
+        "about": "Acerca de"
     },
     "auth": {
         "login": "Iniciar sesión",

@@ -2,30 +2,67 @@ import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform, TouchableOpacity, ScrollView } from 'react-native';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, signInWithCredential } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
-import { auth, authService } from '@/services';
+import { auth, authService, profileService } from '@/services';
 import { useTheme } from '@/theme';
 import { PrimaryButton, SecondaryButton } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
+import i18n from '@/i18n';
+
+
 
 interface LoginScreenProps {
     onSkip?: () => void;
+    navigation?: any;
+    route?: any;
 }
 
-export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
+export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, route }) => {
     const { t } = useTranslation();
     const { theme } = useTheme();
+
+    // Override back button behavior (only if in a navigator)
+    React.useLayoutEffect(() => {
+        if (navigation?.setOptions) {
+            navigation.setOptions({
+                headerLeft: () => (
+                    <TouchableOpacity onPress={() => navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] })}>
+                        <Ionicons name="arrow-back" size={24} color={theme.colors.text.primary} style={{ marginLeft: 16 }} />
+                    </TouchableOpacity>
+                )
+            });
+        }
+    }, [navigation, theme]);
+
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const redirectRoute = route?.params?.redirectRoute || 'MainTabs';
+    const handleOnSkip = onSkip || route?.params?.onSkip;
 
     const handleSuccessLogin = async () => {
         try {
             // After successful firebase login, sync session with backend
             await authService.syncSession();
+            var profile = await profileService.getMyProfile();
+            console.log(profile);
+            await i18n.changeLanguage(profile.preferredLanguage);
+            // Navigate and reset stack to prevent back-trap from Protected screens (only if in nav)
+            if (navigation?.reset) {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: redirectRoute }],
+                });
+            }
         } catch (error) {
             console.error('Session sync failed:', error);
-            // We don't necessarily block the user if sync fails, 
-            // but we should log it.
+            // Default reset if sync fails
+            if (navigation?.reset) {
+                navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'MainTabs' }],
+                });
+            }
         }
     };
 
@@ -92,7 +129,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
                 <View style={styles.content}>
                     {/* App Title */}
                     <Text style={[styles.title, { color: theme.colors.text.primary, fontSize: theme.typography.display.size }]}>
-                        {t('common.appName')}
+                        RideBoard
                     </Text>
                     <View style={[styles.accentLine, { backgroundColor: theme.colors.primary.base }]} />
 
@@ -192,10 +229,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip }) => {
                     </View>
 
                     {/* Skip Login Button */}
-                    {onSkip && (
+                    {handleOnSkip && (
                         <TouchableOpacity
                             style={styles.skipButton}
-                            onPress={onSkip}
+                            onPress={handleOnSkip}
                             disabled={loading}
                         >
                             <Text style={[styles.skipButtonText, { color: theme.colors.text.muted }]}>

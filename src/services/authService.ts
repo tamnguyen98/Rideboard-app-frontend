@@ -1,3 +1,4 @@
+import { ProfileBaseDto } from '@/types/dtos';
 import api from './api';
 
 export const authService = {
