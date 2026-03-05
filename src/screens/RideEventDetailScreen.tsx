@@ -393,7 +393,10 @@ export const RideEventDetailScreen: React.FC = () => {
                     /* GUEST ACTIONS */
                     <PrimaryButton
                         title={t('auth.loginToRsvp') || 'Login to RSVP'}
-                        onPress={() => navigation.navigate('Login' as any)}
+                        onPress={() => navigation.navigate('Login' as any, {
+                            redirectRoute: 'RideDetail',
+                            params: { rideId: ride.id }
+                        })}
                         style={{ width: '100%' }}
                     />
                 ) : (

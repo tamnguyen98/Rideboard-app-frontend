@@ -193,7 +193,7 @@ export const SearchScreen: React.FC = () => {
                     </Text>
                     <TouchableOpacity
                         style={[styles.retryButton, { backgroundColor: theme.colors.primary.base, marginTop: 24 }]}
-                        onPress={() => navigation.navigate('Login')}
+                        onPress={() => navigation.navigate('Login', { redirectRoute: 'Search' })}
                     >
                         <Text style={{ color: theme.colors.primary.textOn, fontWeight: 'bold' }}>{t('auth.login')}</Text>
                     </TouchableOpacity>

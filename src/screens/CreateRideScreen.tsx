@@ -58,7 +58,7 @@ export const CreateRideScreen: React.FC = () => {
                     onPress: () => {
                         navigation.reset({
                             index: 0,
-                            routes: [{ name: 'Feed' as any }],
+                            routes: [{ name: 'MainTabs', params: { screen: 'Feed' } }],
                         });
                     }
                 }

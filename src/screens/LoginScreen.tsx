@@ -49,9 +49,30 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
             await i18n.changeLanguage(profile.preferredLanguage);
             // Navigate and reset stack to prevent back-trap from Protected screens (only if in nav)
             if (navigation?.reset) {
+                const tabScreens = ['Feed', 'CreateRide', 'Search', 'Profile'];
+                const redirectParams = route?.params?.params;
+
+                let routeToReset;
+                if (tabScreens.includes(redirectRoute)) {
+                    // Nested tab navigation
+                    routeToReset = {
+                        name: 'MainTabs',
+                        params: {
+                            screen: redirectRoute,
+                            params: redirectParams
+                        }
+                    };
+                } else {
+                    // Direct top-level navigation
+                    routeToReset = {
+                        name: redirectRoute,
+                        params: redirectParams
+                    };
+                }
+
                 navigation.reset({
                     index: 0,
-                    routes: [{ name: redirectRoute }],
+                    routes: [routeToReset],
                 });
             }
         } catch (error) {
