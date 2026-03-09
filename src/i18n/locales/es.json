@@ -138,6 +138,12 @@
                 "link": "Enlace del mapa",
                 "coords": "Coordenadas"
             },
+            "geoCoding": {
+                "verificationTitle": "Verificar Ubicación",
+                "verificationMessage": "Encontramos una ubicación que coincide con tu entrada. ¿Es correcta?",
+                "confirm": "Confirmar",
+                "cancel": "Editar Manualmente"
+            },
             "validation": {
                 "nameRequired": "El nombre es obligatorio",
                 "descriptionRequired": "La descripción es obligatoria",

@@ -138,6 +138,12 @@
                 "link": "Map Link",
                 "coords": "Coordinates"
             },
+            "geoCoding": {
+                "verificationTitle": "Verify Location",
+                "verificationMessage": "We found a location that matches your input. Please verify it is correct.",
+                "confirm": "Confirm",
+                "cancel": "Edit Manually"
+            },
             "validation": {
                 "nameRequired": "Ride Name is required",
                 "descriptionRequired": "Description is required",

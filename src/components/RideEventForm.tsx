@@ -275,44 +275,44 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
         }
     };
 
-    const handleLinkParse = async () => {
-        if (!mapLink.trim()) return;
+    // const handleLinkParse = async () => {
+    //     if (!mapLink.trim()) return;
 
-        let targetUrl = mapLink;
+    //     let targetUrl = mapLink;
 
-        // Handle short links (maps.app.goo.gl)
-        if (mapLink.includes('goo.gl')) {
-            try {
-                // id="todo_shortlink"
-                // TODO: Short Google Maps links cannot be resolved reliably client-side 
-                // if the final URL contains coordinates in the path but fetch() doesn't expose it.
-                // Requires backend URL expansion or paid geocoding service.
-                const response = await fetch(mapLink, { method: 'HEAD', redirect: 'follow' });
-                // In some RN versions, response.url is the final destination.
-                if (response.url && response.url !== mapLink) {
-                    targetUrl = response.url;
-                }
-            } catch (e) {
-                console.warn('Could not resolve short link', e);
-            }
-        }
+    //     // Handle short links (maps.app.goo.gl)
+    //     if (mapLink.includes('goo.gl')) {
+    //         try {
+    //             // id="todo_shortlink"
+    //             // TODO: Short Google Maps links cannot be resolved reliably client-side 
+    //             // if the final URL contains coordinates in the path but fetch() doesn't expose it.
+    //             // Requires backend URL expansion or paid geocoding service.
+    //             const response = await fetch(mapLink, { method: 'HEAD', redirect: 'follow' });
+    //             // In some RN versions, response.url is the final destination.
+    //             if (response.url && response.url !== mapLink) {
+    //                 targetUrl = response.url;
+    //             }
+    //         } catch (e) {
+    //             console.warn('Could not resolve short link', e);
+    //         }
+    //     }
 
-        // Extract lat, lng from common maps links
-        const coordMatch = targetUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
-            targetUrl.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
-            targetUrl.match(/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/);
+    //     // Extract lat, lng from common maps links
+    //     const coordMatch = targetUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+    //         targetUrl.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+    //         targetUrl.match(/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/);
 
-        if (coordMatch) {
-            const lat = parseFloat(coordMatch[1]);
-            const lng = parseFloat(coordMatch[2]);
-            await reverseGeocode(lat, lng);
-        } else {
-            RNAlert.alert(
-                t('common.error'),
-                'Could not extract coordinates from link. Ensure it is a direct Google/Apple maps link (e.g. includes @lat,long).'
-            );
-        }
-    };
+    //     if (coordMatch) {
+    //         const lat = parseFloat(coordMatch[1]);
+    //         const lng = parseFloat(coordMatch[2]);
+    //         await reverseGeocode(lat, lng);
+    //     } else {
+    //         RNAlert.alert(
+    //             t('common.error'),
+    //             'Could not extract coordinates from link. Ensure it is a direct Google/Apple maps link (e.g. includes @lat,long).'
+    //         );
+    //     }
+    // };
 
     const handleCoordsSubmit = async () => {
         // Parse input: "lat, lng" or "lat lng"
@@ -448,7 +448,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 {t('ride.create.locationEntryMode')}
             </Text>
             <View style={styles.chipRow}>
-                {(['ADDRESS', 'LINK', 'COORDS'] as LocationMode[]).map((mode) => (
+                {(['ADDRESS', /*'LINK', */'COORDS'] as LocationMode[]).map((mode) => (
                     <TouchableOpacity
                         key={mode}
                         style={[
@@ -498,7 +498,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                     </>
                 )}
 
-                {entryMode === 'LINK' && (
+                {/* {entryMode === 'LINK' && (
                     <View>
                         <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Map Link</Text>
                         <View style={styles.inputWithAction}>
@@ -517,7 +517,7 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                             </TouchableOpacity>
                         </View>
                     </View>
-                )}
+                )} */}
 
                 {entryMode === 'COORDS' && (
                     <View>
@@ -720,25 +720,26 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 <View style={styles.modalOverlay}>
                     <View style={[styles.modalContent, { backgroundColor: theme.colors.background.elevated }]}>
                         <Text style={[styles.modalTitle, { color: theme.colors.text.primary }]}>
-                            Verify Location
+                            {t('ride.create.geoCoding.verificationTitle')}
                         </Text>
                         <Text style={[styles.modalText, { color: theme.colors.text.secondary }]}>
-                            We found the following address for those coordinates. Is this correct?
+                            {t('ride.create.geoCoding.verificationMessage')}
                         </Text>
 
                         <View style={[styles.suggestionBox, { backgroundColor: theme.colors.background.card }]}>
+                            {/* Street address */}
                             <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold' }}>{suggestion?.locationName}</Text>
                             <Text style={{ color: theme.colors.text.secondary }}>{suggestion?.city}, {suggestion?.state} {suggestion?.zip}</Text>
                         </View>
 
                         <View style={styles.modalActions}>
                             <SecondaryButton
-                                title="Edit Manually"
+                                title={t('ride.create.geoCoding.cancel')}
                                 onPress={() => setIsVerifyingLocation(false)}
                                 style={{ flex: 1, marginRight: 8 }}
                             />
                             <PrimaryButton
-                                title="Confirm"
+                                title={t('ride.create.geoCoding.confirm')}
                                 onPress={applySuggestion}
                                 style={{ flex: 1, marginLeft: 8 }}
                             />

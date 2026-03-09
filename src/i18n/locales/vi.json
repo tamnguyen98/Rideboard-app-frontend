@@ -138,6 +138,12 @@
                 "link": "Link bản đồ",
                 "coords": "Tọa độ"
             },
+            "geoCoding": {
+                "verificationTitle": "Xác minh vị trí",
+                "verificationMessage": "Chúng tôi đã tìm thấy một địa điểm khớp với đầu vào của bạn. Vui lòng xác minh nó có chính xác không.",
+                "confirm": "Xác nhận",
+                "cancel": "Chỉnh sửa thủ công"
+            },
             "validation": {
                 "nameRequired": "Tên chuyến đi là bắt buộc",
                 "descriptionRequired": "Mô tả là bắt buộc",
