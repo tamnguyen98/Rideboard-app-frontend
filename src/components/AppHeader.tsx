@@ -80,15 +80,19 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     };
 
     return (
-        <View style={[styles.safeArea, { backgroundColor: theme.colors.background.elevated, paddingTop: insets.top }]}>
+        <View style={[styles.safeArea, { backgroundColor: theme.colors.background.base, paddingTop: insets.top }]}>
             <View style={styles.container}>
                 <View style={styles.content}>
-                    {/* Left: Back button */}
+                    {/* Left: Back button or App Name */}
                     <View style={styles.leftButtons}>
-                        {canGoBack && (
+                        {canGoBack ? (
                             <TouchableOpacity style={styles.iconButton} onPress={onGoBack}>
                                 <Ionicons name="arrow-back" size={24} color={theme.colors.text.primary} />
                             </TouchableOpacity>
+                        ) : (
+                            <Text style={[styles.appName, { color: theme.colors.primary.base }]}>
+                                {t('common.appName')}
+                            </Text>
                         )}
                     </View>
 
@@ -172,6 +176,11 @@ const styles = StyleSheet.create({
     iconButton: {
         padding: 8,
         marginLeft: 8,
+    },
+    appName: {
+        fontSize: 22,
+        fontWeight: 'bold',
+        letterSpacing: 0.5,
     },
     modalHeader: {
         flexDirection: 'row',
