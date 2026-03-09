@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { NavigationContainer, createNavigationContainerRef, NavigationState } from '@react-navigation/native';
+import { NavigationContainer, NavigationState } from '@react-navigation/native';
+import { navigationRef } from './navigationRef';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -23,8 +24,7 @@ import { AppHeader } from '@/components';
 const Tab = createBottomTabNavigator();
 const RootStack = createNativeStackNavigator();
 
-// Ref accessible from anywhere for imperative goBack() without needing a hook
-export const navigationRef = createNavigationContainerRef();
+
 
 /** Walk a NavigationState tree to find the deepest active route. */
 function getActiveRoute(state: NavigationState | undefined): { name: string; params?: object } | null {

@@ -9,7 +9,7 @@ import { RideEventCard } from '@/components/RideEventCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { RideEventDto } from '@/types/dtos';
 import { RatingStars, EditProfileForm } from '@/components';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -17,20 +17,10 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 export const ProfileScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const navigation = useNavigation();
-    const route = useRoute<any>();
+    const navigation = useNavigation<any>();
     const [activeTab, setActiveTab] = useState<'HOSTED' | 'ATTENDED'>('HOSTED');
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
     const [isGuest, setIsGuest] = useState(true);
-
-    useEffect(() => {
-        // Handle openEdit from header redirect
-        if (route.params?.openEdit) {
-            setIsEditModalVisible(true);
-            // Clear the param so it doesn't re-open on every render
-            navigation.setParams({ openEdit: undefined } as any);
-        }
-    }, [route.params?.openEdit, navigation]);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {

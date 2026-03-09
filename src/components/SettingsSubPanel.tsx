@@ -11,7 +11,7 @@ import {
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { navigationRef } from '@/navigation/navigationRef';
 import { auth } from '@/services';
 
 interface SettingsSubPanelProps {
@@ -27,25 +27,28 @@ export const SettingsSubPanel: React.FC<SettingsSubPanelProps> = ({
 }) => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const navigation = useNavigation<any>();
     const user = auth.currentUser;
 
     const handleSignOut = async () => {
         try {
             await auth.signOut();
             onClose();
-            // Reset to Feed after logout
-            navigation.reset({
-                index: 0,
-                routes: [{ name: 'MainTabs' }],
-            });
+            // Reset to Feed after logout using global ref
+            if (navigationRef.isReady()) {
+                navigationRef.reset({
+                    index: 0,
+                    routes: [{ name: 'MainTabs' }],
+                });
+            }
         } catch (error) {
             console.error('Sign out failed', error);
         }
     };
 
     const handleSignIn = () => {
-        navigation.navigate('Login');
+        if (navigationRef.isReady()) {
+            navigationRef.navigate('Login' as any);
+        }
         onClose();
     };
 

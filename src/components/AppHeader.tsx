@@ -6,12 +6,21 @@ import {
     Platform,
     Share,
     Alert,
+    Modal,
+    SafeAreaView,
+    Text,
 } from 'react-native';
 import { useTheme } from '@/theme';
 import { Ionicons } from '@expo/vector-icons';
 import { SettingsSubPanel } from './SettingsSubPanel';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { API_BASE_URL } from '@/config';
+import { navigationRef } from '@/navigation/navigationRef';
+import { EditProfileForm } from './EditProfileForm';
+import { useQuery } from '@tanstack/react-query';
+import { profileService } from '@/services/profileService';
+import { useTranslation } from 'react-i18next';
+import { auth } from '@/services';
 
 interface AppHeaderProps {
     onEditProfile?: () => void;
@@ -34,11 +43,23 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
     const insets = useSafeAreaInsets();
     const { theme } = useTheme();
+    const { t } = useTranslation();
     const [settingsVisible, setSettingsVisible] = useState(false);
+    const [isEditProfileVisible, setIsEditProfileVisible] = useState(false);
+    const user = auth.currentUser;
+
+    const { data: profile } = useQuery({
+        queryKey: ['myProfile'],
+        queryFn: profileService.getMyProfile,
+        enabled: !!user,
+    });
 
     const handleEditProfile = () => {
         if (onEditProfile) {
             onEditProfile();
+        } else {
+            // Open the global edit profile modal
+            setIsEditProfileVisible(true);
         }
     };
 
@@ -95,6 +116,33 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 onClose={() => setSettingsVisible(false)}
                 onEditProfile={handleEditProfile}
             />
+
+            {/* Global Edit Profile Modal */}
+            <Modal
+                visible={isEditProfileVisible}
+                animationType="slide"
+                transparent={false}
+                onRequestClose={() => setIsEditProfileVisible(false)}
+            >
+                <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+                    <View style={styles.modalHeader}>
+                        <TouchableOpacity onPress={() => setIsEditProfileVisible(false)} style={styles.closeButton}>
+                            <Ionicons name="close" size={28} color={theme.colors.text.primary} />
+                        </TouchableOpacity>
+                        <Text style={[styles.modalTitle, { color: theme.colors.text.primary }]}>
+                            {t('profile.editProfile')}
+                        </Text>
+                        <View style={{ width: 44 }} />
+                    </View>
+                    {profile && (
+                        <EditProfileForm
+                            profile={profile}
+                            onCancel={() => setIsEditProfileVisible(false)}
+                            onSuccess={() => setIsEditProfileVisible(false)}
+                        />
+                    )}
+                </SafeAreaView>
+            </Modal>
         </View>
     );
 };
@@ -124,5 +172,19 @@ const styles = StyleSheet.create({
     iconButton: {
         padding: 8,
         marginLeft: 8,
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+    },
+    closeButton: {
+        padding: 8,
+    },
+    modalTitle: {
+        fontSize: 18,
+        fontWeight: 'bold',
     },
 });
