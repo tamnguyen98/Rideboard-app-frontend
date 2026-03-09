@@ -4,39 +4,83 @@ import {
     StyleSheet,
     TouchableOpacity,
     Platform,
+    Share,
+    Alert,
 } from 'react-native';
 import { useTheme } from '@/theme';
-import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { SettingsSubPanel } from './SettingsSubPanel';
-import { BlurView } from 'expo-blur';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { API_BASE_URL } from '@/config';
 
 interface AppHeaderProps {
     onEditProfile?: () => void;
+    /** True when there is a screen to navigate back to */
+    canGoBack?: boolean;
+    /** Called when the back button is pressed */
+    onGoBack?: () => void;
+    /** True when the current screen is RideDetail */
+    isOnRideDetail?: boolean;
+    /** The rideId of the current RideDetail screen, used for the share action */
+    rideId?: string;
 }
 
-export const AppHeader: React.FC<AppHeaderProps> = ({ onEditProfile }) => {
+export const AppHeader: React.FC<AppHeaderProps> = ({
+    onEditProfile,
+    canGoBack = false,
+    onGoBack,
+    isOnRideDetail = false,
+    rideId,
+}) => {
+    const insets = useSafeAreaInsets();
     const { theme } = useTheme();
-    const navigation = useNavigation<any>();
     const [settingsVisible, setSettingsVisible] = useState(false);
 
     const handleEditProfile = () => {
         if (onEditProfile) {
             onEditProfile();
-        } else {
-            // If not on Profile screen, navigate there
-            navigation.navigate('Profile', { openEdit: true });
+        }
+    };
+
+    const handleShare = async () => {
+        if (!rideId) return;
+        const shareUrl = `${API_BASE_URL}/ride/${rideId}`;
+        const message = `Check out this ride event on RideBoard!\n\n${shareUrl}`;
+        try {
+            await Share.share({
+                message,
+                url: Platform.OS === 'ios' ? shareUrl : undefined,
+            });
+        } catch (error: any) {
+            if (error.message !== 'cancelled') {
+                Alert.alert('Error', error.message);
+            }
         }
     };
 
     return (
-        <View style={[styles.safeArea, { backgroundColor: theme.colors.background.elevated }]}>
+        <View style={[styles.safeArea, { backgroundColor: theme.colors.background.elevated, paddingTop: insets.top }]}>
             <View style={styles.container}>
                 <View style={styles.content}>
+                    {/* Left: Back button */}
+                    <View style={styles.leftButtons}>
+                        {canGoBack && (
+                            <TouchableOpacity style={styles.iconButton} onPress={onGoBack}>
+                                <Ionicons name="arrow-back" size={24} color={theme.colors.text.primary} />
+                            </TouchableOpacity>
+                        )}
+                    </View>
+
                     <View style={{ flex: 1 }} />
+
+                    {/* Right: Share (RideDetail only) + Notifications + Settings */}
                     <View style={styles.rightButtons}>
-                        <TouchableOpacity style={styles.iconButton} onPress={() => {/* Notifications placeholder */ }}>
+                        {isOnRideDetail && rideId && (
+                            <TouchableOpacity style={styles.iconButton} onPress={handleShare}>
+                                <Ionicons name="share-outline" size={24} color={theme.colors.text.primary} />
+                            </TouchableOpacity>
+                        )}
+                        <TouchableOpacity style={styles.iconButton} onPress={() => { /* Notifications placeholder */ }}>
                             <Ionicons name="notifications-outline" size={24} color={theme.colors.text.primary} />
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.iconButton} onPress={() => setSettingsVisible(true)}>
@@ -68,6 +112,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         paddingHorizontal: 16,
+    },
+    leftButtons: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     rightButtons: {
         flexDirection: 'row',

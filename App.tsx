@@ -6,7 +6,7 @@ import { ThemeProvider } from './src/theme';
 import './src/i18n'; // Initialize i18n
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 const queryClient = new QueryClient();
 
@@ -14,14 +14,14 @@ function App() {
     return (
 
         <SafeAreaProvider>
-            <SafeAreaView style={styles.container}>
+            <View style={styles.container}>
                 <QueryClientProvider client={queryClient}>
                     <ThemeProvider>
                         <StatusBar style="light" />
                         <AppNavigator />
                     </ThemeProvider>
                 </QueryClientProvider>
-            </SafeAreaView>
+            </View>
         </SafeAreaProvider>
     );
 }
@@ -29,7 +29,7 @@ function App() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: '#0E0E11', // Matches your dark theme
     },
     header: {
         height: 60,

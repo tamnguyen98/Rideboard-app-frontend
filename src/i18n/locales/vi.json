@@ -29,7 +29,8 @@
         "continueWithFacebook": "Tiếp tục với Facebook",
         "continueWithApple": "Tiếp tục với Apple",
         "skipForNow": "Bỏ qua lúc này",
-        "pleaseEnterEmailPassword": "Vui lòng nhập email và mật khẩu"
+        "pleaseEnterEmailPassword": "Vui lòng nhập email và mật khẩu",
+        "loginToRsvp": "Đăng nhập để xác nhận tham gia"
     },
     "navigation": {
         "feed": "Bảng tin",
@@ -131,6 +132,12 @@
             "category": "Loại sự kiện",
             "categoryRide": "Chuyến đi",
             "categorySocial": "Xã hội",
+            "locationEntryMode": "Chọn phương thức nhập vị trí",
+            "locationMode": {
+                "address": "Địa chỉ",
+                "link": "Link bản đồ",
+                "coords": "Tọa độ"
+            },
             "validation": {
                 "nameRequired": "Tên chuyến đi là bắt buộc",
                 "descriptionRequired": "Mô tả là bắt buộc",

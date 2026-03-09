@@ -29,7 +29,8 @@
         "continueWithFacebook": "Continue with Facebook",
         "continueWithApple": "Continue with Apple",
         "skipForNow": "Skip for now",
-        "pleaseEnterEmailPassword": "Please enter email and password"
+        "pleaseEnterEmailPassword": "Please enter email and password",
+        "loginToRsvp": "Login to RSVP"
     },
     "navigation": {
         "feed": "Feed",
@@ -131,6 +132,12 @@
             "category": "Event Category",
             "categoryRide": "Ride",
             "categorySocial": "Social",
+            "locationEntryMode": "Location Selector",
+            "locationMode": {
+                "address": "Address",
+                "link": "Map Link",
+                "coords": "Coordinates"
+            },
             "validation": {
                 "nameRequired": "Ride Name is required",
                 "descriptionRequired": "Description is required",

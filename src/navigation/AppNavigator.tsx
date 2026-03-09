@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef, NavigationState } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -17,40 +16,37 @@ import {
     RideEventDetailScreen,
     SearchScreen,
 } from '@/screens';
+import { View } from 'react-native';
+import { AppHeader } from '@/components';
 
-const FeedStack = createNativeStackNavigator();
+// ─── Navigator instances (module-level, stable) ───────────────────────────────
 const Tab = createBottomTabNavigator();
 const RootStack = createNativeStackNavigator();
 
-import { AppHeader, GuestWarningBanner } from '@/components';
+// Ref accessible from anywhere for imperative goBack() without needing a hook
+export const navigationRef = createNavigationContainerRef();
 
-export const AppNavigator: React.FC = () => {
+/** Walk a NavigationState tree to find the deepest active route. */
+function getActiveRoute(state: NavigationState | undefined): { name: string; params?: object } | null {
+    if (!state) return null;
+    const route = state.routes[state.index ?? 0];
+    if (route.state) return getActiveRoute(route.state as NavigationState);
+    return { name: route.name, params: route.params as object | undefined };
+}
+
+// ─── MainTabs — STABLE top-level component ────────────────────────────────────
+// IMPORTANT: Must be defined outside AppNavigator so its identity never changes
+// between renders. Defining it inside AppNavigator would make React Navigation
+// treat it as a new component on every re-render, remounting the tab subtree.
+const MainTabs: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const [user, setUser] = useState<User | null>(null);
-    const [isSkipped, setIsSkipped] = useState(false);
-    const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setUser(currentUser);
-            if (currentUser) {
-                setIsSkipped(false); // Reset skip if user logs in
-            }
-            setLoading(false);
-        });
-
-        return unsubscribe;
-    }, []);
-
-    if (loading) {
-        return null;
-    }
-
-    const MainTabs = () => (
+    return (
         <Tab.Navigator
             screenOptions={({ route }) => ({
                 headerShown: false,
+                unmountOnBlur: false,
                 tabBarStyle: {
                     backgroundColor: theme.colors.background.elevated,
                     borderTopColor: theme.colors.border.subtle,
@@ -78,62 +74,63 @@ export const AppNavigator: React.FC = () => {
                 },
             })}
         >
-            <Tab.Screen
-                name="Feed"
-                component={FeedScreen}
-                options={{ tabBarLabel: t('navigation.feed') }}
-            />
-            <Tab.Screen
-                name="CreateRide"
-                component={CreateRideScreen}
-                options={{ tabBarLabel: t('navigation.createRide') }}
-            />
-            <Tab.Screen
-                name="Search"
-                component={SearchScreen}
-                options={{ tabBarLabel: t('navigation.search') }}
-            />
-            <Tab.Screen
-                name="Profile"
-                component={ProfileScreen}
-                options={{ tabBarLabel: t('navigation.profile') }}
-            />
+            <Tab.Screen name="Feed" component={FeedScreen} options={{ tabBarLabel: t('navigation.feed') }} />
+            <Tab.Screen name="CreateRide" component={CreateRideScreen} options={{ tabBarLabel: t('navigation.createRide') }} />
+            <Tab.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: t('navigation.search') }} />
+            <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t('navigation.profile') }} />
         </Tab.Navigator>
     );
+};
+
+// ─── AppNavigator ─────────────────────────────────────────────────────────────
+export const AppNavigator: React.FC = () => {
+    const { theme } = useTheme();
+    const [user, setUser] = useState<User | null>(null);
+    const [isSkipped, setIsSkipped] = useState(false);
+    const [loading, setLoading] = useState(true);
+
+    // Derived nav state for AppHeader — updated via onStateChange, not hooks
+    const [canGoBack, setCanGoBack] = useState(false);
+    const [isOnRideDetail, setIsOnRideDetail] = useState(false);
+    const [rideDetailId, setRideDetailId] = useState<string | undefined>(undefined);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+            if (currentUser) setIsSkipped(false);
+            setLoading(false);
+        });
+        return unsubscribe;
+    }, []);
+
+    const handleNavStateChange = (state: NavigationState | undefined) => {
+        setCanGoBack(navigationRef.isReady() ? navigationRef.canGoBack() : false);
+        const active = getActiveRoute(state);
+        setIsOnRideDetail(active?.name === 'RideDetail');
+        setRideDetailId(
+            active?.name === 'RideDetail' ? (active.params as any)?.rideId : undefined
+        );
+    };
+
+    if (loading) return null;
 
     return (
-        <NavigationContainer>
+        <NavigationContainer ref={navigationRef} onStateChange={handleNavStateChange}>
             {!user && !isSkipped ? (
                 <LoginScreen onSkip={() => setIsSkipped(true)} />
             ) : (
                 <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
-                    <AppHeader />
-                    <RootStack.Navigator
-                        screenOptions={{
-                            headerStyle: { backgroundColor: theme.colors.background.elevated },
-                            headerTintColor: theme.colors.text.primary,
-                            headerTitleStyle: { fontWeight: 'bold' },
-                        }}
-                    >
-                        <RootStack.Screen
-                            name="MainTabs"
-                            component={MainTabs}
-                            options={{ headerShown: false }}
-                        />
-                        <RootStack.Screen
-                            name="RideDetail"
-                            component={RideEventDetailScreen}
-                            options={{ title: t('ride.detail.title') || 'Ride Details' }}
-                        />
-                        <RootStack.Screen
-                            name="Login"
-                            component={LoginScreen}
-                        />
-                        <RootStack.Screen
-                            name="EditRide"
-                            component={CreateRideScreen}
-                            options={{ title: t('ride.edit.title') || 'Edit Ride' }}
-                        />
+                    <AppHeader
+                        canGoBack={canGoBack}
+                        isOnRideDetail={isOnRideDetail}
+                        rideId={rideDetailId}
+                        onGoBack={() => navigationRef.isReady() && navigationRef.goBack()}
+                    />
+                    <RootStack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true }}>
+                        <RootStack.Screen name="MainTabs" component={MainTabs} />
+                        <RootStack.Screen name="RideDetail" component={RideEventDetailScreen} />
+                        <RootStack.Screen name="Login" component={LoginScreen} />
+                        <RootStack.Screen name="EditRide" component={CreateRideScreen} />
                     </RootStack.Navigator>
                 </View>
             )}

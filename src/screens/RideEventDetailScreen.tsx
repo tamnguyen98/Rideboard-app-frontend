@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform, Dimensions, ActivityIndicator, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, Alert, Platform, Dimensions, ActivityIndicator, Linking, Share } from 'react-native';
 import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -15,12 +15,15 @@ import { EventCategory } from '@/types/dtos';
 import { buildAddressString } from '@/utils/locationUtils';
 import { getRideStatusLabel, isRideActive } from '@/utils/eventUtils';
 import { onAuthStateChanged, User } from 'firebase/auth';
+import { API_BASE_URL } from '@/config';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type RideDetailScreenRouteProp = RouteProp<{ params: { rideId: string } }, 'params'>;
 
 const { width } = Dimensions.get('window');
 
 export const RideEventDetailScreen: React.FC = () => {
+    const insets = useSafeAreaInsets();
     const { theme } = useTheme();
     const { t } = useTranslation();
     const route = useRoute<any>();
@@ -96,6 +99,29 @@ export const RideEventDetailScreen: React.FC = () => {
             Alert.alert(t('common.success'), t('ride.archive.success'));
         },
     });
+
+    const handleShare = async () => {
+        if (!ride) return;
+
+        const shareUrl = `${API_BASE_URL}/ride/${ride.id}`;
+        const message = `Check out this ride event on RideBoard!\n\nRide Details:\n${ride.title}\n\n${shareUrl}`;
+
+        try {
+            await Share.share({
+                message,
+                url: Platform.OS === 'ios' ? shareUrl : undefined,
+                title: ride.title,
+            });
+        } catch (error: any) {
+            console.error('Share failed', error);
+            // No alert for cancel, only for real errors
+            if (error.message !== 'cancelled') {
+                Alert.alert(t('common.error'), error.message);
+            }
+        }
+    };
+
+
 
     if (isLoading || !ride) {
         return (
@@ -372,6 +398,7 @@ export const RideEventDetailScreen: React.FC = () => {
                 {
                     backgroundColor: theme.colors.background.elevated,
                     borderTopColor: theme.colors.border.subtle,
+                    paddingBottom: insets.bottom,
                 }
             ]}>
                 {profile?.id === ride.host.id ? (

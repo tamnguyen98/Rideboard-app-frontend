@@ -10,14 +10,12 @@ import {
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
 import { auth } from '@/services';
 import { onAuthStateChanged } from 'firebase/auth';
 
 export const GuestWarningBanner: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const navigation = useNavigation<any>();
     const [isVisible, setIsVisible] = useState(false);
     const [fadeAnim] = useState(new Animated.Value(0));
 

@@ -29,7 +29,8 @@
         "continueWithFacebook": "Continuar con Facebook",
         "continueWithApple": "Continuar con Apple",
         "skipForNow": "Saltar por ahora",
-        "pleaseEnterEmailPassword": "Por favor ingresa correo y contraseña"
+        "pleaseEnterEmailPassword": "Por favor ingresa correo y contraseña",
+        "loginToRsvp": "Inicia sesión para confirmar asistencia"
     },
     "navigation": {
         "feed": "Feed",
@@ -131,6 +132,12 @@
             "category": "Categoría del Evento",
             "categoryRide": "Ruta",
             "categorySocial": "Social",
+            "locationEntryMode": "Selector de ubicación",
+            "locationMode": {
+                "address": "Dirección",
+                "link": "Enlace del mapa",
+                "coords": "Coordenadas"
+            },
             "validation": {
                 "nameRequired": "El nombre es obligatorio",
                 "descriptionRequired": "La descripción es obligatoria",

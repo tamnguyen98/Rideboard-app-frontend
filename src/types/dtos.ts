@@ -81,8 +81,8 @@ export interface CreateRideEventDto {
     meetupTimeUtc: string;
     kickoffTimeUtc: string | null; // null for Social events
     endTimeUtc: string;
-    meetupLat: number;
-    meetupLng: number;
+    meetupLat?: number;
+    meetupLng?: number;
     meetupLocationName: string;
     meetupCity: string;
     meetupState: string;

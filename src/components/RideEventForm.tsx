@@ -12,10 +12,23 @@ import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { CreateRideEventDto, UpdateRideEventDto, RideEventDto, EventCategory } from '@/types/dtos';
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { SecondaryButton } from '@/components/SecondaryButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Ionicons } from '@expo/vector-icons';
 import { format, addMinutes, addHours, set } from 'date-fns';
-import { locationCache } from '@/utils/locationUtils';
+import { locationCache, buildAddressString } from '@/utils/locationUtils';
+import { Modal, Alert as RNAlert } from 'react-native';
+
+type LocationMode = 'ADDRESS' | 'LINK' | 'COORDS';
+
+interface SuggestedLocation {
+    city: string;
+    state: string;
+    zip: string;
+    lat?: number;
+    lng?: number;
+    locationName?: string;
+}
 
 interface RideEventFormProps {
     initialData?: RideEventDto;
@@ -111,6 +124,17 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
     const [category, setCategory] = useState<EventCategory>(
         initialData?.category ?? EventCategory.Ride
     );
+
+    // ── Location Entry Mode State ───────────────────────────────────────────
+    const [entryMode, setEntryMode] = useState<LocationMode>('ADDRESS');
+    const [mapLink, setMapLink] = useState('');
+    const [coordsInput, setCoordsInput] = useState(
+        initialData?.meetupLat && initialData?.meetupLng
+            ? `${initialData.meetupLat}, ${initialData.meetupLng}`
+            : ''
+    );
+    const [isVerifyingLocation, setIsVerifyingLocation] = useState(false);
+    const [suggestion, setSuggestion] = useState<SuggestedLocation | null>(null);
 
     // ── Validation State (reactive) ─────────────────────────────────────────
     const [errors, setErrors] = useState<ValidationErrors>({});
@@ -223,6 +247,113 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
         }
     };
 
+    // ── Location Helpers ───────────────────────────────────────────────────
+    const reverseGeocode = async (lat: number, lng: number) => {
+        try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`;
+            const response = await fetch(url, { headers: { 'User-Agent': 'RideBoard-App' } });
+            const data = await response.json();
+
+            if (data && data.address) {
+                const addr = data.address;
+                const newSuggestion: SuggestedLocation = {
+                    city: addr.city || addr.town || addr.village || addr.suburb || '',
+                    state: addr.state || '',
+                    zip: addr.postcode || '',
+                    lat,
+                    lng,
+                    locationName: addr.road || data.display_name?.split(',')[0] || '',
+                };
+                setSuggestion(newSuggestion);
+                setIsVerifyingLocation(true);
+            } else {
+                RNAlert.alert(t('common.error'), 'Could not find address for these coordinates');
+            }
+        } catch (e) {
+            console.error('Reverse geocoding failed', e);
+            RNAlert.alert(t('common.error'), 'Failed to reverse geocode');
+        }
+    };
+
+    const handleLinkParse = async () => {
+        if (!mapLink.trim()) return;
+
+        let targetUrl = mapLink;
+
+        // Handle short links (maps.app.goo.gl)
+        if (mapLink.includes('goo.gl')) {
+            try {
+                // id="todo_shortlink"
+                // TODO: Short Google Maps links cannot be resolved reliably client-side 
+                // if the final URL contains coordinates in the path but fetch() doesn't expose it.
+                // Requires backend URL expansion or paid geocoding service.
+                const response = await fetch(mapLink, { method: 'HEAD', redirect: 'follow' });
+                // In some RN versions, response.url is the final destination.
+                if (response.url && response.url !== mapLink) {
+                    targetUrl = response.url;
+                }
+            } catch (e) {
+                console.warn('Could not resolve short link', e);
+            }
+        }
+
+        // Extract lat, lng from common maps links
+        const coordMatch = targetUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+            targetUrl.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/) ||
+            targetUrl.match(/[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/);
+
+        if (coordMatch) {
+            const lat = parseFloat(coordMatch[1]);
+            const lng = parseFloat(coordMatch[2]);
+            await reverseGeocode(lat, lng);
+        } else {
+            RNAlert.alert(
+                t('common.error'),
+                'Could not extract coordinates from link. Ensure it is a direct Google/Apple maps link (e.g. includes @lat,long).'
+            );
+        }
+    };
+
+    const handleCoordsSubmit = async () => {
+        // Parse input: "lat, lng" or "lat lng"
+        const parts = coordsInput.split(/[,\s]+/).filter(Boolean);
+        if (parts.length < 2) {
+            RNAlert.alert(t('common.error'), 'Please enter both latitude and longitude (e.g. 40.71, -74.00)');
+            return;
+        }
+
+        const lat = parseFloat(parts[0]);
+        const lng = parseFloat(parts[1]);
+
+        if (isNaN(lat) || isNaN(lng)) {
+            RNAlert.alert(t('common.error'), 'Invalid coordinate format');
+            return;
+        }
+
+        // Validation
+        if (lat < -90 || lat > 90) {
+            RNAlert.alert(t('common.error'), 'Latitude must be between -90 and 90');
+            return;
+        }
+        if (lng < -180 || lng > 180) {
+            RNAlert.alert(t('common.error'), 'Longitude must be between -180 and 180');
+            return;
+        }
+
+        await reverseGeocode(lat, lng);
+    };
+
+    const applySuggestion = () => {
+        if (suggestion) {
+            setCity(suggestion.city);
+            setState(suggestion.state);
+            setPostalCode(suggestion.zip);
+            if (suggestion.locationName) setLocationName(suggestion.locationName);
+            setIsVerifyingLocation(false);
+            setEntryMode('ADDRESS'); // Switch back to address to show results
+        }
+    };
+
     const openPicker = (field: 'meetup' | 'kickoff' | 'end') => {
         setActiveField(field);
         setPickerMode('date');
@@ -246,8 +377,8 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
             // Rule: Social events must send null, not undefined
             kickoffTimeUtc: category === EventCategory.Social ? null : kickoffTime.toISOString(),
             endTimeUtc: endTime.toISOString(),
-            meetupLat: 0,
-            meetupLng: 0,
+            meetupLat: suggestion?.lat || (entryMode === 'COORDS' ? parseFloat(coordsInput.split(/[,\s]+/)[0]) : 0),
+            meetupLng: suggestion?.lng || (entryMode === 'COORDS' ? parseFloat(coordsInput.split(/[,\s]+/)[1]) : 0),
             meetupLocationName: locationName,
             meetupCity: city,
             meetupState: state,
@@ -312,25 +443,101 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
             />
             {renderError('description')}
 
-            {/* ── Location ── */}
-            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.create.location')}</Text>
-            <TextInput
-                style={[inputStyle, errors.location && { borderColor: theme.colors.error.base, borderWidth: 1 }]}
-                value={locationName}
-                onChangeText={(text) => {
-                    setLocationName(text);
-                    setTouched(true);
-                    const match = text.match(/^(.+?),\s*(.+?),\s*([A-Z]{2})(?:,?\s+|\s*)(\d{5}(?:-\d{4})?)?(?:,?\s*USA)?$/i);
-                    if (match) {
-                        const [, , cityPart, statePart, zipPart] = match;
-                        if (cityPart) setCity(cityPart.trim());
-                        if (statePart) setState(statePart.trim().toUpperCase());
-                        if (zipPart) setPostalCode(zipPart.trim());
-                    }
-                }}
-                placeholder={t('ride.create.locationPlaceholder')}
-                placeholderTextColor={theme.colors.text.muted}
-            />
+            {/* ── Location Entry Mode Selector ── */}
+            <Text style={[styles.sectionLabel, { color: theme.colors.text.secondary }]}>
+                {t('ride.create.locationEntryMode')}
+            </Text>
+            <View style={styles.chipRow}>
+                {(['ADDRESS', 'LINK', 'COORDS'] as LocationMode[]).map((mode) => (
+                    <TouchableOpacity
+                        key={mode}
+                        style={[
+                            styles.modeChip,
+                            {
+                                backgroundColor: entryMode === mode ? theme.colors.primary.base : theme.colors.background.card,
+                                borderColor: theme.colors.border.subtle,
+                            }
+                        ]}
+                        onPress={() => setEntryMode(mode)}
+                    >
+                        <Text style={[
+                            styles.chipText,
+                            { color: entryMode === mode ? theme.colors.primary.textOn : theme.colors.text.muted }
+                        ]}>
+                            {t(`ride.create.locationMode.${mode.toLowerCase()}`)}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+
+            {/* ── Mode Specific Inputs ── */}
+            <View style={{ marginBottom: 16 }}>
+                {entryMode === 'ADDRESS' && (
+                    <>
+                        <Text style={[styles.label, { color: theme.colors.text.secondary }]}>{t('ride.create.location')}</Text>
+                        <TextInput
+                            style={[inputStyle, errors.location && { borderColor: theme.colors.error.base, borderWidth: 1 }]}
+                            value={locationName}
+                            onChangeText={(text) => {
+                                setLocationName(text);
+                                setTouched(true);
+                                const match = text.match(/^(.+?),\s*(.+?),\s*([A-Z]{2})(?:,?\s+|\s*)(\d{5}(?:-\d{4})?)?(?:,?\s*USA)?$/i);
+                                if (match) {
+                                    let [full, streetPart, cityPart, statePart, zipPart] = match;
+                                    if (cityPart) setCity(cityPart.trim());
+                                    if (statePart) setState(statePart.trim().toUpperCase());
+                                    if (zipPart) setPostalCode(zipPart.trim());
+
+                                    // NEW: Remove city, state, zip from locationName
+                                    setLocationName(streetPart.trim());
+                                }
+                            }}
+                            placeholder={t('ride.create.locationPlaceholder')}
+                            placeholderTextColor={theme.colors.text.muted}
+                        />
+                    </>
+                )}
+
+                {entryMode === 'LINK' && (
+                    <View>
+                        <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Map Link</Text>
+                        <View style={styles.inputWithAction}>
+                            <TextInput
+                                style={[inputStyle, { flex: 1, marginBottom: 0 }]}
+                                value={mapLink}
+                                onChangeText={setMapLink}
+                                placeholder="Paste Google/Apple Maps link"
+                                placeholderTextColor={theme.colors.text.muted}
+                            />
+                            <TouchableOpacity
+                                style={[styles.actionButton, { backgroundColor: theme.colors.primary.base }]}
+                                onPress={handleLinkParse}
+                            >
+                                <Ionicons name="arrow-forward" size={20} color={theme.colors.primary.textOn} />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                )}
+
+                {entryMode === 'COORDS' && (
+                    <View>
+                        <Text style={[styles.label, { color: theme.colors.text.secondary }]}>Coordinates (Lat, Lng)</Text>
+                        <TextInput
+                            style={inputStyle}
+                            value={coordsInput}
+                            onChangeText={setCoordsInput}
+                            placeholder="e.g. 40.7128, -74.0060"
+                            placeholderTextColor={theme.colors.text.muted}
+                        />
+                        <PrimaryButton
+                            title="Lookup Address"
+                            onPress={handleCoordsSubmit}
+                            style={{ marginTop: 8 }}
+                        />
+                    </View>
+                )}
+            </View>
+
             {renderError('location')}
 
             <View style={styles.inputRow}>
@@ -503,6 +710,42 @@ export const RideEventForm: React.FC<RideEventFormProps> = ({
                 disabled={touched && hasErrors(errors)}
                 style={{ marginTop: 24, marginBottom: 40 }}
             />
+
+            {/* ── Location Verification Modal ── */}
+            <Modal
+                visible={isVerifyingLocation}
+                transparent={true}
+                animationType="fade"
+            >
+                <View style={styles.modalOverlay}>
+                    <View style={[styles.modalContent, { backgroundColor: theme.colors.background.elevated }]}>
+                        <Text style={[styles.modalTitle, { color: theme.colors.text.primary }]}>
+                            Verify Location
+                        </Text>
+                        <Text style={[styles.modalText, { color: theme.colors.text.secondary }]}>
+                            We found the following address for those coordinates. Is this correct?
+                        </Text>
+
+                        <View style={[styles.suggestionBox, { backgroundColor: theme.colors.background.card }]}>
+                            <Text style={{ color: theme.colors.text.primary, fontWeight: 'bold' }}>{suggestion?.locationName}</Text>
+                            <Text style={{ color: theme.colors.text.secondary }}>{suggestion?.city}, {suggestion?.state} {suggestion?.zip}</Text>
+                        </View>
+
+                        <View style={styles.modalActions}>
+                            <SecondaryButton
+                                title="Edit Manually"
+                                onPress={() => setIsVerifyingLocation(false)}
+                                style={{ flex: 1, marginRight: 8 }}
+                            />
+                            <PrimaryButton
+                                title="Confirm"
+                                onPress={applySuggestion}
+                                style={{ flex: 1, marginLeft: 8 }}
+                            />
+                        </View>
+                    </View>
+                </View>
+            </Modal>
         </ScrollView>
     );
 };
@@ -539,6 +782,61 @@ const styles = StyleSheet.create({
     multiline: {
         height: 100,
         textAlignVertical: 'top',
+    },
+    chipRow: {
+        flexDirection: 'row',
+        gap: 8,
+        marginBottom: 8,
+    },
+    modeChip: {
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 20,
+        borderWidth: 1,
+    },
+    chipText: {
+        fontSize: 12,
+        fontWeight: '600',
+    },
+    inputWithAction: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    actionButton: {
+        width: 48,
+        height: 48,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        justifyContent: 'center',
+        padding: 20,
+    },
+    modalContent: {
+        borderRadius: 20,
+        padding: 24,
+    },
+    modalTitle: {
+        fontSize: 20,
+        fontWeight: 'bold',
+        marginBottom: 12,
+    },
+    modalText: {
+        fontSize: 14,
+        lineHeight: 20,
+        marginBottom: 20,
+    },
+    suggestionBox: {
+        padding: 16,
+        borderRadius: 12,
+        marginBottom: 24,
+    },
+    modalActions: {
+        flexDirection: 'row',
     },
     timePicker: {
         flexDirection: 'row',
