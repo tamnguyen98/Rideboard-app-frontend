@@ -17,8 +17,9 @@ import {
     RideEventDetailScreen,
     SearchScreen,
 } from '@/screens';
-import { View } from 'react-native';
+import { View, TouchableOpacity, GestureResponderEvent } from 'react-native';
 import { AppHeader } from '@/components';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 // ─── Navigator instances (module-level, stable) ───────────────────────────────
 const Tab = createBottomTabNavigator();
@@ -41,6 +42,14 @@ function getActiveRoute(state: NavigationState | undefined): { name: string; par
 const MainTabs: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
+    const [user, setUser] = useState<User | null>(auth.currentUser);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (u) => setUser(u));
+        return unsubscribe;
+    }, []);
+
+    const isGuest = !user;
 
     return (
         <Tab.Navigator
@@ -70,12 +79,41 @@ const MainTabs: React.FC = () => {
                         iconName = 'help';
                     }
 
-                    return <Ionicons name={iconName} size={size} color={color} />;
+                    const opacity = (route.name === 'CreateRide' && isGuest) ? 0.4 : 1;
+                    return <Ionicons name={iconName} size={size} color={color} style={{ opacity }} />;
+                },
+                tabBarLabelStyle: {
+                    opacity: (route.name === 'CreateRide' && isGuest) ? 0.4 : 1,
                 },
             })}
         >
             <Tab.Screen name="Feed" component={FeedScreen} options={{ tabBarLabel: t('navigation.feed') }} />
-            <Tab.Screen name="CreateRide" component={CreateRideScreen} options={{ tabBarLabel: t('navigation.createRide') }} />
+            <Tab.Screen
+                name="CreateRide"
+                component={CreateRideScreen}
+                options={{
+                    tabBarLabel: t('navigation.createRide'),
+                    tabBarButton: (props) => {
+                        const { style, children, onPress, ...rest } = props;
+                        return (
+                            <TouchableOpacity
+                                style={style}
+                                disabled={isGuest}
+                                activeOpacity={isGuest ? 1 : 0.7}
+                                onPress={(e: GestureResponderEvent) => {
+                                    if (isGuest) {
+                                        e.preventDefault();
+                                    } else if (onPress) {
+                                        onPress(e);
+                                    }
+                                }}
+                            >
+                                {children}
+                            </TouchableOpacity>
+                        );
+                    }
+                }}
+            />
             <Tab.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: t('navigation.search') }} />
             <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t('navigation.profile') }} />
         </Tab.Navigator>
@@ -84,6 +122,7 @@ const MainTabs: React.FC = () => {
 
 // ─── AppNavigator ─────────────────────────────────────────────────────────────
 export const AppNavigator: React.FC = () => {
+    const insets = useSafeAreaInsets();
     const { theme } = useTheme();
     const [user, setUser] = useState<User | null>(null);
     const [isSkipped, setIsSkipped] = useState(false);
