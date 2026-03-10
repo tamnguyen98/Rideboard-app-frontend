@@ -153,17 +153,40 @@ export const RideEventDetailScreen: React.FC = () => {
     };
 
     const handleOpenMap = () => {
-        const scheme = Platform.select({ ios: 'maps:0,0?q=', android: 'geo:0,0?q=' });
-        const addressString = buildAddressString({
-            street: ride.meetupLocationName,
-            city: ride.meetupCity,
-            state: ride.meetupState,
-            zip: ride.meetupPostalCode,
-            country: ride.meetupCountry,
-        });
-        const encodedAddress = encodeURIComponent(addressString);
-        const url = Platform.select({ ios: `${scheme}${encodedAddress}`, android: `${scheme}${encodedAddress}` });
-        Linking.openURL(url!);
+        const { meetupLat, meetupLng, meetupLocationName } = ride;
+        // Check if we have valid coordinates (avoiding 0,0 which is usually a default/missing value)
+        const hasCoords = meetupLat != null && meetupLng != null && (meetupLat !== 0 || meetupLng !== 0);
+
+        let url = '';
+        if (hasCoords) {
+            if (Platform.OS === 'ios') {
+                // Apple Maps: ll for center, q for the marker/label
+                url = `maps:0,0?q=${encodeURIComponent(meetupLocationName)}&ll=${meetupLat},${meetupLng}`;
+            } else {
+                // Google Maps: q=lat,lng(label) for precise coordinate with a name
+                url = `geo:0,0?q=${meetupLat},${meetupLng}(${encodeURIComponent(meetupLocationName)})`;
+            }
+        } else {
+            const addressString = buildAddressString({
+                street: ride.meetupLocationName,
+                city: ride.meetupCity,
+                state: ride.meetupState,
+                zip: ride.meetupPostalCode,
+                country: ride.meetupCountry,
+            });
+            const encodedAddress = encodeURIComponent(addressString);
+            url = Platform.select({
+                ios: `maps:0,0?q=${encodedAddress}`,
+                android: `geo:0,0?q=${encodedAddress}`,
+            }) || '';
+        }
+
+        if (url) {
+            Linking.openURL(url).catch((err) => {
+                console.error('Failed to open maps', err);
+                Alert.alert(t('common.error'), t('ride.detail.mapOpenError') || 'Could not open map application');
+            });
+        }
     };
 
     // Category badge label & variant
@@ -305,30 +328,65 @@ export const RideEventDetailScreen: React.FC = () => {
                  */}
                 <View style={styles.islandsRow}>
                     {/* Island 1: Meetup Time — always shown */}
-                    <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                    <View style={[
+                        styles.infoIslandSmall,
+                        {
+                            backgroundColor: theme.colors.background.elevated,
+                            borderRadius: theme.radius.hero,
+                            alignItems: 'center', // Centers children horizontally
+                            justifyContent: 'center' // Centers children vertically
+                        }
+                    ]}>
                         <Ionicons name="enter-outline" size={24} color={theme.colors.primary.base} />
-                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
-                            {format(new Date(ride.meetupTimeUtc), 'h:mm a')}
+
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary, textAlign: 'center' }]}>
+                            {/* Month/Day Row - Smaller font */}
+                            <Text style={{ fontSize: theme.spacing.smd, lineHeight: 12 }}>
+                                {format(new Date(ride.meetupTimeUtc), "MMM d")}{'\n'}
+                            </Text>
+                            {/* Time Row - Standard size */}
+                            <Text style={{ fontSize: theme.spacing.md, fontWeight: 'bold' }}>
+                                {format(new Date(ride.meetupTimeUtc), "h:mm a")}
+                            </Text>
                         </Text>
-                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.meetupLabel')}</Text>
+
+                        <Text style={[styles.islandLabel, { color: theme.colors.text.muted, textAlign: 'center' }]}>
+                            {t('ride.time.meetupLabel')}
+                        </Text>
                     </View>
 
                     {/* Island 2: Kickoff (Ride) or End Time (Social) */}
                     {isSocial ? (
-                        <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                        <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, alignItems: 'center', justifyContent: 'center' }]}>
                             <Ionicons name="flag-outline" size={24} color={theme.colors.warning.base} />
-                            <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
-                                {format(new Date(ride.endTimeUtc), 'h:mm a')}
+                            <Text style={[styles.islandValue, { color: theme.colors.text.primary, textAlign: 'center' }]}>
+                                <Text style={{ fontSize: theme.spacing.smd, lineHeight: 12 }}>
+                                    {format(new Date(ride.endTimeUtc), "MMM d")}{'\n'}
+                                </Text>
+                                <Text style={{ fontSize: theme.spacing.md, fontWeight: 'bold' }}>
+                                    {format(new Date(ride.endTimeUtc), 'h:mm a')}
+                                </Text>
                             </Text>
-                            <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.endLabel')}</Text>
+                            <Text style={[styles.islandLabel, { color: theme.colors.text.muted, textAlign: 'center' }]}>{t('ride.time.endLabel')}</Text>
                         </View>
                     ) : (
-                        <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
+                        <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, alignItems: 'center', justifyContent: 'center' }]}>
                             <Ionicons name="exit-outline" size={24} color={theme.colors.gold.base} />
-                            <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>
-                                {ride.kickoffTimeUtc ? format(new Date(ride.kickoffTimeUtc), 'h:mm a') : '—'}
+                            <Text style={[styles.islandValue, { color: theme.colors.text.primary, textAlign: 'center' }]}>
+                                {ride.kickoffTimeUtc ? (
+                                    <>
+                                        <Text style={{ fontSize: theme.spacing.smd, lineHeight: 12 }}>
+                                            {format(new Date(ride.kickoffTimeUtc), "MMM d")}{'\n'}
+                                        </Text>
+                                        <Text style={{ fontSize: theme.spacing.md, fontWeight: 'bold' }}>
+                                            {format(new Date(ride.kickoffTimeUtc), 'h:mm a')}
+                                        </Text>
+                                    </>
+                                ) : (
+                                    <Text style={{ fontSize: theme.spacing.md, fontWeight: 'bold' }}>—</Text>
+                                )}
                             </Text>
-                            <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.time.kickoffLabel')}</Text>
+                            <Text style={[styles.islandLabel, { color: theme.colors.text.muted, textAlign: 'center' }]}>{t('ride.time.kickoffLabel')}</Text>
                         </View>
                     )}
 
