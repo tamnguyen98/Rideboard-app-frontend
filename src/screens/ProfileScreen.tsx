@@ -9,30 +9,27 @@ import { RideEventCard } from '@/components/RideEventCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { SecondaryButton } from '@/components/SecondaryButton';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { RideEventDto } from '@/types/dtos';
 import { RatingStars, EditProfileForm } from '@/components';
 import { onAuthStateChanged, User } from 'firebase/auth';
+import { LoginScreen } from './LoginScreen';
 
 export const ProfileScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const navigation = useNavigation<any>();
+    const route = useRoute<any>();
     const [activeTab, setActiveTab] = useState<'HOSTED' | 'ATTENDED'>('HOSTED');
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
     const [isGuest, setIsGuest] = useState(true);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
-            if (!user) {
-                setIsGuest(true);
-                navigation.navigate('Login', { redirectRoute: 'Profile' });
-            } else {
-                setIsGuest(false);
-            }
+            setIsGuest(!user);
         });
         return unsubscribe;
-    }, [navigation]);
+    }, []);
 
     const { data: profile, isLoading: isProfileLoading, refetch: refetchProfile } = useQuery({
         queryKey: ['myProfile'],
@@ -78,7 +75,9 @@ export const ProfileScreen: React.FC = () => {
     const isLoading = isProfileLoading || (activeTab === 'HOSTED' ? isHostedLoading : isAttendedLoading);
     const rides = activeTab === 'HOSTED' ? hostedRides : attendedRides;
 
-    if (isGuest) return null;
+    if (isGuest) {
+        return <LoginScreen onSkip={() => navigation.navigate('Feed')} navigation={navigation} route={route} />;
+    }
 
     return (
         <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
