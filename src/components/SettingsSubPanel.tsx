@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { navigationRef } from '@/navigation/navigationRef';
 import { auth } from '@/services';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface SettingsSubPanelProps {
     visible: boolean;
@@ -27,11 +29,21 @@ export const SettingsSubPanel: React.FC<SettingsSubPanelProps> = ({
 }) => {
     const { theme } = useTheme();
     const { t } = useTranslation();
-    const user = auth.currentUser;
+    const queryClient = useQueryClient();
+    const [user, setUser] = useState<User | null>(auth.currentUser);
+
+    React.useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (u) => setUser(u));
+        return unsubscribe;
+    }, []);
 
     const handleSignOut = async () => {
         try {
             await auth.signOut();
+            // Specifically invalidate profile and personal data 
+            // but NOT the 'rides' feed to avoid a harsh switch/loading state
+            queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+            queryClient.removeQueries({ queryKey: ['attendedRides'] });
             onClose();
             // Reset to Feed after logout using global ref
             if (navigationRef.isReady()) {

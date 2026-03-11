@@ -48,32 +48,47 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
             console.log(profile);
             await i18n.changeLanguage(profile.preferredLanguage);
             // Navigate and reset stack to prevent back-trap from Protected screens (only if in nav)
-            if (navigation?.reset) {
-                const tabScreens = ['Feed', 'CreateRide', 'Search', 'Profile'];
+            // Navigate/Redirection logic
+            if (navigation) {
+                const tabScreens = ['Feed', 'CreateRide', 'Search', 'Profile', 'MainTabs'];
                 const redirectParams = route?.params?.params;
 
-                let routeToReset;
-                if (tabScreens.includes(redirectRoute)) {
-                    // Nested tab navigation
-                    routeToReset = {
-                        name: 'MainTabs',
-                        params: {
-                            screen: redirectRoute,
-                            params: redirectParams
-                        }
-                    };
-                } else {
-                    // Direct top-level navigation
-                    routeToReset = {
-                        name: redirectRoute,
-                        params: redirectParams
-                    };
+                // If we can just go back, we avoid resetting the whole stack and remounting MainTabs.
+                // This preserves the Feed scroll position and internal state.
+                if (navigation.canGoBack()) {
+                    navigation.goBack();
+                    return;
                 }
 
-                navigation.reset({
-                    index: 0,
-                    routes: [routeToReset],
-                });
+                let routes: any[] = [{ name: 'MainTabs' }];
+
+                if (redirectRoute && redirectRoute !== 'MainTabs') {
+                    if (tabScreens.includes(redirectRoute)) {
+                        // Nested tab navigation
+                        routes = [{
+                            name: 'MainTabs',
+                            params: {
+                                screen: redirectRoute,
+                                params: redirectParams
+                            }
+                        }];
+                    } else {
+                        // Push detail screen on top of MainTabs
+                        routes.push({
+                            name: redirectRoute,
+                            params: redirectParams
+                        });
+                    }
+                }
+
+                if (navigation.reset) {
+                    navigation.reset({
+                        index: routes.length - 1,
+                        routes: routes,
+                    });
+                } else if (navigation.navigate) {
+                    navigation.navigate(redirectRoute, redirectParams);
+                }
             }
         } catch (error) {
             console.error('Session sync failed:', error);

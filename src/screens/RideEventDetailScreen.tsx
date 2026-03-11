@@ -198,7 +198,10 @@ export const RideEventDetailScreen: React.FC = () => {
             {/* Description Island */}
             <View style={[styles.island, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                 <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>{t('ride.detail.about')}</Text>
-                <Text style={{ color: theme.colors.text.secondary, lineHeight: 22, fontSize: 15 }}>
+                <Text
+                    style={{ color: theme.colors.text.secondary, lineHeight: 22, fontSize: 15 }}
+                    selectable={true}
+                >
                     {ride.description}
                 </Text>
             </View>
@@ -221,16 +224,18 @@ export const RideEventDetailScreen: React.FC = () => {
             </View> */}
 
             {/* Map Preview Island */}
+            {/* TODO: Implement Map Preview with real coordinates */}
             <TouchableOpacity
                 activeOpacity={0.9}
                 onPress={handleOpenMap}
                 style={[styles.island, styles.mapIsland, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}
             >
-                <View style={[styles.mapPlaceholder, { backgroundColor: theme.colors.background.card }]}>
+                {/* <View style={[styles.mapPlaceholder, { backgroundColor: theme.colors.background.card }]}>
                     <Ionicons name="map" size={40} color={theme.colors.text.muted} />
                     <Text style={{ color: theme.colors.text.muted, marginTop: 8 }}>{t('ride.detail.mapUnavailable')}</Text>
-                </View>
+                </View> */}
                 <View style={styles.mapInfo}>
+                    <Text style={[styles.islandTitle, { color: theme.colors.text.primary }]}>{t('ride.detail.directions')}</Text>
                     <Text style={{ color: theme.colors.text.primary, fontWeight: '700', fontSize: 16 }}>{ride.meetupLocationName}</Text>
                     <Text style={{ color: theme.colors.text.secondary, fontSize: 14 }}>{ride.meetupCity}, {ride.meetupState}</Text>
                     <View style={styles.mapAction}>
@@ -413,10 +418,12 @@ export const RideEventDetailScreen: React.FC = () => {
                             <Text style={{ color: theme.colors.text.primary, fontSize: 18, fontWeight: '700' }}>
                                 {ride.host.displayName}
                             </Text>
-                            {ride.host?.averageRating != null && (
+                            {/* Ratings */}
+                            {/* {ride.host?.averageRating != null && (
                                 <RatingStars rating={ride.host.averageRating} size={14} style={{ marginTop: 4 }} />
-                            )}
+                            )} */}
                         </View>
+                        {/* Chat */}
                         {/* <TouchableOpacity style={[styles.messageIcon, { backgroundColor: theme.colors.background.card }]}>
                             <Ionicons name="chatbubble-ellipses" size={20} color={theme.colors.primary.base} />
                         </TouchableOpacity> */}
@@ -459,7 +466,7 @@ export const RideEventDetailScreen: React.FC = () => {
                     paddingBottom: insets.bottom,
                 }
             ]}>
-                {profile?.id === ride.host.id ? (
+                {(!isGuest && profile?.id === ride.host.id) ? (
                     /* HOST ACTIONS */
                     <View style={{ flexDirection: 'row', gap: 12 }}>
                         <SecondaryButton

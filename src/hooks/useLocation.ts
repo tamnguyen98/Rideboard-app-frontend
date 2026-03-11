@@ -7,14 +7,18 @@ export interface LocationData {
     longitude: number;
 }
 
+let lastKnownLocation: LocationData | null = null;
+
 export const useLocation = () => {
     const { t } = useTranslation();
-    const [location, setLocation] = useState<LocationData | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [location, setLocation] = useState<LocationData | null>(lastKnownLocation);
+    const [loading, setLoading] = useState(!lastKnownLocation);
     const [error, setError] = useState<string | null>(null);
 
     const requestLocation = async () => {
-        setLoading(true);
+        if (!lastKnownLocation) {
+            setLoading(true);
+        }
         setError(null);
         try {
             const { status } = await Location.requestForegroundPermissionsAsync();

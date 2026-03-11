@@ -10,6 +10,9 @@ import { RideEventDto, EventCategory } from '@/types/dtos';
 import { format } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getRideStatusLabel, isRideActive } from '@/utils/eventUtils';
+import { auth } from '@/services';
+
+import { onAuthStateChanged, User } from 'firebase/auth';
 
 interface RideEventCardProps {
     ride: RideEventDto;
@@ -21,6 +24,7 @@ interface RideEventCardProps {
 export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, style, hideDetails }) => {
     const { theme } = useTheme();
     const { t } = useTranslation();
+    const [user, setUser] = useState<User | null>(auth.currentUser);
 
     const formatDate = (dateString: string) => {
         try {
@@ -33,6 +37,13 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
     const [now, setNow] = useState(new Date());
     const isActive = isRideActive(ride, now);
     const statusLabel = getRideStatusLabel(ride, now);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (u) => {
+            setUser(u);
+        });
+        return unsubscribe;
+    }, []);
 
     useEffect(() => {
         // Update the timestamp every minute to keep statuses fresh
@@ -95,15 +106,15 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                     {/* Design spec: badge row above title, both category and status aligned horizontally */}
                     <View style={[styles.badgeRow, { marginBottom: theme.spacing.sm }]}>
                         <Badge label={categoryLabel} variant={categoryVariant} />
-                        {/* RSVP ack badges */}
-                        {ride.eventAck === 'Going' && (
+                        {/* RSVP ack badges - only show if logged in */}
+                        {user && ride.eventAck === 'Going' && (
                             <Badge
                                 label={t('ride.rsvp.going')}
                                 variant="accent"
                                 style={{ marginLeft: theme.spacing.xs }}
                             />
                         )}
-                        {ride.eventAck === 'Interested' && (
+                        {user && ride.eventAck === 'Interested' && (
                             <Badge
                                 label={t('ride.rsvp.interested')}
                                 variant="accent"
