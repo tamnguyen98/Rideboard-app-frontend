@@ -180,9 +180,19 @@
         "saveChanges": "Save Changes",
         "profileUpdated": "Profile updated successfully",
         "updateFailed": "Failed to update profile",
+        "onboardingTitle": "Welcome to RideBoard!",
+        "onboardingDescription": "Setup your profile to join rides and connect with the community.",
+        "username": "Username",
+        "check": "Check",
+        "completeRegistration": "Complete Registration",
         "validation": {
             "displayNameRequired": "Display Name is required",
-            "emailInvalid": "Invalid email address"
+            "emailInvalid": "Invalid email address",
+            "usernameRequired": "Username is required",
+            "usernameInvalid": "Username must be 3-20 characters (letters, numbers, underscores)",
+            "usernameTaken": "Username is already taken",
+            "usernameNotAvailable": "Username is not available or invalid",
+            "checkFailed": "Failed to check username availability"
         }
     },
     "report": {

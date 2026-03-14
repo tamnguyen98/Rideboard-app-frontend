@@ -1,5 +1,5 @@
 import api from './api';
-import { UserProfileDto, RideEventDto } from '@/types/dtos';
+import { UserProfileDto, RideEventDto, UpdateUserProfileDto } from '@/types/dtos';
 
 export const profileService = {
     // Get current user profile
@@ -15,8 +15,14 @@ export const profileService = {
     },
 
     // Update profile
-    updateProfile: async (data: Partial<UserProfileDto>): Promise<UserProfileDto> => {
+    updateProfile: async (data: UpdateUserProfileDto): Promise<UserProfileDto> => {
         const response = await api.patch<UserProfileDto>('/api/profile/me', data);
+        return response.data;
+    },
+
+    // Check username availability
+    checkUsername: async (username: string): Promise<{ isAvailable: boolean }> => {
+        const response = await api.get<{ isAvailable: boolean }>(`/api/profile/check-username?username=${username}`);
         return response.data;
     },
 

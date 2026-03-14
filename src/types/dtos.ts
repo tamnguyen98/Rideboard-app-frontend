@@ -14,11 +14,13 @@ export enum EventCategory {
 export interface ProfileBaseDto {
     id: string;
     displayName: string;
+    username: string | null;
     bio: string;
     preferredLanguage: string | "en";
     email?: string | null;
     avatarUrl?: string | null;
     isNewUser: boolean;
+    status: 'Incomplete' | 'Active' | 'Suspended';
     reputationScore?: number;
     totalRatings: number;
 }
@@ -32,6 +34,7 @@ export interface ProfileSummaryDto extends ProfileBaseDto {
 }
 
 export interface UpdateUserProfileDto {
+    username?: string;
     displayName?: string;
     bio?: string;
     preferredLanguage?: string;

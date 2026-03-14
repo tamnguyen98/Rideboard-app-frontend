@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { signOut } from 'firebase/auth';
+import { auth } from '@/services/firebase';
 import {
     View,
     Text,
@@ -10,6 +12,7 @@ import {
     Modal,
     FlatList,
     SafeAreaView,
+    ActivityIndicator,
 } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -25,12 +28,14 @@ interface EditProfileFormProps {
     profile: UserProfileDto;
     onCancel: () => void;
     onSuccess: () => void;
+    isOnboarding?: boolean;
 }
 
 export const EditProfileForm: React.FC<EditProfileFormProps> = ({
     profile,
     onCancel,
     onSuccess,
+    isOnboarding = false,
 }) => {
     const { theme } = useTheme();
     const { t, i18n } = useTranslation();
@@ -43,6 +48,39 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
 
     // Note: Profile picture upload is not implemented yet. 
     const [avatarUrl, setAvatarUrl] = useState(profile.avatarUrl || '');
+
+    // Onboarding additional states
+    const [username, setUsername] = useState(profile.username || '');
+    const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
+    const [isCheckingUsername, setIsCheckingUsername] = useState(false);
+    const [usernameError, setUsernameError] = useState<string | null>(null);
+
+    const validateUsernameFormat = (val: string) => {
+        if (val.length < 3 || val.length > 20) return false;
+        return /^[a-zA-Z0-9_]+$/.test(val);
+    };
+
+    const handleCheckUsername = async () => {
+        if (!validateUsernameFormat(username)) {
+            setUsernameError(t('profile.validation.usernameInvalid'));
+            return;
+        }
+
+        setIsCheckingUsername(true);
+        setUsernameError(null);
+        try {
+            const result = await profileService.checkUsername(username);
+            setIsAvailable(result.isAvailable);
+            if (!result.isAvailable) {
+                setUsernameError(t('profile.validation.usernameTaken'));
+            }
+        } catch (error) {
+            console.error('Check username failed:', error);
+            Alert.alert(t('common.error'), t('profile.validation.checkFailed'));
+        } finally {
+            setIsCheckingUsername(false);
+        }
+    };
 
     const updateMutation = useMutation({
         mutationFn: (data: UpdateUserProfileDto) => profileService.updateProfile(data),
@@ -66,11 +104,27 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
             return;
         }
 
+        if (isOnboarding) {
+            if (!username.trim()) {
+                Alert.alert(t('common.error'), t('profile.validation.usernameRequired'));
+                return;
+            }
+            if (!validateUsernameFormat(username)) {
+                Alert.alert(t('common.error'), t('profile.validation.usernameInvalid'));
+                return;
+            }
+            if (isAvailable !== true) {
+                Alert.alert(t('common.error'), t('profile.validation.usernameNotAvailable'));
+                return;
+            }
+        }
+
         const updateData: UpdateUserProfileDto = {
             displayName: displayName.trim(),
             bio: bio.trim(),
             preferredLanguage,
             avatarUrl: avatarUrl || undefined,
+            username: isOnboarding ? username.trim() : undefined,
         };
 
         updateMutation.mutate(updateData);
@@ -89,8 +143,76 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
     const currentLanguage = supportedLanguages.find(l => l.code === preferredLanguage) || supportedLanguages[0];
 
     return (
-        <ScrollView contentContainerStyle={styles.container}>
-            <Text style={[styles.label, { color: theme.colors.text.secondary }]}>
+        <ScrollView 
+            contentContainerStyle={styles.container}
+            style={{ backgroundColor: theme.colors.background.base, flex: 1 }}
+            bounces={false}
+        >
+            {isOnboarding && (
+                <View style={styles.onboardingHeader}>
+                    <Text style={[styles.onboardingTitle, { color: theme.colors.text.primary }]}>
+                        {t('profile.onboardingTitle')}
+                    </Text>
+                    <Text style={[styles.onboardingDescription, { color: theme.colors.text.muted }]}>
+                        {t('profile.onboardingDescription')}
+                    </Text>
+                </View>
+            )}
+
+            {isOnboarding && (
+                <>
+                    <Text style={[styles.label, { color: theme.colors.text.secondary }]}>
+                        {t('profile.username')}
+                    </Text>
+                    <View style={styles.usernameContainer}>
+                        <TextInput
+                            style={[inputStyle, styles.usernameInput]}
+                            value={username}
+                            onChangeText={(val) => {
+                                setUsername(val);
+                                setIsAvailable(null);
+                                setUsernameError(null);
+                            }}
+                            placeholder={t('profile.username')}
+                            placeholderTextColor={theme.colors.text.muted}
+                            autoCapitalize="none"
+                            autoCorrect={false}
+                        />
+                        <TouchableOpacity
+                            style={[
+                                styles.checkButton,
+                                {
+                                    backgroundColor: theme.colors.background.elevated,
+                                    borderColor: theme.colors.border.subtle,
+                                    borderRadius: theme.radius.small,
+                                },
+                                !validateUsernameFormat(username) && styles.disabledButton
+                            ]}
+                            onPress={handleCheckUsername}
+                            disabled={isCheckingUsername || !validateUsernameFormat(username)}
+                        >
+                            {isCheckingUsername ? (
+                                <ActivityIndicator size="small" color={theme.colors.primary.base} />
+                            ) : isAvailable === true ? (
+                                <Ionicons name="checkmark-circle" size={24} color={theme.colors.primary.base} />
+                            ) : isAvailable === false ? (
+                                <Ionicons name="close-circle" size={24} color={theme.colors.error.base} />
+                            ) : (
+                                <Text style={{ color: validateUsernameFormat(username) ? theme.colors.primary.base : theme.colors.text.muted, fontWeight: '600' }}>
+                                    {t('profile.check')}
+                                </Text>
+                            )}
+                        </TouchableOpacity>
+                    </View>
+                    {usernameError && (
+                        <Text style={[styles.errorText, { color: theme.colors.error.base }]}>
+                            {usernameError}
+                        </Text>
+                    )}
+                </>
+            )}
+
+            <Text style={[styles.label, { color: theme.colors.text.secondary, marginTop: isOnboarding ? 16 : 0 }]}>
                 {t('profile.displayName')}
             </Text>
             <TextInput
@@ -181,14 +303,22 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
 
             <View style={styles.buttonRow}>
                 <SecondaryButton
-                    title={t('common.cancel')}
-                    onPress={onCancel}
+                    title={isOnboarding ? t('auth.logout') : t('common.cancel')}
+                    onPress={async () => {
+                        if (isOnboarding) {
+                            await signOut(auth);
+                            onCancel(); // Trigger any additional cleanup
+                        } else {
+                            onCancel();
+                        }
+                    }}
                     style={{ flex: 1, marginRight: 8 }}
                 />
                 <PrimaryButton
-                    title={t('common.save')}
+                    title={isOnboarding ? t('profile.completeRegistration') : t('common.save')}
                     onPress={handleSubmit}
                     loading={updateMutation.isPending}
+                    disabled={isOnboarding && (isAvailable !== true || !displayName.trim())}
                     style={{ flex: 1, marginLeft: 8 }}
                 />
             </View>
@@ -199,6 +329,7 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
 const styles = StyleSheet.create({
     container: {
         padding: 20,
+        flexGrow: 1,
     },
     label: {
         fontSize: 14,
@@ -254,5 +385,41 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         marginTop: 24,
         marginBottom: 40,
+    },
+    usernameContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    usernameInput: {
+        flex: 1,
+        marginRight: 8,
+        marginBottom: 0,
+    },
+    checkButton: {
+        width: 80,
+        height: 48,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 1,
+    },
+    disabledButton: {
+        opacity: 0.5,
+    },
+    errorText: {
+        fontSize: 12,
+        marginTop: 4,
+    },
+    onboardingHeader: {
+        marginBottom: 8,
+    },
+    onboardingTitle: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        marginBottom: 8,
+    },
+    onboardingDescription: {
+        fontSize: 16,
+        lineHeight: 22,
+        marginBottom: 16,
     },
 });

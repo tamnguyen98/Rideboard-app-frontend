@@ -43,10 +43,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
     const handleSuccessLogin = async () => {
         try {
             // After successful firebase login, sync session with backend
-            await authService.syncSession();
-            var profile = await profileService.getMyProfile();
+            const profile = await authService.syncSession();
             console.log(profile);
-            await i18n.changeLanguage(profile.preferredLanguage);
+            await i18n.changeLanguage(profile.preferredLanguage || 'en');
             // Navigate and reset stack to prevent back-trap from Protected screens (only if in nav)
             // Navigate/Redirection logic
             if (navigation) {

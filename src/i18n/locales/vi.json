@@ -172,7 +172,28 @@
         "rating": "Đánh giá",
         "totalRatings": "Tổng số đánh giá",
         "noHostedRides": "Bạn chưa tổ chức chuyến đi nào.",
-        "noAttendedRides": "Bạn chưa tham gia chuyến đi nào."
+        "noAttendedRides": "Bạn chưa tham gia chuyến đi nào.",
+        "editProfile": "Chỉnh sửa hồ sơ",
+        "displayName": "Tên hiển thị",
+        "bio": "Tiểu sử",
+        "preferredLanguage": "Ngôn ngữ ưu tiên",
+        "saveChanges": "Lưu thay đổi",
+        "profileUpdated": "Cập nhật hồ sơ thành công",
+        "updateFailed": "Cập nhật hồ sơ thất bại",
+        "onboardingTitle": "Chào mừng bạn đến với RideBoard!",
+        "onboardingDescription": "Thiết lập hồ sơ để tham gia các chuyến đi và kết nối với cộng đồng.",
+        "username": "Tên người dùng",
+        "check": "Kiểm tra",
+        "completeRegistration": "Hoàn tất đăng ký",
+        "validation": {
+            "displayNameRequired": "Tên hiển thị là bắt buộc",
+            "emailInvalid": "Địa chỉ email không hợp lệ",
+            "usernameRequired": "Tên người dùng là bắt buộc",
+            "usernameInvalid": "Tên người dùng phải từ 3-20 ký tự (chữ cái, số, gạch dưới)",
+            "usernameTaken": "Tên người dùng đã được sử dụng",
+            "usernameNotAvailable": "Tên người dùng không khả dụng hoặc không hợp lệ",
+            "checkFailed": "Không thể kiểm tra tính khả dụng của tên người dùng"
+        }
     },
     "report": {
         "title": "Báo cáo",

@@ -17,9 +17,11 @@ import {
     RideEventDetailScreen,
     SearchScreen,
 } from '@/screens';
-import { View, TouchableOpacity, GestureResponderEvent } from 'react-native';
-import { AppHeader } from '@/components';
+import { View, TouchableOpacity, GestureResponderEvent, Modal } from 'react-native';
+import { AppHeader, EditProfileForm } from '@/components';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { profileService } from '@/services/profileService';
 
 // ─── Navigator instances (module-level, stable) ───────────────────────────────
 const Tab = createBottomTabNavigator();
@@ -133,6 +135,14 @@ export const AppNavigator: React.FC = () => {
     const [isOnRideDetail, setIsOnRideDetail] = useState(false);
     const [rideDetailId, setRideDetailId] = useState<string | undefined>(undefined);
 
+    const queryClient = useQueryClient();
+
+    const { data: profile, isLoading: isProfileLoading } = useQuery({
+        queryKey: ['myProfile'],
+        queryFn: () => profileService.getMyProfile(),
+        enabled: !!user,
+    });
+
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
@@ -172,6 +182,29 @@ export const AppNavigator: React.FC = () => {
                         <RootStack.Screen name="EditRide" component={CreateRideScreen} />
                     </RootStack.Navigator>
                 </View>
+            )}
+
+            {user && profile?.status === 'Incomplete' && (
+                <Modal
+                    visible={true}
+                    animationType="slide"
+                    transparent={false}
+                    presentationStyle="fullScreen"
+                >
+                    <View style={{ flex: 1, backgroundColor: theme.colors.background.base, paddingTop: insets.top }}>
+                        <EditProfileForm
+                            profile={profile}
+                            isOnboarding={true}
+                            onCancel={() => {
+                                // Cancel currently logs out in EditProfileForm
+                                queryClient.setQueryData(['myProfile'], null);
+                            }}
+                            onSuccess={() => {
+                                queryClient.invalidateQueries({ queryKey: ['myProfile'] });
+                            }}
+                        />
+                    </View>
+                </Modal>
             )}
         </NavigationContainer>
     );

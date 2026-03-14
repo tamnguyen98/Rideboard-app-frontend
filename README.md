@@ -109,6 +109,7 @@ All user-facing text must use i18n keys. No hardcoded strings allowed.
 4. **Create/Edit RideEvent Screen** ✅ - Single shared form
 5. **Profile Screen** ✅ - User profile and rides
 6. **Notifications Screen** ✅ - Activity notifications
+7. **Onboarding Process** ✅ - User status detection and username selection
 
 ## Development Rules
 
@@ -142,6 +143,7 @@ All user-facing text must use i18n keys. No hardcoded strings allowed.
 9. ✅ Create/Edit RideEvent Screen
 10. ✅ Profile Screen
 11. ✅ Notifications Screen
+12. ✅ Onboarding Process
 
 ## Documentation
 

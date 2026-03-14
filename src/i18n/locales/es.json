@@ -172,7 +172,28 @@
         "rating": "Calificación",
         "totalRatings": "Total de Calificaciones",
         "noHostedRides": "Aún no has organizado rutas.",
-        "noAttendedRides": "Aún no has asistido a rutas."
+        "noAttendedRides": "Aún no has asistido a rutas.",
+        "editProfile": "Editar Perfil",
+        "displayName": "Nombre Distintivo",
+        "bio": "Biografía",
+        "preferredLanguage": "Idioma Preferido",
+        "saveChanges": "Guardar Cambios",
+        "profileUpdated": "Perfil actualizado exitosamente",
+        "updateFailed": "Error al actualizar el perfil",
+        "onboardingTitle": "¡Bienvenido a RideBoard!",
+        "onboardingDescription": "Configura tu perfil para unirte a rutas y conectar con la comunidad.",
+        "username": "Nombre de usuario",
+        "check": "Comprobar",
+        "completeRegistration": "Completar Registro",
+        "validation": {
+            "displayNameRequired": "El nombre distintivo es obligatorio",
+            "emailInvalid": "Correo electrónico no válido",
+            "usernameRequired": "El nombre de usuario es obligatorio",
+            "usernameInvalid": "El nombre de usuario debe tener entre 3 y 20 caracteres (letras, números, guiones bajos)",
+            "usernameTaken": "El nombre de usuario ya está en uso",
+            "usernameNotAvailable": "El nombre de usuario no está disponible o no es válido",
+            "checkFailed": "Error al comprobar la disponibilidad del nombre de usuario"
+        }
     },
     "report": {
         "title": "Reportar",

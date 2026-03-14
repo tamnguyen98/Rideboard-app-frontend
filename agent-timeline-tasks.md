@@ -144,3 +144,16 @@
   - **Polish**: Cleaned up i18n locale file structures and improved address formatting in `locationUtils`.
 - **Issues/Blockers**: None.
 - **Next Steps (Context for Next Agent)**: Verify the full creation/editing flow for Social events with the new `kickoffTimeUtc: null` requirement. Test cross-language UI alignment for Spanish and Vietnamese.
+
+---
+
+## [2026-03-14 00:15] - Onboarding Process & Username Availability
+- **Status**: COMPLETED
+- **Summary**: Implemented the full onboarding flow for new users:
+  - **DTOs**: Updated `ProfileBaseDto` with `username` and `status` fields. Added `username` to `UpdateUserProfileDto`.
+  - **Services**: Updated `authService.syncSession` to return profile data. Added `profileService.checkUsername` for real-time availability checks.
+  - **EditProfileForm**: Enhanced with `isOnboarding` mode. Added `username` field with format validation (3-20 chars, alphanumeric/underscore) and availability check button (green check/red cross). In onboarding mode, "Logout" replaces "Cancel" to ensure mandatory flow.
+  - **Global Onboarding**: Integrated `Modal` in `AppNavigator.tsx` that triggers globally if a logged-in user's status is "Incomplete". Prevents bypass while allowing background navigation to `MainTabs` (as per user preference).
+  - **Localization**: Added full set of onboarding and validation strings to `en.json`.
+- **Issues/Blockers**: None. Successfully integrated as a non-breaking overlay on top of existing `MainTabs`.
+- **Next Steps (Context for Next Agent)**: Verify backend correctly transitions status to "Active" after first successful username set. Update design system documentation with the new onboarding UI patterns.
