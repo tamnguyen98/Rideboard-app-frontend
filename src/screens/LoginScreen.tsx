@@ -7,6 +7,12 @@ import { useTheme } from '@/theme';
 import { PrimaryButton, SecondaryButton } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
 import i18n from '@/i18n';
+import * as WebBrowser from 'expo-web-browser';
+import * as Google from 'expo-auth-session/providers/google';
+import { LoginManager, AccessToken } from 'react-native-fbsdk-next';
+import { GOOGLE_CONFIG, FACEBOOK_CONFIG } from '@/config';
+
+WebBrowser.maybeCompleteAuthSession();
 
 
 
@@ -135,23 +141,59 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         }
     };
 
-    const handleSocialLogin = async (provider: 'google' | 'facebook' | 'apple') => {
-        setLoading(true);
-        try {
-            // NOTE: In a real React Native app, you would use 
-            // expo-auth-session or native SDKs to get the credential first.
-            // This implementation assumes the environment is configured to handle
-            // the credentials or provides a placeholder for the logic.
-            Alert.alert('Info', `${provider} login triggered. (Specific native implementation required per platform)`);
+    const [request, response, promptAsync] = Google.useAuthRequest({
+        iosClientId: GOOGLE_CONFIG.iosClientId,
+        androidClientId: GOOGLE_CONFIG.androidClientId,
+        webClientId: GOOGLE_CONFIG.webClientId,
+        // For Expo Go / Proxy, you might need:
+        // redirectUri: makeRedirectUri({ scheme: 'rideboard' }),
+    });
 
-            // Example of what would follow after getting the credential:
-            // const credential = ...
-            // await signInWithCredential(auth, credential);
-            // await handleSuccessLogin();
-        } catch (error: any) {
-            Alert.alert(t('common.error'), error.message);
-        } finally {
-            setLoading(false);
+    React.useEffect(() => {
+        if (response?.type === 'success') {
+            const { id_token } = response.params;
+            const credential = GoogleAuthProvider.credential(id_token);
+            setLoading(true);
+            signInWithCredential(auth, credential)
+                .then(handleSuccessLogin)
+                .catch(err => Alert.alert(t('common.error'), err.message))
+                .finally(() => setLoading(false));
+        }
+    }, [response]);
+
+    const handleSocialLogin = async (provider: 'google' | 'facebook' | 'apple') => {
+        if (provider === 'google') {
+            promptAsync();
+            return;
+        }
+
+        if (provider === 'facebook') {
+            setLoading(true);
+            try {
+                const result = await LoginManager.logInWithPermissions(['public_profile', 'email']);
+
+                if (result.isCancelled) {
+                    throw new Error('User cancelled the login');
+                }
+
+                const data = await AccessToken.getCurrentAccessToken();
+                if (!data) {
+                    throw new Error('Something went wrong obtaining access token');
+                }
+
+                const credential = FacebookAuthProvider.credential(data.accessToken);
+                await signInWithCredential(auth, credential);
+                await handleSuccessLogin();
+            } catch (error: any) {
+                Alert.alert(t('common.error'), error.message);
+            } finally {
+                setLoading(false);
+            }
+            return;
+        }
+
+        if (provider === 'apple') {
+            Alert.alert('Info', 'Apple login triggered. (Implementation pending keys)');
         }
     };
 

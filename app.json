@@ -11,17 +11,51 @@
     "assetBundlePatterns": [
       "**/*"
     ],
+    "scheme": "rideboard",
+    "icon": "./assets/app-icon-hires.png",
+    "splash": {
+      "image": "./assets/app-icon-hires.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0E0E11"
+    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.rideboard.app",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "icon": "./assets/app-icon-hires.png",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "RideBoard needs your location to show nearby rides in your area."
+        "NSLocationWhenInUseUsageDescription": "RideBoard needs your location to show nearby rides in your area.",
+        "CFBundleURLTypes": [
+          {
+            "CFBundleURLSchemes": [
+              "com.googleusercontent.apps.74078396035-o0bl2c8m2l9uk377vf49g5ins91640aq",
+              "fb736530055388299"
+            ]
+          }
+        ]
       }
     },
     "android": {
       "package": "com.rideboard.app",
+      "googleServicesFile": "./google-services.json",
       "softwareKeyboardLayoutMode": "resize",
       "edgeToEdgeEnabled": true,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/app-icon-hires.png",
+        "backgroundColor": "#0E0E11"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": {
+            "scheme": "com.googleusercontent.apps.74078396035-j04ai31ot8g6n84msru3ke79r4bgbqp2"
+          },
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION",
@@ -37,7 +71,17 @@
     "plugins": [
       "expo-location",
       "expo-localization",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-web-browser",
+      [
+        "react-native-fbsdk-next",
+        {
+          "appID": "736530055388299",
+          "clientToken": "9bd9d54788d123dbb2ca70e9ba35612f",
+          "displayName": "RideBoard",
+          "scheme": "fb736530055388299"
+        }
+      ]
     ],
     "extra": {
       "eas": {
