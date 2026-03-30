@@ -93,7 +93,7 @@ export const ProfileScreen: React.FC = () => {
                             <Text style={{ color: theme.colors.text.primary, fontSize: 20, fontWeight: 'bold' }}>
                                 {profile?.displayName || t('common.loading')}
                             </Text>
-                            <RatingStars rating={profile?.RatingSummary?.averageOverallRating || 0} size={16} style={{ marginTop: 2 }} />
+                            {/* <RatingStars rating={profile?.RatingSummary?.averageOverallRating || 0} size={16} style={{ marginTop: 2 }} /> */}
                             <Text style={{ color: theme.colors.text.secondary, fontSize: 13, marginTop: 2 }}>
                                 {t('profile.totalRatings')}: {profile?.RatingSummary?.totalRatings || 0}
                             </Text>
