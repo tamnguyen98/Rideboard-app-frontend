@@ -143,7 +143,7 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                 {!hideDetails && (
                     <View style={styles.hostRow}>
                         <Avatar
-                            imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
+                            imageUrl={ride.host?.avatarUrl}
                             displayName={ride.host?.displayName}
                             size="sm"
                         />
@@ -155,9 +155,9 @@ export const RideEventCard: React.FC<RideEventCardProps> = ({ ride, onPress, sty
                             }}>
                                 {ride.host?.displayName}
                             </Text>
-                            {ride.host?.averageRating != null && (
+                            {/* {ride.host?.averageRating != null && (
                                 <RatingStars rating={ride.host.averageRating} size={10} style={{ marginTop: 2 }} />
-                            )}
+                            )} */}
                         </View>
                     </View>
                 )}
