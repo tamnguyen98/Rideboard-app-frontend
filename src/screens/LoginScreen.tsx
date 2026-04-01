@@ -9,6 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import i18n from '@/i18n';
 import * as WebBrowser from 'expo-web-browser';
 import * as Google from 'expo-auth-session/providers/google';
+import { makeRedirectUri } from 'expo-auth-session';
 import { LoginManager, AccessToken } from 'react-native-fbsdk-next';
 import { GOOGLE_CONFIG, FACEBOOK_CONFIG } from '@/config';
 
@@ -145,8 +146,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         iosClientId: GOOGLE_CONFIG.iosClientId,
         androidClientId: GOOGLE_CONFIG.androidClientId,
         webClientId: GOOGLE_CONFIG.webClientId,
-        // For Expo Go / Proxy, you might need:
-        // redirectUri: makeRedirectUri({ scheme: 'rideboard' }),
+        responseType: 'id_token',
+        redirectUri: makeRedirectUri({
+            scheme: 'rideboard',
+            native: `com.googleusercontent.apps.${GOOGLE_CONFIG.androidClientId.split('.')[0]}:/oauth2redirect`,
+        }),
     });
 
     React.useEffect(() => {

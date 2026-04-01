@@ -9,8 +9,8 @@ export const firebaseConfig = {
 };
 
 // API Configuration
-export const API_BASE_URL = process.env.API_BASE_URL || 'http://192.168.2.249:5001';
-// export const API_BASE_URL = 'https://rideboard-app-backend-production.up.railway.app';
+// export const API_BASE_URL = process.env.API_BASE_URL || 'http://[IP_ADDRESS]';
+export const API_BASE_URL = 'https://rideboard-app-backend-production.up.railway.app';
 
 // Social Login Configuration
 export const GOOGLE_CONFIG = {
