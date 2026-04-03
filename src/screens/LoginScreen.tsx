@@ -141,6 +141,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         }
     };
 
+    /* 
+    // TODO: Finalize Google Native Redirect logic
     const [request, response, promptAsync] = Google.useAuthRequest({
         iosClientId: GOOGLE_CONFIG.iosClientId,
         androidClientId: GOOGLE_CONFIG.androidClientId,
@@ -160,10 +162,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                 .finally(() => setLoading(false));
         }
     }, [response]);
+    */
 
     const handleSocialLogin = async (provider: 'google' | 'facebook' | 'apple') => {
+        // NOTE: Social logins are currently disabled for the base release.
+        // Re-enable these in the Firebase Console (Auth > Sign-in Method) and update client IDs.
+        Alert.alert('Info', 'Social login is currently disabled.');
+        return;
+
+        /*
         if (provider === 'google') {
-            promptAsync();
+            // promptAsync(); 
             return;
         }
 
@@ -195,6 +204,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         if (provider === 'apple') {
             Alert.alert('Info', 'Apple login triggered. (Implementation pending keys)');
         }
+        */
     };
 
     return (
@@ -266,14 +276,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                         disabled={loading}
                     />
 
-                    {/* Divider */}
+                    {/* Social Logins - DISABLED FOR RELEASE (Re-enable in Firebase Console) */}
+                    {/* 
                     <View style={styles.dividerContainer}>
                         <View style={[styles.dividerLine, { backgroundColor: theme.colors.border.subtle }]} />
                         <Text style={[styles.dividerText, { color: theme.colors.text.muted }]}>{t('common.or')}</Text>
                         <View style={[styles.dividerLine, { backgroundColor: theme.colors.border.subtle }]} />
                     </View>
 
-                    {/* Social Logins */}
                     <View style={styles.socialContainer}>
                         <TouchableOpacity
                             style={[styles.socialButton, { backgroundColor: '#FFFFFF' }]}
@@ -304,6 +314,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                             </TouchableOpacity>
                         )}
                     </View>
+                    */}
 
                     {/* Skip Login Button */}
                     {handleOnSkip && (
