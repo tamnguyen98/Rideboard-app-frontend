@@ -30,7 +30,10 @@
         "continueWithApple": "Continue with Apple",
         "skipForNow": "Skip for now",
         "pleaseEnterEmailPassword": "Please enter email and password",
-        "loginToRsvp": "Login to RSVP"
+        "loginToRsvp": "Login to RSVP",
+        "enterEmailToReset": "Please enter your email to receive a reset link",
+        "passwordResetSent": "Password reset email sent!",
+        "passwordResetError": "Failed to send reset email. Please try again."
     },
     "navigation": {
         "feed": "Feed",

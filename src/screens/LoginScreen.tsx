@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform, TouchableOpacity, ScrollView } from 'react-native';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, signInWithCredential } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, signInWithCredential, sendPasswordResetEmail } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
 import { auth, authService, profileService } from '@/services';
 import { useTheme } from '@/theme';
@@ -141,6 +141,23 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         }
     };
 
+    const handleForgotPassword = async () => {
+        if (!email) {
+            Alert.alert(t('common.error'), t('auth.enterEmailToReset')); // Make sure this localized string exists or use fallback
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await sendPasswordResetEmail(auth, email);
+            Alert.alert(t('common.success'), t('auth.passwordResetSent'));
+        } catch (error: any) {
+            Alert.alert(t('common.error'), error.message || t('auth.passwordResetError'));
+        } finally {
+            setLoading(false);
+        }
+    };
+
     /* 
     // TODO: Finalize Google Native Redirect logic
     const [request, response, promptAsync] = Google.useAuthRequest({
@@ -260,6 +277,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                         onChangeText={setPassword}
                         secureTextEntry
                     />
+
+                    {/* Forgot Password Link */}
+                    <TouchableOpacity
+                        onPress={handleForgotPassword}
+                        disabled={loading}
+                        style={styles.forgotPasswordContainer}
+                    >
+                        <Text style={[styles.forgotPasswordText, { color: theme.colors.primary.base }]}>
+                            {t('auth.forgotPassword')}
+                        </Text>
+                    </TouchableOpacity>
 
                     {/* Login Button (Primary with glow) */}
                     <PrimaryButton
@@ -408,6 +436,15 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     skipButtonText: {
+        fontSize: 14,
+        fontWeight: '600',
+    },
+    forgotPasswordContainer: {
+        alignSelf: 'flex-end',
+        marginBottom: 24,
+        marginTop: -16, // Bridge the gap between password field and this link
+    },
+    forgotPasswordText: {
         fontSize: 14,
         fontWeight: '600',
     },

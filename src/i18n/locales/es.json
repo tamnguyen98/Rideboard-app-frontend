@@ -30,7 +30,10 @@
         "continueWithApple": "Continuar con Apple",
         "skipForNow": "Saltar por ahora",
         "pleaseEnterEmailPassword": "Por favor ingresa correo y contraseña",
-        "loginToRsvp": "Inicia sesión para confirmar asistencia"
+        "loginToRsvp": "Inicia sesión para confirmar asistencia",
+        "enterEmailToReset": "Por favor ingresa tu correo electrónico para recibir un enlace de restablecimiento",
+        "passwordResetSent": "¡Correo de restablecimiento enviado!",
+        "passwordResetError": "Error al enviar el correo. Por favor inténtalo de nuevo."
     },
     "navigation": {
         "feed": "Feed",

@@ -30,7 +30,10 @@
         "continueWithApple": "Tiếp tục với Apple",
         "skipForNow": "Bỏ qua lúc này",
         "pleaseEnterEmailPassword": "Vui lòng nhập email và mật khẩu",
-        "loginToRsvp": "Đăng nhập để xác nhận tham gia"
+        "loginToRsvp": "Đăng nhập để xác nhận tham gia",
+        "enterEmailToReset": "Vui lòng nhập email của bạn để nhận liên kết khôi phục",
+        "passwordResetSent": "Email khôi phục mật khẩu đã được gửi!",
+        "passwordResetError": "Gửi email khôi phục thất bại. Vui lòng thử lại."
     },
     "navigation": {
         "feed": "Bảng tin",

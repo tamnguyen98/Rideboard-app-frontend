@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { rideEventService, SearchRideEventsParams } from '@/services/rideEventService';
 import { RideEventDto } from '@/types/dtos';
+import { auth } from '@/services';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { debounce } from 'lodash';
 
-const RECENT_SEARCHES_KEY = 'rideboard_recent_searches';
+const BASE_HISTORY_KEY = 'rideboard_recent_searches';
 const CACHE_TTL = 20000; // 20 seconds
 
 interface CacheEntry {
@@ -22,6 +23,7 @@ export type SearchHistoryItem = {
 };
 
 export const useSearch = () => {
+    const [userIdentifier, setUserIdentifier] = useState<string>('guest');
     const [query, setQuery] = useState('');
     const [city, setCity] = useState<string | undefined>();
     const [state, setState] = useState<string | undefined>();
@@ -37,16 +39,30 @@ export const useSearch = () => {
     const cache = useRef<Record<string, CacheEntry>>({});
     const pageSize = 15;
 
-    // Load recent searches on mount
+    // Get the unique key for the current user
+    const getHistoryKey = (id: string) => `${BASE_HISTORY_KEY}_${id}`;
+
+    // Track user identity changes
     useEffect(() => {
-        loadRecentSearches();
+        const unsubscribe = auth.onAuthStateChanged((user) => {
+            const newId = user?.email || user?.uid || 'guest';
+            setUserIdentifier(newId);
+        });
+        return unsubscribe;
     }, []);
 
-    const loadRecentSearches = async () => {
+    // Load recent searches when identity changes
+    useEffect(() => {
+        loadRecentSearches(userIdentifier);
+    }, [userIdentifier]);
+
+    const loadRecentSearches = async (id: string) => {
         try {
-            const stored = await AsyncStorage.getItem(RECENT_SEARCHES_KEY);
+            const stored = await AsyncStorage.getItem(getHistoryKey(id));
             if (stored) {
                 setRecentSearches(JSON.parse(stored));
+            } else {
+                setRecentSearches([]);
             }
         } catch (e) {
             console.error('Failed to load recent searches', e);
@@ -72,7 +88,7 @@ export const useSearch = () => {
             ].slice(0, 5);
 
             setRecentSearches(updated);
-            await AsyncStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(updated));
+            await AsyncStorage.setItem(getHistoryKey(userIdentifier), JSON.stringify(updated));
         } catch (e) {
             console.error('Failed to save search', e);
         }
@@ -80,7 +96,7 @@ export const useSearch = () => {
 
     const clearRecentSearches = async () => {
         try {
-            await AsyncStorage.removeItem(RECENT_SEARCHES_KEY);
+            await AsyncStorage.removeItem(getHistoryKey(userIdentifier));
             setRecentSearches([]);
         } catch (e) {
             console.error('Failed to clear searches', e);
