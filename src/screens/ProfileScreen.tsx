@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, RefreshControl, Modal, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, ScrollView, RefreshControl, Modal, SafeAreaView, useWindowDimensions } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { profileService, auth } from '@/services';
@@ -23,6 +23,9 @@ export const ProfileScreen: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'HOSTED' | 'ATTENDED'>('HOSTED');
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
     const [isGuest, setIsGuest] = useState(true);
+
+    const { width } = useWindowDimensions();
+    const isDesktop = width >= 768;
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
@@ -80,8 +83,9 @@ export const ProfileScreen: React.FC = () => {
     }
 
     return (
-        <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
-            <View style={[styles.header, { backgroundColor: theme.colors.background.elevated }]}>
+        <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+            <View style={[styles.container, { backgroundColor: theme.colors.background.base }, isDesktop && { maxWidth: 800, alignSelf: 'center', width: '100%' }]}>
+                <View style={[styles.header, { backgroundColor: theme.colors.background.elevated }]}>
                 <View style={styles.profileSection}>
                     <View style={styles.profileInfo}>
                         <Avatar
@@ -183,6 +187,7 @@ export const ProfileScreen: React.FC = () => {
                     )}
                 </SafeAreaView>
             </Modal>
+        </View>
         </View>
     );
 };

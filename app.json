@@ -81,12 +81,17 @@
           "displayName": "RideBoard",
           "scheme": "fb736530055388299"
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "extra": {
       "eas": {
         "projectId": "afb5d1a7-d446-4139-9e64-a5afc1220ba6"
       }
+    },
+    "web": {
+      "favicon": "./assets/app-icon-hires.png",
+      "bundler": "metro"
     }
   }
 }

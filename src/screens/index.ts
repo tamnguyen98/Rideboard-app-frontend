@@ -5,3 +5,5 @@ export { NotificationsScreen } from './NotificationsScreen';
 export { SearchScreen } from './SearchScreen';
 export { ProfileScreen } from './ProfileScreen';
 export { RideEventDetailScreen } from './RideEventDetailScreen';
+export { AboutScreen } from './AboutScreen';
+export { MarkdownDocumentScreen } from './MarkdownDocumentScreen';

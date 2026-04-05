@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform, TouchableOpacity, ScrollView } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Alert, KeyboardAvoidingView, Platform, TouchableOpacity, ScrollView, useWindowDimensions } from 'react-native';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, FacebookAuthProvider, OAuthProvider, signInWithCredential, sendPasswordResetEmail } from 'firebase/auth';
 import { useTranslation } from 'react-i18next';
 import { auth, authService, profileService } from '@/services';
@@ -42,6 +42,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    
+    // Responsive Dimensions
+    const { width } = useWindowDimensions();
+    const isDesktop = width >= 768;
 
     const redirectRoute = route?.params?.redirectRoute || 'MainTabs';
     const handleOnSkip = onSkip || route?.params?.onSkip;
@@ -226,14 +230,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
 
     return (
         <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
             style={[styles.container, { backgroundColor: theme.colors.background.base }]}
         >
-            <ScrollView contentContainerStyle={styles.scrollContent}>
-                <View style={styles.content}>
+            <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
+                <View style={[
+                    styles.content, 
+                    isDesktop && { maxWidth: 480, width: '100%', alignSelf: 'center', paddingVertical: 80, backgroundColor: theme.colors.background.card, borderRadius: 24, marginTop: 40, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10 }
+                ]}>
                     {/* App Title */}
                     <Text style={[styles.title, { color: theme.colors.text.primary, fontSize: theme.typography.display.size }]}>
-                        RideBoard
+                        {t('common.appName')}
                     </Text>
                     <View style={[styles.accentLine, { backgroundColor: theme.colors.primary.base }]} />
 

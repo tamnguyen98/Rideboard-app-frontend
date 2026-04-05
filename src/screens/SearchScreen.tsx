@@ -10,6 +10,7 @@ import {
     Modal,
     ScrollView,
     Keyboard,
+    useWindowDimensions,
 } from 'react-native';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +44,9 @@ export const SearchScreen: React.FC = () => {
     const [locationModalVisible, setLocationModalVisible] = useState(false);
     const user = auth.currentUser;
     const isGuest = !user;
+
+    const { width } = useWindowDimensions();
+    const isDesktop = width >= 768;
 
     const {
         query,
@@ -181,8 +185,9 @@ export const SearchScreen: React.FC = () => {
     }
 
     return (
-        <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
-            {renderHeader()}
+        <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+            <View style={[styles.container, { backgroundColor: theme.colors.background.base }, isDesktop && { maxWidth: 800, alignSelf: 'center', width: '100%' }]}>
+                {renderHeader()}
 
             {isGuest ? (
                 <View style={styles.center}>
@@ -271,6 +276,7 @@ export const SearchScreen: React.FC = () => {
                     </View>
                 </View>
             </Modal>
+        </View>
         </View>
     );
 };

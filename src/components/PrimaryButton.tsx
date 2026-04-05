@@ -1,12 +1,13 @@
 import React from 'react';
 import {
-    TouchableOpacity,
+    Pressable,
     Text,
     StyleSheet,
     ActivityIndicator,
     ViewStyle,
     TextStyle,
     StyleProp,
+    Platform,
 } from 'react-native';
 import { useTheme } from '@/theme';
 
@@ -40,16 +41,37 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
         minHeight: 48,
         opacity: isDisabled ? 0.5 : 1,
         width: fullWidth ? '100%' : undefined,
-        // Glow effect ONLY in Performance Dark theme
-        ...(theme.glowEnabled && !isDisabled
-            ? {
-                shadowColor: theme.colors.primary.glow,
-                shadowOffset: { width: 0, height: 0 },
-                shadowOpacity: 1,
-                shadowRadius: 12,
-                elevation: 0, // No elevation on Android, glow only
-            }
-            : {}),
+    };
+
+    const getDynamicStyle = ({ pressed, hovered, focused }: any) => {
+        let dynamicStyle: ViewStyle = { ...buttonStyle };
+        
+        if (pressed) {
+            dynamicStyle.backgroundColor = theme.colors.primary.pressed;
+            dynamicStyle.opacity = isDisabled ? 0.5 : 0.9;
+        } else if (hovered && !isDisabled) {
+            dynamicStyle.backgroundColor = theme.colors.primary.pressed; // Hover state mapped to pressed color for Web
+        }
+
+        if (focused && !isDisabled) {
+            // Web Focus ring
+            dynamicStyle.borderColor = theme.colors.primary.base;
+            dynamicStyle.borderWidth = 2;
+        }
+
+        const glowStyle = theme.glowEnabled && !isDisabled
+            ? Platform.OS === 'web'
+                ? { filter: `drop-shadow(0px 0px 12px ${theme.colors.primary.glow})` } as any
+                : {
+                    shadowColor: theme.colors.primary.glow,
+                    shadowOffset: { width: 0, height: 0 },
+                    shadowOpacity: 1,
+                    shadowRadius: 12,
+                    elevation: 0, // No elevation on Android, glow only
+                }
+            : {};
+
+        return [dynamicStyle, glowStyle, style];
     };
 
     const textStyle: TextStyle = {
@@ -60,17 +82,17 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
     };
 
     return (
-        <TouchableOpacity
-            style={[buttonStyle, style]}
+        <Pressable
+            accessibilityRole="button"
+            style={getDynamicStyle}
             onPress={onPress}
             disabled={isDisabled}
-            activeOpacity={0.8}
         >
             {loading ? (
                 <ActivityIndicator color={theme.colors.primary.textOn} />
             ) : (
                 <Text style={textStyle}>{title}</Text>
             )}
-        </TouchableOpacity>
+        </Pressable>
     );
 };

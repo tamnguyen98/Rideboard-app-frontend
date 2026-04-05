@@ -35,6 +35,15 @@ npm run android
 npm run web
 ```
 
+### Web Deployment (Vercel)
+
+This application supports compilation to standard Web via Expo Web. To deploy this frontend to Vercel:
+1. Import this repository into Vercel.
+2. In the "**Framework Preset**" dropdown, select "**Other**" (or leave empty).
+3. Set the "**Build Command**" to: `npx expo export -p web`
+4. Set the "**Output Directory**" to: `dist`
+5. Vercel will automatically build and distribute the react-native application to the web edge.
+
 ### Firebase Configuration
 
 Before running the app, update Firebase credentials in `src/config/index.ts`:
@@ -129,6 +138,17 @@ All user-facing text must use i18n keys. No hardcoded strings allowed.
 - Use arbitrary spacing values
 - Hardcode user-facing strings
 - Implement features not in specification
+
+## Extending Legal Documents
+
+The application dynamically fetches legal markdown documents via `GET /v1/legal/:documentType` (e.g. `privacy-policy`). 
+Until the backend supplies them, the frontend falls back to standard `.md` placeholders residing in `assets/legal/`.
+
+**To add a new document:**
+1. Place your `markdown_file.md` in `assets/legal/`.
+2. Update `src/services/legalService.ts` local fallback schema to require your new `.md` asset.
+3. Open `src/screens/AboutScreen.tsx` and add a new entry to the `options` array:
+   `{ title: 'Community Guidelines', documentType: 'community-guidelines' }`
 
 ## Implementation Order
 

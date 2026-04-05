@@ -16,6 +16,8 @@ import {
     ProfileScreen,
     RideEventDetailScreen,
     SearchScreen,
+    AboutScreen,
+    MarkdownDocumentScreen,
 } from '@/screens';
 import { View, TouchableOpacity, GestureResponderEvent, Modal } from 'react-native';
 import { AppHeader, EditProfileForm } from '@/components';
@@ -163,8 +165,30 @@ export const AppNavigator: React.FC = () => {
 
     if (loading) return null;
 
+    const linking = {
+        prefixes: ['rideboard://', 'https://rideboard.app'],
+        config: {
+            screens: {
+                MainTabs: {
+                    initialRouteName: 'Feed',
+                    screens: {
+                        Feed: 'feed',
+                        CreateRide: 'create',
+                        Search: 'search',
+                        Profile: 'profile',
+                    }
+                },
+                About: 'about',
+                MarkdownDocument: 'about/:documentType',
+                RideDetail: 'ride/:rideId',
+                Login: 'login',
+                EditRide: 'ride/edit/:rideId',
+            }
+        }
+    };
+
     return (
-        <NavigationContainer ref={navigationRef} onStateChange={handleNavStateChange}>
+        <NavigationContainer ref={navigationRef} onStateChange={handleNavStateChange} linking={linking as any}>
             {!user && !isSkipped ? (
                 <LoginScreen onSkip={() => setIsSkipped(true)} />
             ) : (
@@ -178,6 +202,8 @@ export const AppNavigator: React.FC = () => {
                     <RootStack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true }}>
                         <RootStack.Screen name="MainTabs" component={MainTabs} />
                         <RootStack.Screen name="RideDetail" component={RideEventDetailScreen} />
+                        <RootStack.Screen name="About" component={AboutScreen} />
+                        <RootStack.Screen name="MarkdownDocument" component={MarkdownDocumentScreen} />
                         <RootStack.Screen name="Login" component={LoginScreen} />
                         <RootStack.Screen name="EditRide" component={CreateRideScreen} />
                     </RootStack.Navigator>

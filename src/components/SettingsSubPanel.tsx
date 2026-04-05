@@ -87,7 +87,7 @@ export const SettingsSubPanel: React.FC<SettingsSubPanelProps> = ({
                                 </>
                             ) : null}
 
-                            <TouchableOpacity style={styles.item} onPress={() => { /* navigation.navigate('About'); */ onClose(); }}>
+                            <TouchableOpacity style={styles.item} onPress={() => { navigationRef.navigate('About' as never); onClose(); }}>
                                 <Ionicons name="information-circle-outline" size={20} color={theme.colors.text.muted} />
                                 <Text style={[styles.itemText, { color: theme.colors.text.primary }]}>{t('common.about')}</Text>
                             </TouchableOpacity>

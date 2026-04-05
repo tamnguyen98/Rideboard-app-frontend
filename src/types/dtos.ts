@@ -11,6 +11,14 @@ export enum EventCategory {
     Social = 'Social',
 }
 
+export interface MarkdownFileDTO {
+    id: string;
+    title: string;
+    content: string; // Markdown string
+    version: string;
+    lastUpdated: string; // ISO Date
+}
+
 export interface ProfileBaseDto {
     id: string;
     displayName: string;

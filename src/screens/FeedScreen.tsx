@@ -10,6 +10,7 @@ import {
     AppStateStatus,
     TouchableOpacity,
     Platform,
+    useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
@@ -50,6 +51,10 @@ export const FeedScreen: React.FC = () => {
      * Mutual exclusivity: only one may be active at a time.
      */
     const [activeFilter, setActiveFilter] = useState<CategoryFilter>(FILTER_ALL);
+    
+    // Web Layout Constraint
+    const { width } = useWindowDimensions();
+    const isDesktop = width >= 768;
 
     // ── Data Fetching ─────────────────────────────────────────────────────────
     const {
@@ -210,9 +215,10 @@ export const FeedScreen: React.FC = () => {
     const chipGroupBottom = 16;
 
     return (
-        <>
-            <View style={[styles.container, { backgroundColor: theme.colors.background.base }]}>
+        <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+            <View style={[styles.container, { backgroundColor: theme.colors.background.base }, isDesktop && { maxWidth: 800, alignSelf: 'center', width: '100%' }]}>
                 <GuestWarningBanner />
+
                 <FlatList
                     data={upcoming}
                     keyExtractor={(item) => item.id}
@@ -325,7 +331,8 @@ export const FeedScreen: React.FC = () => {
                         </Text>
                     </TouchableOpacity>
                 </View>
-            </View></>
+            </View>
+        </View>
     );
 };
 
