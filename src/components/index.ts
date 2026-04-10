@@ -6,6 +6,7 @@ export { EditProfileForm } from './EditProfileForm';
 export { AppHeader } from './AppHeader';
 export { SettingsSubPanel } from './SettingsSubPanel';
 export { GuestWarningBanner } from './GuestWarningBanner';
+export { BetaWarningBanner } from './BetaWarningBanner';
 export { Badge } from './Badge';
 export { RatingStars } from './RatingStars';
 export { ReportModal } from './ReportModal';

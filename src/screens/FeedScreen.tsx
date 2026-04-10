@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useFeedLocation } from '@/hooks';
-import { GuestWarningBanner, RideEventCard, SectionHeader } from '@/components';
+import { GuestWarningBanner, BetaWarningBanner, RideEventCard, SectionHeader } from '@/components';
 import { rideEventService } from '@/services';
 import { useQuery } from '@tanstack/react-query';
 import { RideEventDto, EventCategory } from '@/types/dtos';
@@ -218,6 +218,7 @@ export const FeedScreen: React.FC = () => {
         <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
             <View style={[styles.container, { backgroundColor: theme.colors.background.base }, isDesktop && { maxWidth: 800, alignSelf: 'center', width: '100%' }]}>
                 <GuestWarningBanner />
+                <BetaWarningBanner />
 
                 <FlatList
                     data={upcoming}

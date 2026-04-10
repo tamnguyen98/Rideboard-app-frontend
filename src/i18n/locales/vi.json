@@ -15,6 +15,7 @@
         "loginRequired": "Yêu cầu đăng nhập",
         "loginRequiredMessage": "Vui lòng đăng nhập để tiếp tục",
         "guestWarning": "Bạn hiện đang sử dụng ứng dụng với tư cách khách. Vui lòng đăng nhập để truy cập tất cả các tính năng.",
+        "betaWarning": "RideBoard hiện đang trong giai đoạn phát triển sớm (Beta). Mọi tính năng và dữ liệu có thể thay đổi hoặc không ổn định.",
         "about": "Giới thiệu"
     },
     "auth": {

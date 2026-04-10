@@ -14,7 +14,8 @@
         "or": "O",
         "loginRequired": "Inicio de sesión requerido",
         "loginRequiredMessage": "Por favor inicia sesión para continuar",
-        "guestWarning": "Actualmente estás usando la aplicación como invitado. Por favor inicia sesión para acceder a todas las funciones.",
+        "guestWarning": "Actualmente estás usando la aplicación como invitado. Inicia sesión para acceder a todas las funciones.",
+        "betaWarning": "RideBoard se encuentra actualmente en fase de desarrollo temprano (Beta). Todas las funciones y datos están sujetos a cambios o volatilidad.",
         "about": "Acerca de"
     },
     "auth": {

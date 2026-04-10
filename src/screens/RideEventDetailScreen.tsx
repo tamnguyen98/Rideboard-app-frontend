@@ -5,7 +5,7 @@ import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { rideEventService, rsvpService, reportService, auth } from '@/services';
-import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars, GuestWarningBanner } from '@/components';
+import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars, GuestWarningBanner, BetaWarningBanner } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
 import { format, isAfter } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -278,6 +278,7 @@ export const RideEventDetailScreen: React.FC = () => {
     return (
         <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
             <GuestWarningBanner />
+            <BetaWarningBanner />
             <ScrollView contentContainerStyle={{ paddingBottom: 120 }}>
                 {/* Hero Section */}
                 <View style={styles.heroContainer}>
