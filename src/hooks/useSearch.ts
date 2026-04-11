@@ -70,7 +70,7 @@ export const useSearch = () => {
     };
 
     const saveSearch = async (q: string, c?: string, s?: string) => {
-        if (q.trim().length < 2) return;
+        if (q.trim().length === 0 && !c && !s) return;
 
         try {
             const newItem: SearchHistoryItem = {
@@ -112,12 +112,6 @@ export const useSearch = () => {
         targetPage: number = 1,
         isLoadMore: boolean = false
     ) => {
-        if (searchQuery.length < 2) {
-            setResults([]);
-            setHasNextPage(false);
-            return;
-        }
-
         const cacheKey = getCacheKey(searchQuery, searchCity, searchState);
         const cached = cache.current[cacheKey];
 
@@ -188,19 +182,12 @@ export const useSearch = () => {
     );
 
     useEffect(() => {
-        if (query.length >= 2) {
-            debouncedSearch(query, city, state);
-        } else {
-            setResults([]);
-            setHasNextPage(false);
-        }
+        debouncedSearch(query, city, state);
     }, [query]);
 
     // Handle location changes immediately if query exists
     useEffect(() => {
-        if (query.length >= 2) {
-            executeSearch(query, city, state, 1, false);
-        }
+        executeSearch(query, city, state, 1, false);
     }, [city, state]);
 
     const loadMore = () => {

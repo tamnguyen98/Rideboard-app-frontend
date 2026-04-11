@@ -51,6 +51,7 @@ export const FeedScreen: React.FC = () => {
      * Mutual exclusivity: only one may be active at a time.
      */
     const [activeFilter, setActiveFilter] = useState<CategoryFilter>(FILTER_ALL);
+    const [isGlobalMode, setIsGlobalMode] = useState(false);
     
     // Web Layout Constraint
     const { width } = useWindowDimensions();
@@ -63,17 +64,17 @@ export const FeedScreen: React.FC = () => {
         error: ridesError,
         refetch,
     } = useQuery({
-        queryKey: ['rides', resolvedLocation?.city, resolvedLocation?.state, activeFilter],
+        queryKey: ['rides', isGlobalMode ? 'global' : resolvedLocation?.city, isGlobalMode ? 'global' : resolvedLocation?.state, activeFilter],
         queryFn: () => {
-            if (!resolvedLocation) return Promise.resolve([]);
+            if (!resolvedLocation && !isGlobalMode) return Promise.resolve([]);
             return rideEventService.getRideEvents({
-                city: resolvedLocation.city,
-                state: resolvedLocation.state,
+                city: isGlobalMode ? undefined : resolvedLocation?.city,
+                state: isGlobalMode ? undefined : resolvedLocation?.state,
                 // Only include category if not "All"
                 category: activeFilter !== null ? activeFilter : undefined,
             });
         },
-        enabled: !!resolvedLocation,
+        enabled: isGlobalMode || !!resolvedLocation,
     });
 
     // AppState listener for auto-refresh
@@ -119,6 +120,7 @@ export const FeedScreen: React.FC = () => {
     }, [rides]);
 
     const onRefresh = useCallback(() => {
+        setIsGlobalMode(false);
         refreshLocation();
         refetch();
     }, [refreshLocation, refetch]);
@@ -142,11 +144,18 @@ export const FeedScreen: React.FC = () => {
             <Text style={[styles.headerTitle, { color: theme.colors.text.muted }]}>
                 {t('feed.locationPretext')}
             </Text>
-            <Text style={[styles.locationText, { color: theme.colors.primary.base }]}>
-                {resolvedLocation
-                    ? `${resolvedLocation.city}, ${resolvedLocation.state}`
-                    : locationLoading ? t('feed.statusLocating') : t('feed.statusUnknown')}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <Text style={[styles.locationText, { color: theme.colors.primary.base }]}>
+                    {isGlobalMode ? 'Global Events' : resolvedLocation
+                        ? `${resolvedLocation.city}, ${resolvedLocation.state}`
+                        : locationLoading ? t('feed.statusLocating') : t('feed.statusUnknown')}
+                </Text>
+                {isGlobalMode && (
+                    <TouchableOpacity onPress={() => setIsGlobalMode(false)} style={{ marginBottom: 12 }}>
+                        <Text style={{ color: theme.colors.secondary.base, fontWeight: 'bold' }}>View Local</Text>
+                    </TouchableOpacity>
+                )}
+            </View>
 
             {happeningNow.length > 0 && (
                 <View style={styles.carouselSection}>
@@ -177,22 +186,39 @@ export const FeedScreen: React.FC = () => {
 
     const renderEmpty = () => {
         if (isLoading) return null;
-        if (locationError) {
+        if (locationError && !isGlobalMode) {
             return (
                 <View style={styles.centerContainer}>
                     <Text style={{ color: theme.colors.error.base, textAlign: 'center', marginBottom: 16 }}>
                         {locationError}
                     </Text>
-                    <PrimaryButton title={t('feed.retryLocation')} onPress={refreshLocation} />
+                    <PrimaryButton title={t('feed.retryLocation')} onPress={refreshLocation} style={{ minWidth: 200, marginBottom: 16 }} />
+                    <TouchableOpacity onPress={() => setIsGlobalMode(true)}>
+                        <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>
+                            {t('feed.browseAllEvents', 'Browse Global Events')}
+                        </Text>
+                    </TouchableOpacity>
                 </View>
             );
         }
         if (happeningNow.length === 0 && upcoming.length === 0) {
             return (
                 <View style={styles.centerContainer}>
-                    <Text style={{ color: theme.colors.text.muted, textAlign: 'center' }}>
-                        {t('feed.noRidesFound')}
+                    <Text style={{ color: theme.colors.text.muted, textAlign: 'center', marginBottom: 16 }}>
+                        {isGlobalMode ? 'No rides are happening anywhere right now.' : t('feed.noRidesFound')}
                     </Text>
+                    <PrimaryButton 
+                        title={t('navigation.createRide', 'Create Ride Event')}
+                        onPress={() => navigation.navigate('CreateRide' as never)}
+                        style={{ alignSelf: 'center', minWidth: 200, marginBottom: 12 }}
+                    />
+                    {!isGlobalMode && (
+                        <TouchableOpacity onPress={() => setIsGlobalMode(true)}>
+                            <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>
+                                {t('feed.browseAllEvents', 'Browse Global Events')}
+                            </Text>
+                        </TouchableOpacity>
+                    )}
                 </View>
             );
         }
