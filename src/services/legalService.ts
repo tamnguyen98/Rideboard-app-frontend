@@ -11,7 +11,7 @@ export const legalService = {
      */
     getDocument: async (documentType: string): Promise<MarkdownFileDTO> => {
         try {
-            const response = await api.get<MarkdownFileDTO>(`/v1/legal/${documentType}`);
+            const response = await api.get<MarkdownFileDTO>(`/api/documents/${documentType}`);
             return response.data;
         } catch (error) {
             console.warn(`Failed to fetch legal document from backend. Falling back to local placeholder for ${documentType}`);
