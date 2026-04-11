@@ -137,6 +137,7 @@ export const AppNavigator: React.FC = () => {
     const [isOnRideDetail, setIsOnRideDetail] = useState(false);
     const [rideDetailId, setRideDetailId] = useState<string | undefined>(undefined);
 
+    const [activeRouteName, setActiveRouteName] = useState<string | undefined>();
     const queryClient = useQueryClient();
 
     const { data: profile, isLoading: isProfileLoading } = useQuery({
@@ -157,6 +158,7 @@ export const AppNavigator: React.FC = () => {
     const handleNavStateChange = (state: NavigationState | undefined) => {
         setCanGoBack(navigationRef.isReady() ? navigationRef.canGoBack() : false);
         const active = getActiveRoute(state);
+        setActiveRouteName(active?.name);
         setIsOnRideDetail(active?.name === 'RideDetail');
         setRideDetailId(
             active?.name === 'RideDetail' ? (active.params as any)?.rideId : undefined
@@ -187,30 +189,39 @@ export const AppNavigator: React.FC = () => {
         }
     };
 
+    const isPublicRoute = activeRouteName === 'About' || activeRouteName === 'MarkdownDocument';
+    const isLoginScreen = activeRouteName === 'LoginOnboarding' || activeRouteName === 'Login' || (!activeRouteName && !user && !isSkipped);
+
     return (
         <NavigationContainer ref={navigationRef} onStateChange={handleNavStateChange} linking={linking as any}>
-            {!user && !isSkipped ? (
-                <LoginScreen onSkip={() => setIsSkipped(true)} />
-            ) : (
-                <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+            <View style={{ flex: 1, backgroundColor: theme.colors.background.base }}>
+                {!isLoginScreen && (
                     <AppHeader
                         canGoBack={canGoBack}
                         isOnRideDetail={isOnRideDetail}
                         rideId={rideDetailId}
                         onGoBack={() => navigationRef.isReady() && navigationRef.goBack()}
                     />
-                    <RootStack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true }}>
-                        <RootStack.Screen name="MainTabs" component={MainTabs} />
-                        <RootStack.Screen name="RideDetail" component={RideEventDetailScreen} />
-                        <RootStack.Screen name="About" component={AboutScreen} />
-                        <RootStack.Screen name="MarkdownDocument" component={MarkdownDocumentScreen} />
-                        <RootStack.Screen name="Login" component={LoginScreen} />
-                        <RootStack.Screen name="EditRide" component={CreateRideScreen} />
-                    </RootStack.Navigator>
-                </View>
-            )}
+                )}
+                <RootStack.Navigator screenOptions={{ headerShown: false, gestureEnabled: true }}>
+                    {(!user && !isSkipped) && (
+                        <RootStack.Screen 
+                            name="LoginOnboarding" 
+                            options={{ animationTypeForReplace: 'pop' }}
+                        >
+                            {(props) => <LoginScreen {...props} onSkip={() => setIsSkipped(true)} />}
+                        </RootStack.Screen>
+                    )}
+                    <RootStack.Screen name="MainTabs" component={MainTabs} />
+                    <RootStack.Screen name="RideDetail" component={RideEventDetailScreen} />
+                    <RootStack.Screen name="About" component={AboutScreen} />
+                    <RootStack.Screen name="MarkdownDocument" component={MarkdownDocumentScreen} />
+                    <RootStack.Screen name="Login" component={LoginScreen} />
+                    <RootStack.Screen name="EditRide" component={CreateRideScreen} />
+                </RootStack.Navigator>
+            </View>
 
-            {user && profile?.status === 'Incomplete' && (
+            {user && profile?.status === 'Incomplete' && !isPublicRoute && (
                 <Modal
                     visible={true}
                     animationType="slide"
