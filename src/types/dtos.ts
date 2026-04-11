@@ -39,6 +39,7 @@ export interface UserProfileDto extends ProfileBaseDto {
 
 export interface ProfileSummaryDto extends ProfileBaseDto {
     averageRating: number | null;
+    isPendingDeletion?: boolean;
 }
 
 export interface UpdateUserProfileDto {

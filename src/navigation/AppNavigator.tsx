@@ -18,6 +18,7 @@ import {
     SearchScreen,
     AboutScreen,
     MarkdownDocumentScreen,
+    RestorationScreen,
 } from '@/screens';
 import { View, TouchableOpacity, GestureResponderEvent, Modal } from 'react-native';
 import { AppHeader, EditProfileForm } from '@/components';
@@ -217,6 +218,7 @@ export const AppNavigator: React.FC = () => {
                     <RootStack.Screen name="About" component={AboutScreen} />
                     <RootStack.Screen name="MarkdownDocument" component={MarkdownDocumentScreen} />
                     <RootStack.Screen name="Login" component={LoginScreen} />
+                    <RootStack.Screen name="Restoration" component={RestorationScreen} />
                     <RootStack.Screen name="EditRide" component={CreateRideScreen} />
                 </RootStack.Navigator>
             </View>

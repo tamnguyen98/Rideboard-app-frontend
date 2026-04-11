@@ -197,7 +197,20 @@
             "usernameTaken": "Tên người dùng đã được sử dụng",
             "usernameNotAvailable": "Tên người dùng không khả dụng hoặc không hợp lệ",
             "checkFailed": "Không thể kiểm tra tính khả dụng của tên người dùng"
-        }
+        },
+        "deleteAccount": "Xóa tài khoản",
+        "deleteAccountTitle": "Xóa tài khoản",
+        "deleteAccountWarning": "Bạn có chắc chắn muốn xóa tài khoản không? Hành động này sẽ đưa tài khoản của bạn vào danh sách chờ xóa. Bạn có 30 ngày để khôi phục trước khi dữ liệu bị xóa vĩnh viễn.",
+        "typeUsernameToConfirm": "Vui lòng nhập tên người dùng để xác nhận:",
+        "confirmDelete": "Xác nhận xóa",
+        "accountDeletedSuccess": "Tài khoản của bạn đã được xóa. Bạn có 30 ngày để khôi phục.",
+        "accountDeleteError": "Xóa tài khoản thất bại.",
+        "accountPendingDeletion": "Tài khoản đang chờ xóa",
+        "accountPendingDeletionDesc": "Tài khoản của bạn hiện đang được lên lịch xóa. Trong thời gian 30 ngày chờ, dữ liệu của bạn sẽ bị ẩn nhưng có thể khôi phục.",
+        "restorePrompt": "Bạn có muốn khôi phục tài khoản và hủy quá trình xóa không?",
+        "restoreAccount": "Khôi phục tài khoản",
+        "accountRestored": "Tài khoản của bạn đã được khôi phục thành công. Chào mừng trở lại!",
+        "restoreError": "Khôi phục tài khoản thất bại."
     },
     "report": {
         "title": "Báo cáo",

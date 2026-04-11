@@ -56,6 +56,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
             const profile = await authService.syncSession();
             console.log(profile);
             await i18n.changeLanguage(profile.preferredLanguage || 'en');
+            
+            // Intercept if account is pending deletion
+            if (profile.isPendingDeletion) {
+                if (navigation?.reset) {
+                    navigation.reset({
+                        index: 0,
+                        routes: [{ name: 'Restoration' }],
+                    });
+                } else if (navigation?.navigate) {
+                    navigation.navigate('Restoration');
+                }
+                return;
+            }
+
             // Navigate and reset stack to prevent back-trap from Protected screens (only if in nav)
             // Navigate/Redirection logic
             if (navigation) {

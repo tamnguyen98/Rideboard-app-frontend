@@ -23,7 +23,7 @@ import { profileService } from '@/services/profileService';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { supportedLanguages, LanguageOption } from '@/config/supportedLanguages';
-
+import { DeleteAccountModal } from '@/components/DeleteAccountModal';
 interface EditProfileFormProps {
     profile: UserProfileDto;
     onCancel: () => void;
@@ -54,6 +54,8 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
     const [isAvailable, setIsAvailable] = useState<boolean | null>(null);
     const [isCheckingUsername, setIsCheckingUsername] = useState(false);
     const [usernameError, setUsernameError] = useState<string | null>(null);
+
+    const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false);
 
     const validateUsernameFormat = (val: string) => {
         if (val.length < 3 || val.length > 20) return false;
@@ -322,6 +324,28 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
                     style={{ flex: 1, marginLeft: 8 }}
                 />
             </View>
+
+            {!isOnboarding && (
+                <View style={styles.dangerZone}>
+                    <TouchableOpacity 
+                        style={styles.deleteAccountButton}
+                        onPress={() => setIsDeleteModalVisible(true)}
+                    >
+                        <Ionicons name="trash-outline" size={20} color={theme.colors.error.base} />
+                        <Text style={[styles.deleteAccountText, { color: theme.colors.error.base }]}>
+                            {t('profile.deleteAccount', 'Delete Account')}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
+            )}
+
+            {!isOnboarding && (
+                <DeleteAccountModal
+                    visible={isDeleteModalVisible}
+                    onClose={() => setIsDeleteModalVisible(false)}
+                    currentUsername={profile.username || ''}
+                />
+            )}
         </ScrollView>
     );
 };
@@ -384,7 +408,25 @@ const styles = StyleSheet.create({
     buttonRow: {
         flexDirection: 'row',
         marginTop: 24,
+        marginBottom: 24,
+    },
+    dangerZone: {
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(0,0,0,0.1)',
+        paddingTop: 24,
         marginBottom: 40,
+        alignItems: 'center',
+    },
+    deleteAccountButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+    },
+    deleteAccountText: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        marginLeft: 8,
     },
     usernameContainer: {
         flexDirection: 'row',
