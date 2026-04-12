@@ -168,10 +168,26 @@ export interface SubmitRatingDto {
     comment?: string;
 }
 
+export enum ReportReason {
+    Inappropriate = 0,
+    Harassment = 1,
+    Spam = 2,
+    Safety = 3,
+    Fake = 4,
+    InvalidLocation = 5,
+    Other = 99
+}
+
+export enum ReportContentType {
+    User = 0,
+    Event = 1,
+    Discussion = 2
+}
+
 export interface SubmitReportDto {
-    targetType: 'RIDE' | 'USER' | 'DISCUSSION';
     targetId: string;
-    category: string;
+    contentType: ReportContentType;
+    reason: ReportReason;
     description?: string;
 }
 

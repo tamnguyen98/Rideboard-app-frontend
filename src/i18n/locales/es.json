@@ -16,6 +16,7 @@
         "loginRequiredMessage": "Por favor inicia sesión para continuar",
         "guestWarning": "Actualmente estás usando la aplicación como invitado. Inicia sesión para acceder a todas las funciones.",
         "betaWarning": "RideBoard se encuentra actualmente en fase de desarrollo temprano (Beta). Todas las funciones y datos están sujetos a cambios o volatilidad.",
+        "unavailableContent": "Este perfil/evento no está disponible. Si eres el propietario, por favor contacta a soporte.",
         "about": "Acerca de"
     },
     "auth": {
@@ -216,7 +217,16 @@
         "title": "Reportar",
         "description": "Descripción (opcional)",
         "submit": "Enviar Reporte",
-        "success": "Reporte enviado exitosamente"
+        "successMessage": "Gracias, estamos revisando esto.",
+        "reason": {
+            "inappropriate": "Contenido inapropiado",
+            "harassment": "Acoso",
+            "spam": "Spam",
+            "safety": "Problema de seguridad",
+            "fake": "Cuenta/Evento falso",
+            "invalidLocation": "Ubicación inválida",
+            "other": "Otro"
+        }
     },
     "notifications": {
         "noNotifications": "No hay notificaciones aún."

@@ -11,7 +11,7 @@ import { SecondaryButton } from '@/components/SecondaryButton';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { RideEventDto } from '@/types/dtos';
-import { RatingStars, EditProfileForm } from '@/components';
+import { RatingStars, EditProfileForm, UnavailableView } from '@/components';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { LoginScreen } from './LoginScreen';
 
@@ -80,6 +80,10 @@ export const ProfileScreen: React.FC = () => {
 
     if (isGuest) {
         return <LoginScreen onSkip={() => navigation.navigate('Feed')} navigation={navigation} route={route} />;
+    }
+
+    if (profile?.status === 'Suspended' || profile?.status === 'Banned') {
+        return <UnavailableView />;
     }
 
     return (

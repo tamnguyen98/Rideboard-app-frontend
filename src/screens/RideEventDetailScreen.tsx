@@ -5,13 +5,13 @@ import { useTheme } from '@/theme';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { rideEventService, rsvpService, reportService, auth } from '@/services';
-import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportModal, RatingStars, GuestWarningBanner, BetaWarningBanner } from '@/components';
+import { Avatar, Badge, PrimaryButton, RsvpButtonGroup, CheckInButton, DiscussionEntryItem, ReportActionSheet, UnavailableView, RatingStars, GuestWarningBanner, BetaWarningBanner } from '@/components';
 import { Ionicons } from '@expo/vector-icons';
 import { format, isAfter } from 'date-fns';
 import { LinearGradient } from 'expo-linear-gradient';
 import { profileService } from '@/services/profileService';
 import { SecondaryButton } from '@/components/SecondaryButton';
-import { EventCategory } from '@/types/dtos';
+import { EventCategory, ReportContentType } from '@/types/dtos';
 import { buildAddressString } from '@/utils/locationUtils';
 import { getRideStatusLabel, isRideActive } from '@/utils/eventUtils';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -76,15 +76,6 @@ export const RideEventDetailScreen: React.FC = () => {
         },
     });
 
-    const reportMutation = useMutation({
-        mutationFn: ({ category, description }: { category: string, description: string }) =>
-            reportService.submitReport({ targetType: 'RIDE', targetId: rideId, category, description }),
-        onSuccess: () => {
-            setReportModalVisible(false);
-            Alert.alert(t('common.success'), t('report.success'));
-        },
-    });
-
     const unrsvpMutation = useMutation({
         mutationFn: () => rsvpService.unrsvp(rideId),
         onSuccess: () => {
@@ -129,6 +120,10 @@ export const RideEventDetailScreen: React.FC = () => {
                 <ActivityIndicator color={theme.colors.primary.base} />
             </View>
         );
+    }
+
+    if (ride.host?.status === 'Suspended' || ride.host?.status === 'Banned' || ride.status === 'Suspended' || ride.status === 'Banned') {
+        return <UnavailableView />;
     }
 
     const isSocial = ride.category === EventCategory.Social;
@@ -245,15 +240,16 @@ export const RideEventDetailScreen: React.FC = () => {
                 </View>
             </TouchableOpacity>
 
-            {/* Report feature hidden for now per frontend master prompt */}
-            {/* <TouchableOpacity
-                style={{ alignSelf: 'center', paddingVertical: 24 }}
-                onPress={() => setReportModalVisible(true)}
-            >
-                <Text style={{ color: theme.colors.text.muted, textDecorationLine: 'underline' }}>
-                    {t('report.title')}
-                </Text>
-            </TouchableOpacity> */}
+            {(!profile || profile.id !== ride.host.id) && (
+                <TouchableOpacity
+                    style={{ alignSelf: 'center', paddingVertical: 24 }}
+                    onPress={() => setReportModalVisible(true)}
+                >
+                    <Text style={{ color: theme.colors.error.base, fontWeight: '600', textDecorationLine: 'underline' }}>
+                        {t('report.title')}
+                    </Text>
+                </TouchableOpacity>
+            )}
         </View>
     );
 
@@ -545,13 +541,12 @@ export const RideEventDetailScreen: React.FC = () => {
                 )}
             </View>
 
-            {/* ReportModal hidden for now */}
-            {/* <ReportModal
+            <ReportActionSheet
                 visible={reportModalVisible}
                 onClose={() => setReportModalVisible(false)}
-                onSubmit={(category, description) => reportMutation.mutate({ category, description })}
-                loading={reportMutation.isPending}
-            /> */}
+                targetId={rideId}
+                contentType={ReportContentType.Event}
+            />
         </View>
     );
 };
