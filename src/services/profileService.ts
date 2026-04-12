@@ -32,9 +32,18 @@ export const profileService = {
         return response.data;
     },
 
-    // Get attended rides
     getAttendedRides: async (userId: string): Promise<RideEventDto[]> => {
         const response = await api.get<RideEventDto[]>(`/api/profile/${userId}/rsvps`);
         return response.data;
+    },
+
+    // Soft delete profile
+    softDeleteMyProfile: async (): Promise<void> => {
+        await api.delete('/api/profile/me');
+    },
+
+    // Restore soft-deleted profile
+    restoreMyProfile: async (): Promise<void> => {
+        await api.post('/api/profile/restore');
     }
 };

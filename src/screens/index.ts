@@ -7,3 +7,4 @@ export { ProfileScreen } from './ProfileScreen';
 export { RideEventDetailScreen } from './RideEventDetailScreen';
 export { AboutScreen } from './AboutScreen';
 export { MarkdownDocumentScreen } from './MarkdownDocumentScreen';
+export { RestorationScreen } from './RestorationScreen';

@@ -105,6 +105,8 @@ export const SearchScreen: React.FC = () => {
                 </Text>
                 <Ionicons name="chevron-down" size={16} color={theme.colors.text.muted} />
             </TouchableOpacity>
+
+            {query.length < 2 && recentSearches.length > 0 && renderRecentSearches()}
         </View>
     );
 
@@ -145,9 +147,6 @@ export const SearchScreen: React.FC = () => {
     );
 
     const renderEmpty = () => {
-        if (query.length < 2) {
-            return renderRecentSearches();
-        }
         return (
             <View style={styles.center}>
                 <Ionicons name="search-outline" size={64} color={theme.colors.text.muted} />
@@ -203,7 +202,7 @@ export const SearchScreen: React.FC = () => {
                         <Text style={{ color: theme.colors.primary.textOn, fontWeight: 'bold' }}>{t('auth.login')}</Text>
                     </TouchableOpacity>
                 </View>
-            ) : isLoading && query.length >= 2 ? (
+            ) : isLoading ? (
                 <View style={{ padding: 16 }}>
                     <SkeletonCard />
                     <SkeletonCard />

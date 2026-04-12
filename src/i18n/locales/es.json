@@ -197,7 +197,20 @@
             "usernameTaken": "El nombre de usuario ya está en uso",
             "usernameNotAvailable": "El nombre de usuario no está disponible o no es válido",
             "checkFailed": "Error al comprobar la disponibilidad del nombre de usuario"
-        }
+        },
+        "deleteAccount": "Eliminar cuenta",
+        "deleteAccountTitle": "Eliminar cuenta",
+        "deleteAccountWarning": "¿Estás seguro de que quieres eliminar tu cuenta? Esta acción pondrá tu cuenta en cola para su eliminación. Tienes 30 días para restaurarla antes de que tus datos se eliminen permanentemente.",
+        "typeUsernameToConfirm": "Por favor, escribe tu nombre de usuario para confirmar:",
+        "confirmDelete": "Confirmar eliminación",
+        "accountDeletedSuccess": "Tu cuenta ha sido eliminada. Tienes 30 días para restaurarla.",
+        "accountDeleteError": "Error al eliminar la cuenta.",
+        "accountPendingDeletion": "Cuenta pendiente de eliminación",
+        "accountPendingDeletionDesc": "Tu cuenta está actualmente programada para su eliminación. Durante el período de gracia de 30 días, tus datos permanecen ocultos pero pueden restaurarse.",
+        "restorePrompt": "¿Te gustaría restaurar tu cuenta y cancelar el proceso de eliminación?",
+        "restoreAccount": "Restaurar cuenta",
+        "accountRestored": "¡Tu cuenta ha sido restaurada con éxito! ¡Bienvenido de nuevo!",
+        "restoreError": "Error al restaurar la cuenta."
     },
     "report": {
         "title": "Reportar",

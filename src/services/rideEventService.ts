@@ -9,8 +9,8 @@ import {
 } from '@/types/dtos';
 
 export interface GetRideEventsParams {
-    city: string;
-    state: string;
+    city?: string;
+    state?: string;
     skip?: number;
     take?: number;
     /** Optional category filter. If undefined, no filter is applied (returns all). */
@@ -18,7 +18,7 @@ export interface GetRideEventsParams {
 }
 
 export interface SearchRideEventsParams {
-    query: string;
+    query?: string;
     city?: string;
     state?: string;
     page?: number;
@@ -26,9 +26,11 @@ export interface SearchRideEventsParams {
 }
 
 export const rideEventService = {
-    // Feed: Get nearby rides with optional category filter
+    // Feed: Get nearby rides or global rides if city/state omitted
     getRideEvents: async ({ city, state, skip, take, category }: GetRideEventsParams): Promise<RideEventDto[]> => {
-        const params: Record<string, unknown> = { city, state };
+        const params: Record<string, unknown> = {};
+        if (city) params.city = city;
+        if (state) params.state = state;
         if (skip !== undefined) params.skip = skip;
         if (take !== undefined) params.take = take;
         // Only append category param when explicitly defined — undefined = no filter
@@ -40,6 +42,7 @@ export const rideEventService = {
 
     // Search: New endpoint for searching rides
     searchRideEvents: async (params: SearchRideEventsParams): Promise<PaginatedResponse<RideEventDto>> => {
+        // Axios handles query serialization, any undefined fields in params object are ignored
         const response = await api.get<PaginatedResponse<RideEventDto>>('/api/ride-events/search', { params });
         return response.data;
     },

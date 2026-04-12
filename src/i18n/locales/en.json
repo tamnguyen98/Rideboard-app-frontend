@@ -197,7 +197,20 @@
             "usernameTaken": "Username is already taken",
             "usernameNotAvailable": "Username is not available or invalid",
             "checkFailed": "Failed to check username availability"
-        }
+        },
+        "deleteAccount": "Delete Account",
+        "deleteAccountTitle": "Delete Account",
+        "deleteAccountWarning": "Are you sure you want to delete your account? This action will queue your account for deletion. You have 30 days to restore it before your data is permanently removed.",
+        "typeUsernameToConfirm": "Please type your username to confirm:",
+        "confirmDelete": "Confirm Delete",
+        "accountDeletedSuccess": "Your account has been deleted. You have 30 days to restore it.",
+        "accountDeleteError": "Failed to delete account.",
+        "accountPendingDeletion": "Account Pending Deletion",
+        "accountPendingDeletionDesc": "Your account is currently scheduled for deletion. During the 30-day grace period, your data remains hidden but can be restored.",
+        "restorePrompt": "Would you like to restore your account and cancel the deletion process?",
+        "restoreAccount": "Restore Account",
+        "accountRestored": "Your account has been successfully restored. Welcome back!",
+        "restoreError": "Failed to restore account."
     },
     "report": {
         "title": "Report",
