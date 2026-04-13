@@ -164,7 +164,8 @@
             "cancelled": "Cancelled",
             "completed": "Completed",
             "active": "Active",
-            "scheduled": "Scheduled"
+            "scheduled": "Scheduled",
+            "inactiveMessage": "This event is no longer active for RSVPs."
         },
         "category": {
             "ride": "Ride",
@@ -190,6 +191,7 @@
         "username": "Username",
         "check": "Check",
         "completeRegistration": "Complete Registration",
+        "inactiveMessage": "This account is currently inactive.",
         "validation": {
             "displayNameRequired": "Display Name is required",
             "emailInvalid": "Invalid email address",

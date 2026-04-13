@@ -123,6 +123,7 @@ export const RideEventDetailScreen: React.FC = () => {
     }
 
     if (ride.host?.status === 'Suspended' || ride.host?.status === 'Banned' || ride.status === 'Suspended' || ride.status === 'Banned') {
+        console.log('Ride is unavailable', ride);
         return <UnavailableView />;
     }
 
@@ -402,7 +403,11 @@ export const RideEventDetailScreen: React.FC = () => {
 
                 {/* Host Card */}
                 <View style={styles.contentPadding}>
-                    <View style={[styles.hostCard, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, padding: 16 }]}>
+                    <TouchableOpacity
+                        activeOpacity={0.7}
+                        onPress={() => navigation.navigate('MemberProfile' as any, { userId: ride.host.id })}
+                        style={[styles.hostCard, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero, padding: 16 }]}
+                    >
                         <Avatar
                             imageUrl="https://thumbs.dreamstime.com/b/businessman-avatar-line-icon-vector-illustration-design-79327237.jpg?w=60"
                             displayName={ride.host.displayName}
@@ -424,7 +429,7 @@ export const RideEventDetailScreen: React.FC = () => {
                         {/* <TouchableOpacity style={[styles.messageIcon, { backgroundColor: theme.colors.background.card }]}>
                             <Ionicons name="chatbubble-ellipses" size={20} color={theme.colors.primary.base} />
                         </TouchableOpacity> */}
-                    </View>
+                    </TouchableOpacity>
                 </View>
 
                 {/* Tabs */}
@@ -487,57 +492,67 @@ export const RideEventDetailScreen: React.FC = () => {
                             params: { rideId: ride.id }
                         })}
                         style={{ width: '100%' }}
+                        disabled={ride.status !== 'Scheduled'} // Disable if not scheduled
                     />
                 ) : (
                     /* RIDER ACTIONS */
-                    <View style={{ gap: 12 }}>
-                        {ride.eventAck === 'Going' && (
-                            <View style={{ flexDirection: 'row', gap: 12 }}>
-                                {(!ride.isCheckedIn &&
-                                    isAfter(new Date(), new Date(ride.meetupTimeUtc)) &&
-                                    !isAfter(new Date(), new Date(ride.endTimeUtc))) && (
-                                        <CheckInButton
-                                            checkedIn={false}
-                                            onCheckIn={() => checkInMutation.mutate()}
-                                            loading={checkInMutation.isPending}
-                                            style={{ flex: 1 }}
-                                        />
-                                    )}
-                                <SecondaryButton
-                                    title={t('ride.rsvp.unattend')}
-                                    onPress={() => unrsvpMutation.mutate()}
-                                    loading={unrsvpMutation.isPending}
-                                    glow={true}
-                                    style={{ flex: 1 }}
+                    ride.status === 'Scheduled' ? (
+                        <View style={{ gap: 12 }}>
+                            {ride.eventAck === 'Going' && (
+                                <View style={{ flexDirection: 'row', gap: 12 }}>
+                                    {(!ride.isCheckedIn &&
+                                        isAfter(new Date(), new Date(ride.meetupTimeUtc)) &&
+                                        !isAfter(new Date(), new Date(ride.endTimeUtc))) && (
+                                            <CheckInButton
+                                                checkedIn={false}
+                                                onCheckIn={() => checkInMutation.mutate()}
+                                                loading={checkInMutation.isPending}
+                                                style={{ flex: 1 }}
+                                            />
+                                        )}
+                                    <SecondaryButton
+                                        title={t('ride.rsvp.unattend')}
+                                        onPress={() => unrsvpMutation.mutate()}
+                                        loading={unrsvpMutation.isPending}
+                                        glow={true}
+                                        style={{ flex: 1 }}
+                                    />
+                                </View>
+                            )}
+
+                            {ride.eventAck !== 'Going' && ride.eventAck !== 'None' ? (
+                                <RsvpButtonGroup
+                                    status={ride.eventAck}
+                                    onRsvp={(status) => rsvpMutation.mutate(status)}
+                                    loading={rsvpMutation.isPending}
+                                    style={{ width: '100%' }}
                                 />
-                            </View>
-                        )}
+                            ) : ride.eventAck === 'None' ? (
+                                <RsvpButtonGroup
+                                    status="None"
+                                    onRsvp={(status) => rsvpMutation.mutate(status)}
+                                    loading={rsvpMutation.isPending}
+                                    style={{ width: '100%' }}
+                                />
+                            ) : null}
 
-                        {ride.eventAck !== 'Going' && ride.eventAck !== 'None' ? (
-                            <RsvpButtonGroup
-                                status={ride.eventAck}
-                                onRsvp={(status) => rsvpMutation.mutate(status)}
-                                loading={rsvpMutation.isPending}
-                                style={{ width: '100%' }}
-                            />
-                        ) : ride.eventAck === 'None' ? (
-                            <RsvpButtonGroup
-                                status="None"
-                                onRsvp={(status) => rsvpMutation.mutate(status)}
-                                loading={rsvpMutation.isPending}
-                                style={{ width: '100%' }}
-                            />
-                        ) : null}
-
-                        {ride.isCheckedIn && (
-                            <View style={[styles.checkedInBadge, { backgroundColor: theme.colors.background.card, borderRadius: theme.radius.small }]}>
-                                <Ionicons name="checkmark-circle" size={20} color={theme.colors.primary.base} />
-                                <Text style={{ color: theme.colors.text.primary, fontWeight: '700', marginLeft: 8 }}>
-                                    {t('ride.checkin.confirmed')}
-                                </Text>
-                            </View>
-                        )}
-                    </View>
+                            {ride.isCheckedIn && (
+                                <View style={[styles.checkedInBadge, { backgroundColor: theme.colors.background.card, borderRadius: theme.radius.small }]}>
+                                    <Ionicons name="checkmark-circle" size={20} color={theme.colors.primary.base} />
+                                    <Text style={{ color: theme.colors.text.primary, fontWeight: '700', marginLeft: 8 }}>
+                                        {t('ride.checkin.confirmed')}
+                                    </Text>
+                                </View>
+                            )}
+                        </View>
+                    ) : (
+                        /* Inactive / Completed / Cancelled - Show status message instead */
+                        <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 8 }}>
+                            <Text style={{ color: theme.colors.text.muted, fontWeight: '600' }}>
+                                {t('ride.status.inactiveMessage', 'This event is no longer active for RSVPs.')}
+                            </Text>
+                        </View>
+                    )
                 )}
             </View>
 

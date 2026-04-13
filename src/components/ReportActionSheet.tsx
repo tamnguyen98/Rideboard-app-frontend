@@ -16,7 +16,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { reportService } from '@/services/reportService';
 import { useMutation } from '@tanstack/react-query';
 import { ReportReason, ReportContentType } from '@/types/dtos';
-import { Picker } from '@react-native-picker/picker'; // Assumes picker is installed or available in RN env. Oh wait, Expo has @react-native-picker/picker but wait, does it?
 // Usually, we can use a custom picker or default picker. Since I don't know if @react-native-picker/picker is installed, I should use a simple custom dropdown/picker. Let me rewrite to use a simple scrollable list or native Picker.
 // Actually, let me implement a custom selector list for robust cross-platform safety.
 
@@ -91,8 +90,8 @@ export const ReportActionSheet: React.FC<ReportActionSheetProps> = ({
                     </Text>
 
                     <View style={[styles.pickerContainer, { backgroundColor: theme.colors.background.card, borderColor: theme.colors.border.subtle }]}>
-                         {/* Native fallback representation: a simple list of options */}
-                         {reasons.map((reason) => (
+                        {/* Native fallback representation: a simple list of options */}
+                        {reasons.map((reason) => (
                             <TouchableOpacity
                                 key={reason.value}
                                 style={[
@@ -102,13 +101,13 @@ export const ReportActionSheet: React.FC<ReportActionSheetProps> = ({
                                 onPress={() => setSelectedReason(reason.value)}
                             >
                                 <Text style={[
-                                    styles.reasonText, 
+                                    styles.reasonText,
                                     { color: selectedReason === reason.value ? '#FFF' : theme.colors.text.primary }
                                 ]}>
                                     {reason.label}
                                 </Text>
                             </TouchableOpacity>
-                         ))}
+                        ))}
                     </View>
 
                     <Text style={[styles.label, { color: theme.colors.text.secondary, marginTop: 16 }]}>

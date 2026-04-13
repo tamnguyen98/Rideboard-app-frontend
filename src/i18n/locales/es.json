@@ -164,7 +164,8 @@
             "cancelled": "Cancelado",
             "completed": "Completado",
             "active": "Activo",
-            "scheduled": "Programado"
+            "scheduled": "Programado",
+            "inactiveMessage": "Este evento ya no está activo para RSVPs."
         },
         "category": {
             "ride": "Ruta",

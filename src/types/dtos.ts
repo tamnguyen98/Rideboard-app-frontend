@@ -28,7 +28,7 @@ export interface ProfileBaseDto {
     email?: string | null;
     avatarUrl?: string | null;
     isNewUser: boolean;
-    status: 'Incomplete' | 'Active' | 'Suspended';
+    status: 'Incomplete' | 'Active' | 'Suspended' | 'Banned';
     reputationScore?: number;
     totalRatings: number;
 }

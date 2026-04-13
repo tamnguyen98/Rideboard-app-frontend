@@ -90,9 +90,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                                 <Ionicons name="arrow-back" size={24} color={theme.colors.text.primary} />
                             </TouchableOpacity>
                         ) : (
-                            <Text style={[styles.appName, { color: theme.colors.primary.base }]}>
-                                {t('common.appName')}
-                            </Text>
+                            <TouchableOpacity onPress={() => navigationRef.navigate('MainTabs')}>
+                                <Text style={[styles.appName, { color: theme.colors.primary.base }]}>
+                                    {t('common.appName')}
+                                </Text>
+                            </TouchableOpacity>
                         )}
                     </View>
 

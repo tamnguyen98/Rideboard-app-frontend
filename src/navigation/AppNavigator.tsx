@@ -215,6 +215,7 @@ export const AppNavigator: React.FC = () => {
                     )}
                     <RootStack.Screen name="MainTabs" component={MainTabs} />
                     <RootStack.Screen name="RideDetail" component={RideEventDetailScreen} />
+                    <RootStack.Screen name="MemberProfile" component={ProfileScreen} />
                     <RootStack.Screen name="About" component={AboutScreen} />
                     <RootStack.Screen name="MarkdownDocument" component={MarkdownDocumentScreen} />
                     <RootStack.Screen name="Login" component={LoginScreen} />

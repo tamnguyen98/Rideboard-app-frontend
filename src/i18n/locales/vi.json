@@ -164,7 +164,8 @@
             "cancelled": "Đã hủy",
             "completed": "Hoàn thành",
             "active": "Đang hoạt động",
-            "scheduled": "Đã lên lịch"
+            "scheduled": "Đã lên lịch",
+            "inactiveMessage": "Sự kiện này không còn mở đăng ký RSVP."
         },
         "category": {
             "ride": "Chuyến đi",

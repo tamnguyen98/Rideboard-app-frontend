@@ -14,42 +14,48 @@ import { RideEventDto } from '@/types/dtos';
 import { RatingStars, EditProfileForm, UnavailableView } from '@/components';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { LoginScreen } from './LoginScreen';
+import { ActivityIndicator } from 'react-native';
 
 export const ProfileScreen: React.FC = () => {
     const { theme } = useTheme();
     const { t } = useTranslation();
     const navigation = useNavigation<any>();
     const route = useRoute<any>();
+    const userIdParam = route.params?.userId; // Optional userId from navigation
     const [activeTab, setActiveTab] = useState<'HOSTED' | 'ATTENDED'>('HOSTED');
     const [isEditModalVisible, setIsEditModalVisible] = useState(false);
-    const [isGuest, setIsGuest] = useState(true);
-
-    const { width } = useWindowDimensions();
-    const isDesktop = width >= 768;
+    const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
+    
+    const { width: windowWidth } = useWindowDimensions();
+    const isDesktop = windowWidth >= 768;
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (user: User | null) => {
-            setIsGuest(!user);
+            setCurrentUser(user);
         });
         return unsubscribe;
     }, []);
 
+    const isGuest = !currentUser;
+
     const { data: profile, isLoading: isProfileLoading, refetch: refetchProfile } = useQuery({
-        queryKey: ['myProfile'],
-        queryFn: profileService.getMyProfile,
-        enabled: !isGuest,
+        queryKey: ['profile', userIdParam || 'me'],
+        queryFn: () => userIdParam ? profileService.getUserProfile(userIdParam) : profileService.getMyProfile(),
+        enabled: !isGuest || !!userIdParam,
     });
+
+    const isOwnProfile = !userIdParam || (currentUser && profile && profile.id === currentUser.uid);
 
     const { data: hostedRides, isLoading: isHostedLoading, refetch: refetchHosted } = useQuery({
         queryKey: ['hostedRides', profile?.id],
         queryFn: () => profileService.getHostedRides(profile!.id),
-        enabled: !!profile?.id && activeTab === 'HOSTED' && !isGuest,
+        enabled: !!profile?.id && activeTab === 'HOSTED',
     });
 
     const { data: attendedRides, isLoading: isAttendedLoading, refetch: refetchAttended } = useQuery({
         queryKey: ['attendedRides', profile?.id],
         queryFn: () => profileService.getAttendedRides(profile!.id),
-        enabled: !!profile?.id && activeTab === 'ATTENDED' && !isGuest,
+        enabled: !!profile?.id && activeTab === 'ATTENDED',
     });
 
     const onRefresh = () => {
@@ -78,8 +84,16 @@ export const ProfileScreen: React.FC = () => {
     const isLoading = isProfileLoading || (activeTab === 'HOSTED' ? isHostedLoading : isAttendedLoading);
     const rides = activeTab === 'HOSTED' ? hostedRides : attendedRides;
 
-    if (isGuest) {
+    if (isGuest && !userIdParam) {
         return <LoginScreen onSkip={() => navigation.navigate('Feed')} navigation={navigation} route={route} />;
+    }
+
+    if (isProfileLoading) {
+        return (
+            <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme.colors.background.base }}>
+                <ActivityIndicator color={theme.colors.primary.base} size="large" />
+            </View>
+        );
     }
 
     if (profile?.status === 'Suspended' || profile?.status === 'Banned') {
@@ -106,21 +120,25 @@ export const ProfileScreen: React.FC = () => {
                                 {t('profile.totalRatings')}: {profile?.RatingSummary?.totalRatings || 0}
                             </Text>
 
-                            <TouchableOpacity
-                                style={[styles.editButton, { borderColor: theme.colors.border.subtle }]}
-                                onPress={() => setIsEditModalVisible(true)}
-                            >
-                                <Ionicons name="pencil-outline" size={14} color={theme.colors.primary.base} />
-                                <Text style={[styles.editButtonText, { color: theme.colors.text.primary }]}>
-                                    {t('profile.editProfile')}
-                                </Text>
-                            </TouchableOpacity>
+                            {isOwnProfile && (
+                                <TouchableOpacity
+                                    style={[styles.editButton, { borderColor: theme.colors.border.subtle }]}
+                                    onPress={() => setIsEditModalVisible(true)}
+                                >
+                                    <Ionicons name="pencil-outline" size={14} color={theme.colors.primary.base} />
+                                    <Text style={[styles.editButtonText, { color: theme.colors.text.primary }]}>
+                                        {t('profile.editProfile')}
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
                         </View>
                     </View>
 
-                    <TouchableOpacity onPress={handleLogout} style={{ padding: 8 }}>
-                        <Ionicons name="log-out-outline" size={24} color={theme.colors.text.muted} />
-                    </TouchableOpacity>
+                    {isOwnProfile && (
+                        <TouchableOpacity onPress={handleLogout} style={{ padding: 8 }}>
+                            <Ionicons name="log-out-outline" size={24} color={theme.colors.text.muted} />
+                        </TouchableOpacity>
+                    )}
                 </View>
             </View>
 
