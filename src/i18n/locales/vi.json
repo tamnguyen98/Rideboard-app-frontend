@@ -16,6 +16,7 @@
         "loginRequiredMessage": "Vui lòng đăng nhập để tiếp tục",
         "guestWarning": "Bạn hiện đang sử dụng ứng dụng với tư cách khách. Vui lòng đăng nhập để truy cập tất cả các tính năng.",
         "betaWarning": "RideBoard hiện đang trong giai đoạn phát triển sớm (Beta). Mọi tính năng và dữ liệu có thể thay đổi hoặc không ổn định.",
+        "unavailableContent": "Hồ sơ/sự kiện này không khả dụng. Nếu bạn là chủ sở hữu, vui lòng liên hệ với bộ phận hỗ trợ.",
         "about": "Giới thiệu"
     },
     "auth": {
@@ -163,7 +164,8 @@
             "cancelled": "Đã hủy",
             "completed": "Hoàn thành",
             "active": "Đang hoạt động",
-            "scheduled": "Đã lên lịch"
+            "scheduled": "Đã lên lịch",
+            "inactiveMessage": "Sự kiện này không còn mở đăng ký RSVP."
         },
         "category": {
             "ride": "Chuyến đi",
@@ -216,7 +218,16 @@
         "title": "Báo cáo",
         "description": "Mô tả (tùy chọn)",
         "submit": "Gửi báo cáo",
-        "success": "Báo cáo đã được gửi thành công"
+        "successMessage": "Cảm ơn bạn, chúng tôi đang xem xét việc này.",
+        "reason": {
+            "inappropriate": "Nội dung không phù hợp",
+            "harassment": "Quấy rối",
+            "spam": "Spam",
+            "safety": "Mối quan tâm an toàn",
+            "fake": "Tài khoản/Sự kiện giả mạo",
+            "invalidLocation": "Vị trí không hợp lệ",
+            "other": "Khác"
+        }
     },
     "notifications": {
         "noNotifications": "Chưa có thông báo nào."

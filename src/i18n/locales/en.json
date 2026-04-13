@@ -16,6 +16,7 @@
         "loginRequiredMessage": "Please login to continue",
         "guestWarning": "You are currently using the app as a guest. Please login to access all features.",
         "betaWarning": "RideBoard is currently in early development (Beta). All features and data are subject to change or volatility.",
+        "unavailableContent": "This profile/event is unavailable. If you are the owner, please contact support.",
         "about": "About"
     },
     "auth": {
@@ -163,7 +164,8 @@
             "cancelled": "Cancelled",
             "completed": "Completed",
             "active": "Active",
-            "scheduled": "Scheduled"
+            "scheduled": "Scheduled",
+            "inactiveMessage": "This event is no longer active for RSVPs."
         },
         "category": {
             "ride": "Ride",
@@ -189,6 +191,7 @@
         "username": "Username",
         "check": "Check",
         "completeRegistration": "Complete Registration",
+        "inactiveMessage": "This account is currently inactive.",
         "validation": {
             "displayNameRequired": "Display Name is required",
             "emailInvalid": "Invalid email address",
@@ -216,7 +219,16 @@
         "title": "Report",
         "description": "Description (optional)",
         "submit": "Submit Report",
-        "success": "Report submitted successfully"
+        "successMessage": "Thank you, we are reviewing this.",
+        "reason": {
+            "inappropriate": "Inappropriate Content",
+            "harassment": "Harassment",
+            "spam": "Spam",
+            "safety": "Safety Concern",
+            "fake": "Fake Account/Event",
+            "invalidLocation": "Invalid Location",
+            "other": "Other"
+        }
     },
     "notifications": {
         "noNotifications": "No notifications yet."

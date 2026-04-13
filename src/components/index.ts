@@ -15,3 +15,6 @@ export { RsvpButtonGroup } from './RsvpButtonGroup';
 export { CheckInButton } from './CheckInButton';
 export { DiscussionEntryItem } from './DiscussionEntryItem';
 export { SectionHeader } from './SectionHeader';
+export { DeleteAccountModal } from './DeleteAccountModal';
+export { ReportActionSheet } from './ReportActionSheet';
+export { UnavailableView } from './UnavailableView';

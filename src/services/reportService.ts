@@ -3,6 +3,6 @@ import { SubmitReportDto } from '@/types/dtos';
 
 export const reportService = {
     submitReport: async (data: SubmitReportDto): Promise<void> => {
-        await api.post('/reports', data);
+        await api.post('/api/reports', data);
     }
 };
