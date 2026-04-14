@@ -35,7 +35,10 @@
         "loginToRsvp": "Đăng nhập để xác nhận tham gia",
         "enterEmailToReset": "Vui lòng nhập email của bạn để nhận liên kết khôi phục",
         "passwordResetSent": "Email khôi phục mật khẩu đã được gửi!",
-        "passwordResetError": "Gửi email khôi phục thất bại. Vui lòng thử lại."
+        "passwordResetError": "Gửi email khôi phục thất bại. Vui lòng thử lại.",
+        "invalidCredentials": "Email hoặc mật khẩu không chính xác. Vui lòng thử lại.",
+        "tooManyRequests": "Quá nhiều lần thử thất bại. Vui lòng thử lại sau.",
+        "signUpError": "Đăng ký tài khoản thất bại. Vui lòng thử lại."
     },
     "navigation": {
         "feed": "Bảng tin",

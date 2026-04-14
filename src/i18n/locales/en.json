@@ -35,7 +35,10 @@
         "loginToRsvp": "Login to RSVP",
         "enterEmailToReset": "Please enter your email to receive a reset link",
         "passwordResetSent": "Password reset email sent!",
-        "passwordResetError": "Failed to send reset email. Please try again."
+        "passwordResetError": "Failed to send reset email. Please try again.",
+        "invalidCredentials": "Invalid email or password. Please try again.",
+        "tooManyRequests": "Too many failed attempts. Please try again later.",
+        "signUpError": "Failed to create account. Please try again."
     },
     "navigation": {
         "feed": "Feed",

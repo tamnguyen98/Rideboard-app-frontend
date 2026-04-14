@@ -35,7 +35,10 @@
         "loginToRsvp": "Inicia sesión para confirmar asistencia",
         "enterEmailToReset": "Por favor ingresa tu correo electrónico para recibir un enlace de restablecimiento",
         "passwordResetSent": "¡Correo de restablecimiento enviado!",
-        "passwordResetError": "Error al enviar el correo. Por favor inténtalo de nuevo."
+        "passwordResetError": "Error al enviar el correo. Por favor inténtalo de nuevo.",
+        "invalidCredentials": "Correo o contraseña incorrectos. Inténtalo de nuevo.",
+        "tooManyRequests": "Demasiados intentos fallidos. Inténtalo más tarde.",
+        "signUpError": "Error al crear la cuenta. Inténtalo de nuevo."
     },
     "navigation": {
         "feed": "Feed",

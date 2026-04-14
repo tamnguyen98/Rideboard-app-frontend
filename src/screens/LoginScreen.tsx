@@ -42,6 +42,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
     
     // Responsive Dimensions
     const { width } = useWindowDimensions();
@@ -49,6 +50,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
 
     const redirectRoute = route?.params?.redirectRoute || 'MainTabs';
     const handleOnSkip = onSkip || route?.params?.onSkip;
+
+    // Clear error when user types
+    React.useEffect(() => {
+        if (error) setError(null);
+    }, [email, password]);
 
     const handleSuccessLogin = async () => {
         try {
@@ -113,30 +119,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                     navigation.navigate(redirectRoute, redirectParams);
                 }
             }
-        } catch (error) {
-            console.error('Session sync failed:', error);
-            // Default reset if sync fails
-            if (navigation?.reset) {
-                navigation.reset({
-                    index: 0,
-                    routes: [{ name: 'MainTabs' }],
-                });
-            }
+        } catch (err: any) {
+            console.error('Session sync failed:', err);
+            setError(err.message || t('auth.loginError'));
         }
     };
 
     const handleLogin = async () => {
         if (!email || !password) {
-            Alert.alert(t('common.error'), t('auth.pleaseEnterEmailPassword'));
+            setError(t('auth.pleaseEnterEmailPassword'));
             return;
         }
 
+        setError(null);
         setLoading(true);
         try {
             await signInWithEmailAndPassword(auth, email, password);
             await handleSuccessLogin();
-        } catch (error: any) {
-            Alert.alert(t('common.error'), error.message || t('auth.loginError'));
+        } catch (err: any) {
+            console.error('Login failed:', err);
+            // Translate common firebase errors
+            let msg = t('auth.loginError');
+            if (err.code === 'auth/invalid-credential' || err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
+                msg = t('auth.invalidCredentials', 'Invalid email or password');
+            } else if (err.code === 'auth/too-many-requests') {
+                msg = t('auth.tooManyRequests', 'Too many failed attempts. Please try again later.');
+            }
+            setError(msg);
         } finally {
             setLoading(false);
         }
@@ -144,16 +153,18 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
 
     const handleSignUp = async () => {
         if (!email || !password) {
-            Alert.alert(t('common.error'), t('auth.pleaseEnterEmailPassword'));
+            setError(t('auth.pleaseEnterEmailPassword'));
             return;
         }
 
+        setError(null);
         setLoading(true);
         try {
             await createUserWithEmailAndPassword(auth, email, password);
             await handleSuccessLogin();
-        } catch (error: any) {
-            Alert.alert(t('common.error'), error.message);
+        } catch (err: any) {
+            console.error('Sign up failed:', err);
+            setError(err.message || t('auth.signUpError', 'Failed to create account'));
         } finally {
             setLoading(false);
         }
@@ -161,16 +172,18 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
 
     const handleForgotPassword = async () => {
         if (!email) {
-            Alert.alert(t('common.error'), t('auth.enterEmailToReset')); // Make sure this localized string exists or use fallback
+            setError(t('auth.enterEmailToReset'));
             return;
         }
 
+        setError(null);
         setLoading(true);
         try {
             await sendPasswordResetEmail(auth, email);
             Alert.alert(t('common.success'), t('auth.passwordResetSent'));
-        } catch (error: any) {
-            Alert.alert(t('common.error'), error.message || t('auth.passwordResetError'));
+        } catch (err: any) {
+            console.error('Forgot password failed:', err);
+            setError(err.message || t('auth.passwordResetError'));
         } finally {
             setLoading(false);
         }
@@ -289,7 +302,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                                 color: theme.colors.text.primary,
                                 borderRadius: theme.radius.button,
                                 paddingHorizontal: theme.spacing.md,
-                                marginBottom: theme.spacing.xl,
+                                marginBottom: error ? theme.spacing.md : theme.spacing.xl,
                             },
                         ]}
                         placeholder={t('auth.password')}
@@ -298,6 +311,16 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
                         onChangeText={setPassword}
                         secureTextEntry
                     />
+
+                    {/* Login Error Indicator */}
+                    {error && (
+                        <View style={styles.errorContainer}>
+                            <Ionicons name="alert-circle" size={18} color={theme.colors.error.base} />
+                            <Text style={[styles.errorText, { color: theme.colors.error.base }]}>
+                                {error}
+                            </Text>
+                        </View>
+                    )}
 
                     {/* Forgot Password Link */}
                     <TouchableOpacity
@@ -468,5 +491,17 @@ const styles = StyleSheet.create({
     forgotPasswordText: {
         fontSize: 14,
         fontWeight: '600',
+    },
+    errorContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 24,
+        paddingHorizontal: 4,
+    },
+    errorText: {
+        fontSize: 13,
+        fontWeight: '500',
+        flex: 1,
     },
 });
