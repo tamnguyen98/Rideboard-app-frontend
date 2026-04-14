@@ -440,7 +440,7 @@ export const RideEventDetailScreen: React.FC = () => {
                     >
                         <Text style={[styles.tabText, { color: activeTab === 'details' ? theme.colors.text.primary : theme.colors.text.muted }]}>{t('ride.detail.detailsTab')}</Text>
                     </TouchableOpacity>
-                    <View style={styles.tabItem}>
+                    {/* <View style={styles.tabItem}>
                         <Text style={[styles.tabText, { color: theme.colors.text.muted, opacity: 0.5 }]}>
                             {t('ride.detail.chatTab')}
                         </Text>
@@ -449,7 +449,7 @@ export const RideEventDetailScreen: React.FC = () => {
                         <Text style={[styles.tabText, { color: theme.colors.text.muted, opacity: 0.5 }]}>
                             {t('ride.detail.mediaTab')}
                         </Text>
-                    </View>
+                    </View> */}
                 </View>
 
                 <View style={styles.contentPadding}>
