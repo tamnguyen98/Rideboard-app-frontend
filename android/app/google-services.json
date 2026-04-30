@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "74078396035",
+    "project_id": "rideboard-fb112",
+    "storage_bucket": "rideboard-fb112.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:74078396035:android:6eea3d41b9e01d605d85b6",
+        "android_client_info": {
+          "package_name": "com.rideboard.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "74078396035-ri5p2lneg4vg6kkrq62acetivvb5j5mc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAA8iFrb2BQ1B22qaL9b30PPPsmSLsbF6U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "74078396035-ri5p2lneg4vg6kkrq62acetivvb5j5mc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

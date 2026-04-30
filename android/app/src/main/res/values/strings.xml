@@ -1,0 +1,8 @@
+<resources>
+  <string name="app_name">RideBoard</string>
+  <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
+  <string name="expo_splash_screen_status_bar_translucent" translatable="false">true</string>
+  <string name="facebook_app_id">736530055388299</string>
+  <string name="facebook_client_token">9bd9d54788d123dbb2ca70e9ba35612f</string>
+  <string name="fb_login_protocol_scheme">fb736530055388299</string>
+</resources>
