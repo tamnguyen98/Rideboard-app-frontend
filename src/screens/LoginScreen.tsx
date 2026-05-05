@@ -43,7 +43,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    
+
     // Responsive Dimensions
     const { width } = useWindowDimensions();
     const isDesktop = width >= 768;
@@ -62,7 +62,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
             const profile = await authService.syncSession();
             console.log(profile);
             await i18n.changeLanguage(profile.preferredLanguage || 'en');
-            
+
             // Intercept if account is pending deletion
             if (profile.isPendingDeletion) {
                 if (navigation?.reset) {
@@ -181,9 +181,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         try {
             await sendPasswordResetEmail(auth, email);
             Alert.alert(t('common.success'), t('auth.passwordResetSent'));
-        } catch (err: any) {
-            console.error('Forgot password failed:', err);
-            setError(err.message || t('auth.passwordResetError'));
+        } catch (error: any) {
+            Alert.alert(t('common.error'), error.message || t('auth.passwordResetError'));
         } finally {
             setLoading(false);
         }
@@ -262,7 +261,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSkip, navigation, ro
         >
             <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
                 <View style={[
-                    styles.content, 
+                    styles.content,
                     isDesktop && { maxWidth: 480, width: '100%', alignSelf: 'center', paddingVertical: 80, backgroundColor: theme.colors.background.card, borderRadius: 24, marginTop: 40, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10 }
                 ]}>
                     {/* App Title */}
