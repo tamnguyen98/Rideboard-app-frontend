@@ -91,7 +91,10 @@
     },
     "web": {
       "favicon": "./assets/app-icon-hires.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "name": "RideBoard",
+      "shortName": "RideBoard",
+      "description": "Find car meets, motorcycle group rides, Cars & Coffee events, and automotive gatherings near you."
     }
   }
 }
