@@ -51,7 +51,7 @@ export const FeedScreen: React.FC = () => {
      * Mutual exclusivity: only one may be active at a time.
      */
     const [activeFilter, setActiveFilter] = useState<CategoryFilter>(FILTER_ALL);
-    const [isGlobalMode, setIsGlobalMode] = useState(false);
+    const [isGlobalMode, setIsGlobalMode] = useState(true);
     
     // Web Layout Constraint
     const { width } = useWindowDimensions();
@@ -120,7 +120,7 @@ export const FeedScreen: React.FC = () => {
     }, [rides]);
 
     const onRefresh = useCallback(() => {
-        setIsGlobalMode(false);
+        setIsGlobalMode(true);
         refreshLocation();
         refetch();
     }, [refreshLocation, refetch]);
@@ -146,15 +146,15 @@ export const FeedScreen: React.FC = () => {
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                 <Text style={[styles.locationText, { color: theme.colors.primary.base }]}>
-                    {isGlobalMode ? 'Global Events' : resolvedLocation
+                    {isGlobalMode ? t('feed.globalTitle', 'Global Events') : resolvedLocation
                         ? `${resolvedLocation.city}, ${resolvedLocation.state}`
                         : locationLoading ? t('feed.statusLocating') : t('feed.statusUnknown')}
                 </Text>
-                {isGlobalMode && (
-                    <TouchableOpacity onPress={() => setIsGlobalMode(false)} style={{ marginBottom: 12 }}>
-                        <Text style={{ color: theme.colors.secondary.base, fontWeight: 'bold' }}>View Local</Text>
-                    </TouchableOpacity>
-                )}
+                <TouchableOpacity onPress={() => setIsGlobalMode(!isGlobalMode)} style={{ marginBottom: 12 }}>
+                    <Text style={{ color: theme.colors.secondary.base, fontWeight: 'bold' }}>
+                        {isGlobalMode ? t('feed.viewLocal', 'View Near Me') : t('feed.viewGlobal', 'View Global')}
+                    </Text>
+                </TouchableOpacity>
             </View>
 
             {happeningNow.length > 0 && (
@@ -195,7 +195,7 @@ export const FeedScreen: React.FC = () => {
                     <PrimaryButton title={t('feed.retryLocation')} onPress={refreshLocation} style={{ minWidth: 200, marginBottom: 16 }} />
                     <TouchableOpacity onPress={() => setIsGlobalMode(true)}>
                         <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>
-                            {t('feed.browseAllEvents', 'Browse Global Events')}
+                            {t('feed.viewGlobal', 'View Global')}
                         </Text>
                     </TouchableOpacity>
                 </View>
@@ -212,13 +212,11 @@ export const FeedScreen: React.FC = () => {
                         onPress={() => navigation.navigate('CreateRide' as never)}
                         style={{ alignSelf: 'center', minWidth: 200, marginBottom: 12 }}
                     />
-                    {!isGlobalMode && (
-                        <TouchableOpacity onPress={() => setIsGlobalMode(true)}>
-                            <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>
-                                {t('feed.browseAllEvents', 'Browse Global Events')}
-                            </Text>
-                        </TouchableOpacity>
-                    )}
+                    <TouchableOpacity onPress={() => setIsGlobalMode(!isGlobalMode)}>
+                        <Text style={{ color: theme.colors.primary.base, fontWeight: '600' }}>
+                            {isGlobalMode ? t('feed.viewLocal', 'View Near Me') : t('feed.viewGlobal', 'View Global')}
+                        </Text>
+                    </TouchableOpacity>
                 </View>
             );
         }

@@ -71,7 +71,10 @@
         "errorFailedToGetLocation": "Lấy vị trí thất bại",
         "filterAll": "Tất cả",
         "filterRides": "Chuyến đi",
-        "filterSocial": "Xã hội"
+        "filterSocial": "Xã hội",
+        "viewGlobal": "Xem toàn cầu",
+        "viewLocal": "Gần tôi",
+        "globalTitle": "Sự kiện toàn cầu"
     },
     "ride": {
         "time": {

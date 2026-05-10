@@ -71,7 +71,10 @@
         "errorFailedToGetLocation": "Failed to get location",
         "filterAll": "All",
         "filterRides": "Rides",
-        "filterSocial": "Social"
+        "filterSocial": "Social",
+        "viewGlobal": "View Global",
+        "viewLocal": "View Near Me",
+        "globalTitle": "Global Events"
     },
     "ride": {
         "time": {

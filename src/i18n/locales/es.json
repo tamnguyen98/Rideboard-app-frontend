@@ -71,7 +71,10 @@
         "errorFailedToGetLocation": "Error al obtener la ubicación",
         "filterAll": "Todo",
         "filterRides": "Rutas",
-        "filterSocial": "Social"
+        "filterSocial": "Social",
+        "viewGlobal": "Ver Global",
+        "viewLocal": "Cerca de mí",
+        "globalTitle": "Eventos Globales"
     },
     "ride": {
         "time": {
