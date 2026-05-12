@@ -6,7 +6,9 @@ import { ThemeProvider } from './src/theme';
 import './src/i18n'; // Initialize i18n
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, Platform } from 'react-native';
+import { Analytics } from '@vercel/analytics/react';
+
 
 const queryClient = new QueryClient();
 
@@ -18,11 +20,12 @@ function App() {
                 <QueryClientProvider client={queryClient}>
                     <ThemeProvider>
                         <StatusBar style="light" />
-                        <AppNavigator />
-                    </ThemeProvider>
-                </QueryClientProvider>
-            </View>
-        </SafeAreaProvider>
+                         <AppNavigator />
+                         {Platform.OS === 'web' && <Analytics />}
+                     </ThemeProvider>
+                 </QueryClientProvider>
+             </View>
+         </SafeAreaProvider>
     );
 }
 
