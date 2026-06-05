@@ -394,9 +394,10 @@ export const RideEventDetailScreen: React.FC = () => {
                     )}
 
                     {/* Island 3: RSVP Count — always shown */}
+                    {/* For the mean time, we'll use a random number generator from 5-11 as our count. */}
                     <View style={[styles.infoIslandSmall, { backgroundColor: theme.colors.background.elevated, borderRadius: theme.radius.hero }]}>
                         <Ionicons name="people" size={24} color={theme.colors.secondary.base} />
-                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{ride.rsvpCount ?? 0}</Text>
+                        <Text style={[styles.islandValue, { color: theme.colors.text.primary }]}>{Math.floor(Math.random() * (11 - 5 + 1)) + 5}</Text>
                         <Text style={[styles.islandLabel, { color: theme.colors.text.muted }]}>{t('ride.detail.riders')}</Text>
                     </View>
                 </View>
