@@ -65,7 +65,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
     const handleShare = async () => {
         if (!rideId) return;
-        const shareUrl = `${API_BASE_URL}/ride/${rideId}`;
+        const shareUrl = `https://rideboard.app/ride/${rideId}`;
         const message = `Check out this ride event on RideBoard!\n\n${shareUrl}`;
         try {
             await Share.share({
